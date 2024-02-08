@@ -1,0 +1,34 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        ::::::::            */
+/*   builtins.c                                         :+:    :+:            */
+/*                                                     +:+                    */
+/*   By: alpetukh <alpetukh@student.codam.nl>         +#+                     */
+/*                                                   +#+                      */
+/*   Created: 2024/02/08 18:26:39 by alpetukh      #+#    #+#                 */
+/*   Updated: 2024/02/08 19:25:45 by alpetukh      ########   odam.nl         */
+/*                                                                            */
+/* ************************************************************************** */
+
+#include "minishell.h"
+
+void	b_exit(char *input)
+{
+	free(input); // Need to change to clean_and_exit()
+	printf("exit\n");
+	exit(0);
+}
+
+void	b_env(char *envp[])
+{
+	while (*envp != NULL)
+		printf("%s\n", *envp++);
+}
+
+void	b_pwd(char *envp[])
+{
+	while (*envp != NULL && ft_strncmp(*envp, "PWD=", 4) != 0)
+		envp++;
+	if (*envp != NULL)
+		printf("%s\n", *envp + 4);
+}
