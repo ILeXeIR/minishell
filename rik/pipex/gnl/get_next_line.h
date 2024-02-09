@@ -17,8 +17,8 @@
 # endif
 
 # include "stdlib.h"
-# include "../pip_lib/pip_lib.h"
 # include "stdio.h"
+# include "../../libft/libft.h"
 # include "unistd.h"
 
 typedef struct s_gnl_list

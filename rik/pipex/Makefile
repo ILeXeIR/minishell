@@ -40,12 +40,10 @@ $(M_OBJS): %.o: %.c
 		cc $(FLAGS) -DBUFFER_SIZE=$(BUF_SIZE) -g -c $< -o $@
 
 clean:
-	rm $(M_EXE)
 	rm $(M_A)
 	rm $(M_OBJS)
 
-fclean:
+fclean: clean
 	make fclean -C $(LIBFTLIB)
-	make clean
 
 re: fclean all

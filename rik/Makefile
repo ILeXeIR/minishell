@@ -53,12 +53,13 @@ $(LSTOBJS): $(OBJDIR)%.o: $(SRCDIR)$(LSTDIR)%.c
 		cc $(FLAGS) -c $< -o $@
 
 clean:
-	rm -f $(OBJ)
+	rm -f $(OBJ) $(LSTOBJS)
+	rm -r $(OBJDIR)
 
 fclean: clean
+	rm $(NAME)
 	make fclean -C $(PIPEXLIB)
 	make fclean -C $(LIBFTLIB)
-	rm $(NAME)
 
 re:
 	make clean
