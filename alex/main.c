@@ -6,7 +6,7 @@
 /*   By: alpetukh <alpetukh@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/01 19:15:59 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/02/08 19:17:20 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/02/09 20:08:18 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,15 +14,15 @@
 
 void	print_error(int code)
 {
-	ft_putstr_fd("minishell: ", 2);
 	if (code == 1)
-		ft_putstr_fd("No arguments required", 2);
+		ft_putstr_fd("minishell: too many arguments", 2);
 	ft_putstr_fd("\n", 2);
 }
 
 void	clean_and_exit(int code)
 {
-	print_error(code);
+	if (code > 0)
+		print_error(code);
 	exit(code);
 }
 
@@ -33,7 +33,9 @@ void	test_parse_input(char *input, char *envp[])
 	else if (ft_strncmp(input, "env", 4) == 0)
 		b_env(envp);
 	else if (ft_strncmp(input, "pwd", 4) == 0)
-		b_pwd(envp);
+		b_pwd();
+	else if (ft_strncmp(input, "cd ", 3) == 0)
+		b_cd(input + 3);
 }
 
 int	main(int argc, char *argv[], char *envp[])

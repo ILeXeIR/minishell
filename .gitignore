@@ -3,5 +3,5 @@
 *.a
 *.o
 temp/
-obj
+obj/
 minishell
