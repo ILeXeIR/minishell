@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   lexer.c                                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rik <rik@student.42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/08 15:13:48 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/02/08 15:13:56 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/02/09 11:14:34 by rik              ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,13 +18,17 @@ static void	try_normal_word(char *line, int	*i, t_lexer **lex_lst)
 	int	len;
 
 	start = *i;
-	while (ft_strchr(" <>|", line[*i]) == NULL && line[*i] != '\0' && line[*i] != 34 && line[*i] != 39)
+	while (ft_strchr(" <>|", line[*i]) == NULL && line[*i] != '\0') //&& line[*i] != 34 && line[*i] != 39
 		(*i)++;
 	len = *i - start;
 	if (len != 0)
 		ft_lstadd_back(lex_lst, ft_lstnew(ft_substr(line, start, len), WORD));
 }
 
+
+/*
+	how to handle quotes?
+*/
 static void	try_quotes_str(char *line, int	*i, t_lexer **lex_lst)
 {
 	int	start;
@@ -72,6 +76,7 @@ static void	try_tokens(char *line, int	*i, t_lexer **lex_lst)
 }
 
 /*
+	puts either a token or a word into the next node
 */
 t_lexer *lexer(char *line)
 {

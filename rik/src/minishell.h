@@ -14,6 +14,9 @@
 #include <sys/resource.h>
 #include <sys/wait.h>
 
+#define FALSE 0
+#define TRUE 1
+
 #define	WORD -1
 #define IN 0
 #define HEREDOC 1
