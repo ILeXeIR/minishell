@@ -3,29 +3,30 @@ OBJDIR = obj/
 
 SRCDIR = src/
 
-LSTDIR = costum_ft_lst/
+HELPERDIR = helper_functions/
 
 COLOUR_GREEN=\033[0;32m
 COLOUR_END=\033[0m
 
 SRC = $(addprefix $(SRCDIR), main.c \
-	lexer.c)
+	lexer.c \
+	parser.c)
 
-LSTSRC = $(addprefix $(SRCDIR), $(addprefix $(LSTDIR), \
-	ft_lstadd_back.c \
-	ft_lstnew.c \
-	ft_lstlast.c))
+HELPERSRC = $(addprefix $(SRCDIR), $(addprefix $(HELPERSDIR), \
+	lexer_helper_functions.c \
+	parser_helper_functions.c))
+
 # get_path.c
 # excecution.c
 # parsing.c
 # helper_functions.c
 OBJ = $(addprefix $(OBJDIR), $(notdir $(SRC:.c=.o)))
 
-LSTOBJS = $(addprefix $(OBJDIR), $(notdir $(LSTSRC:.c=.o)))
+HELPEROBJS = $(addprefix $(OBJDIR), $(notdir $(HELPERSRC:.c=.o)))
 
 NAME = minishell
 
-LINKING = -lreadline
+LINKING = -lreadline -fsanitize=address
 
 FLAGS = $(LINKING) \
 	#-Wall -Werror -Wextra
@@ -41,19 +42,19 @@ PIPEXA = $(PIPEXLIB)pipex.a
 $(OBJDIR):
 	mkdir $(OBJDIR)
 
-$(NAME): $(LSTOBJS) $(OBJ)
+$(NAME): $(HELPEROBJS) $(OBJ)
 	make -C $(PIPEXLIB)
 	make -C $(LIBFTLIB)
-	cc $(OBJ) $(LSTOBJS) $(PIPEXA) $(LIBFTA) $(FLAGS) -o $(NAME)
+	cc $(OBJ) $(HELPEROBJS) $(PIPEXA) $(LIBFTA) $(FLAGS) -o $(NAME)
 
 $(OBJ): $(OBJDIR)%.o: $(SRCDIR)%.c
 		cc $(FLAGS) -c $< -o $@
 
-$(LSTOBJS): $(OBJDIR)%.o: $(SRCDIR)$(LSTDIR)%.c
+$(HELPEROBJS): $(OBJDIR)%.o: $(SRCDIR)$(HELPERDIR)%.c
 		cc $(FLAGS) -c $< -o $@
 
 clean:
-	rm -f $(OBJ) $(LSTOBJS)
+	rm -f $(OBJ) $(HELPEROBJS)
 	rm -r $(OBJDIR)
 
 fclean: clean

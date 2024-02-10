@@ -12,8 +12,7 @@
 
 #include "../minishell.h"
 
-//geef t_lexer*  van eerste node(lst)
-//vind laatse, next hiervan zet new erin
+
 void	ft_lstadd_back(t_lexer **lst, t_lexer *new)
 {
 	if (!lst || !new)

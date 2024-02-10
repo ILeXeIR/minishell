@@ -12,17 +12,7 @@
 
 #include "../minishell.h"
 
-t_lexer	*ft_lstlast(t_lexer *lst)
-{
-	t_lexer	*current;
 
-	if (lst == NULL)
-		return (0);
-	current = lst;
-	while (current->next != NULL)
-		current = current->next;
-	return (current);
-}
 //int main()
 //{
 //	t_lexer *head;

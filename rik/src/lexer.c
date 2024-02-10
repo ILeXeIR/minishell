@@ -3,26 +3,27 @@
 /*                                                        :::      ::::::::   */
 /*   lexer.c                                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rik <rik@student.42.fr>                    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/08 15:13:48 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/02/09 11:14:34 by rik              ###   ########.fr       */
+/*   Updated: 2024/02/10 15:28:17 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
-static void	try_normal_word(char *line, int	*i, t_lexer **lex_lst)
+static void	try_normal_word(int *start, char *line, int	*i, t_lexer **lex_lst)
 {
-	int	start;
 	int	len;
 
-	start = *i;
+	*start = *i;
 	while (ft_strchr(" <>|", line[*i]) == NULL && line[*i] != '\0') //&& line[*i] != 34 && line[*i] != 39
 		(*i)++;
-	len = *i - start;
+	len = *i - *start;
 	if (len != 0)
-		ft_lstadd_back(lex_lst, ft_lstnew(ft_substr(line, start, len), WORD));
+		lex_lstadd_back(lex_lst, lex_lstnew(ft_substr(line, *start, len), WORD));
+	if (line[*i] == ' ')
+		(*i)++;
 }
 
 
@@ -41,7 +42,7 @@ static void	try_quotes_str(char *line, int	*i, t_lexer **lex_lst)
 		while (line[*i] != '\"' && line[*i] != '\0')
 			(*i)++;
 		len = *i - start;
-		ft_lstadd_back(lex_lst, ft_lstnew(ft_substr(line, start, len), WORD));
+		lex_lstadd_back(lex_lst, lex_lstnew(ft_substr(line, start, len), WORD));
 		(*i)++;
 	}
 }
@@ -50,27 +51,27 @@ static void	try_tokens(char *line, int	*i, t_lexer **lex_lst)
 {
 	if (ft_strncmp(&line[*i], "<<", 2) == 0)
 	{
-		ft_lstadd_back(lex_lst, ft_lstnew(NULL, HEREDOC));
+		lex_lstadd_back(lex_lst, lex_lstnew(ft_strdup("<<"), HEREDOC));
 		*i += 2;
 	}
 	else if (ft_strncmp(&line[*i], ">>", 2) == 0)
 	{
-		ft_lstadd_back(lex_lst, ft_lstnew(NULL, APPEND));
+		lex_lstadd_back(lex_lst, lex_lstnew(ft_strdup(">>"), APPEND));
 		*i += 2;
 	}
 	else if (line[*i] == '<')
 	{
-		ft_lstadd_back(lex_lst, ft_lstnew(NULL, OUT));
+		lex_lstadd_back(lex_lst, lex_lstnew(ft_strdup("<"), IN));
 		(*i)++;
 	}
 	else if (line[*i] == '>')
 	{
-		ft_lstadd_back(lex_lst, ft_lstnew(NULL, OUT));
+		lex_lstadd_back(lex_lst, lex_lstnew(ft_strdup(">"), OUT));
 		(*i)++;
 	}
 	else if (line[*i] == '|')
 	{
-		ft_lstadd_back(lex_lst, ft_lstnew(NULL, OUT));
+		lex_lstadd_back(lex_lst, lex_lstnew(ft_strdup("|"), PIPE));
 		(*i)++;
 	}
 }
@@ -83,16 +84,22 @@ t_lexer *lexer(char *line)
 	char	**split_line;
 	int		size;
 	int		i;
+	int		start;
 	t_lexer	*lex_lst;
 	t_lexer	*current;
 
 	lex_lst = NULL;
 	i = 0;
-	while (line[i] != '\0')
+	int len = ft_strlen(line);
+	start = 0;
+	while (i <= len)
 	{
-		try_normal_word(line, &i, &lex_lst);
+		try_normal_word(&start, line, &i, &lex_lst);
 		// try_quotes_str(line, &i, &lex_lst);
 		try_tokens(line, &i, &lex_lst);
+		// printf("%s\n", &line[i]);
+		if (i == start)
+			break;
 	}
 	return (lex_lst);
 }
