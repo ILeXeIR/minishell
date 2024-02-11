@@ -12,6 +12,8 @@
 
 #include "minishell.h"
 
+#define ALLOCFAIL -11
+
 static void	try_normal_word(int *start, char *line, int	*i, t_lexer **lex_lst)
 {
 	int	len;
@@ -76,6 +78,33 @@ static void	try_tokens(char *line, int	*i, t_lexer **lex_lst)
 	}
 }
 
+
+int	save_lex_ptrs(t_lexer *lexer)
+{
+	int			i;
+	int			size;
+	t_lexer		*cur_lex;
+	uintptr_t	*lex_ptr_array;
+
+	size = t_lexer_size(lexer);
+	lex_ptr_array = malloc(sizeof(uintptr_t) * (size) + 1);
+	if (!lex_ptr_array)
+		return (ALLOCFAIL);
+	cur_lex = lexer;
+	i = 0;
+	while (i < size)
+	{
+		lex_ptr_array[i] = (uintptr_t)cur_lex;
+		cur_lex->ptr_to_ptr_array = (void **)&lex_ptr_array; 
+		cur_lex =  cur_lex->next;
+		if (cur_lex == NULL)
+			break;
+		i++;
+	}
+	lex_ptr_array[i] = (uintptr_t)NULL;
+	return (0);
+}
+
 /*
 	puts either a token or a word into the next node
 
@@ -103,6 +132,7 @@ t_lexer *lexer(char *line)
 		if (i == start)
 			break;
 	}
+	save_lex_ptrs(lex_lst);
 	return (lex_lst);
 }
 // what if adjecent tokens to word?:   echo test|ls>out

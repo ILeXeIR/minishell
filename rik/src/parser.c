@@ -35,6 +35,7 @@ static int	try_in_out_token(t_commands	**current_cmd, t_lexer	**lex_current)
 	return (0);
 }
 
+
 static int	try_word_token(t_commands	**current_cmd, t_lexer	**lex_current)
 {
 	if (*lex_current == NULL)
@@ -42,8 +43,8 @@ static int	try_word_token(t_commands	**current_cmd, t_lexer	**lex_current)
 	if ((*lex_current)->token_type == WORD)
 	{
 		int	i = 0;
-		(*current_cmd)->arguments = malloc(sizeof(char *) * (cmd_args_size((*lex_current)) + 2));
-		while (i < cmd_args_size((*lex_current)) + 2)
+		(*current_cmd)->arguments = malloc(sizeof(char *) * (t_lexer_size((*lex_current)) + 2));
+		while (i < t_lexer_size((*lex_current)) + 2)
 		{
 			(*current_cmd)->arguments[i] = NULL;
 			i++;

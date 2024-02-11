@@ -15,7 +15,7 @@ void	cmd_lstadd_back(t_commands **lst, t_commands *new);
 t_commands	*cmd_lstnew(char **args, int token);
 void	lexnode_to_redir_lst(t_lexer	**redir_cur, t_lexer	**lex_current);
 
-int	cmd_args_size(t_lexer	*lex_node);
+int		t_lexer_size(t_lexer	*lex_node);
 void	error_message(int error_type, char *word);
 
 #endif

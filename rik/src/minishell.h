@@ -33,6 +33,7 @@ typedef struct s_lexer
 	int				i; //for checking what if it is last direction
 	struct s_lexer  *next;
 	struct s_lexer  *previous;
+	void			**ptr_to_ptr_array;
 } t_lexer;
 
 typedef struct s_commands

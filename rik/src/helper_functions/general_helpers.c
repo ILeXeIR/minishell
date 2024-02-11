@@ -7,7 +7,7 @@ void	error_message(int error_type, char *word)
 	printf("Minishell: syntax error near '%s'\n", word);
 }
 
-int	cmd_args_size(t_lexer	*lex_node)
+int	t_lexer_size(t_lexer	*lex_node)
 {
 	int	i;
 
