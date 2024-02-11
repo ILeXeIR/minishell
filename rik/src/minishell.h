@@ -8,12 +8,13 @@
 #include <unistd.h>
 #include "../libft/libft.h"
 #include "helper_functions/helper_functions.h"
+#include "debug_functions/debug.h"
 #include <readline/readline.h>
 #include <readline/history.h>
 #include <sys/types.h>
 #include <sys/time.h>
-#include <sys/resource.h>
-#include <sys/wait.h>
+//#include <sys/resource.h>
+//#include <sys/wait.h>
 
 #define FALSE 0
 #define TRUE 1

@@ -46,3 +46,29 @@ t_commands	*cmd_lstnew(char **args, int token)
 	(*rtn).next = NULL;
 	return (rtn);
 }
+
+/*
+	put lex_node in new redir variable,
+	set old lex variable to lex_node->next.
+	redir variable's node->next to NULL.
+	handling as seperate lists, otherwise it also has all next links.
+*/
+void	lexnode_to_redir_lst(t_lexer	**redir_cur, t_lexer	**lex_current)
+{
+	t_lexer	*tmp;
+
+	if (*redir_cur == NULL)
+	{
+		tmp = *lex_current;
+		(*lex_current) = (*lex_current)->next;
+		tmp->next = NULL;
+		*redir_cur = tmp;
+	}
+	else
+	{
+		tmp = *lex_current;
+		(*lex_current) = (*lex_current)->next;
+		tmp->next = NULL;
+		lex_lstlast(*redir_cur)->next = tmp;
+	}
+}

@@ -21,14 +21,13 @@
 # include <fcntl.h> 
 # include "../../libft/libft.h"
 # include "../gnl/get_next_line.h"
-# include <sys/wait.h>
 # include "errno.h"
 #include <readline/readline.h>
 #include <readline/history.h>
 #include <sys/types.h>
 #include <sys/time.h>
-#include <sys/resource.h>
-#include <sys/wait.h>
+//#include <sys/resource.h>
+//#include <sys/wait.h>
 
 # define WRITE 1
 # define READ 0

@@ -1,32 +1,30 @@
 
 OBJDIR = obj/
-
 SRCDIR = src/
-
 HELPERDIR = helper_functions/
+DEBUGDIR = debug_functions/
 
 COLOUR_GREEN=\033[0;32m
 COLOUR_END=\033[0m
 
 SRC = $(addprefix $(SRCDIR), main.c \
 	lexer.c \
-	parser.c)
-
-HELPERSRC = $(addprefix $(SRCDIR), $(addprefix $(HELPERSDIR), \
+	parser.c \
+	get_path.c)
+HELPERSRC = $(addprefix $(SRCDIR), $(addprefix $(HELPERDIR), \
 	lexer_helper_functions.c \
+	general_helpers.c \
 	parser_helper_functions.c))
+DEBUGSRC = $(addprefix $(SRCDIR), $(addprefix $(DEBUGDIR), \
+	debug_functions.c))
 
-# get_path.c
-# excecution.c
-# parsing.c
-# helper_functions.c
 OBJ = $(addprefix $(OBJDIR), $(notdir $(SRC:.c=.o)))
-
-HELPEROBJS = $(addprefix $(OBJDIR), $(notdir $(HELPERSRC:.c=.o)))
+HELPEROBJ = $(addprefix $(OBJDIR), $(notdir $(HELPERSRC:.c=.o)))
+DEBUGOBJ = $(addprefix $(OBJDIR), $(notdir $(DEBUGSRC:.c=.o)))
 
 NAME = minishell
 
-LINKING = -lreadline -fsanitize=address
+LINKING = -lreadline #-fsanitize=address
 
 FLAGS = $(LINKING) \
 	#-Wall -Werror -Wextra
@@ -40,27 +38,31 @@ PIPEXLIB = pipex/
 PIPEXA = $(PIPEXLIB)pipex.a
 
 $(OBJDIR):
-	mkdir $(OBJDIR)
+	@if test -d $(OBJDIR); then echo $(OBJDIR) exists; \
+	else mkdir $(OBJDIR); \
+	fi
 
-$(NAME): $(HELPEROBJS) $(OBJ)
+$(NAME): $(HELPEROBJ) $(DEBUGOBJ) $(d) $(OBJ)
 	make -C $(PIPEXLIB)
 	make -C $(LIBFTLIB)
-	cc $(OBJ) $(HELPEROBJS) $(PIPEXA) $(LIBFTA) $(FLAGS) -o $(NAME)
+	cc $(OBJ) $(HELPEROBJ) $(DEBUGOBJ) $(PIPEXA) $(LIBFTA) $(FLAGS) -o $(NAME)
 
 $(OBJ): $(OBJDIR)%.o: $(SRCDIR)%.c
 		cc $(FLAGS) -c $< -o $@
-
-$(HELPEROBJS): $(OBJDIR)%.o: $(SRCDIR)$(HELPERDIR)%.c
+$(HELPEROBJ): $(OBJDIR)%.o: $(SRCDIR)$(HELPERDIR)%.c
+		cc $(FLAGS) -c $< -o $@
+$(DEBUGOBJ): $(OBJDIR)%.o: $(SRCDIR)$(DEBUGDIR)%.c
 		cc $(FLAGS) -c $< -o $@
 
 clean:
-	rm -f $(OBJ) $(HELPEROBJS)
-	rm -r $(OBJDIR)
+	rm -f $(OBJ) $(HELPEROBJ) $(DEBUGOBJ)
+	if test -d $(OBJDIR); then echo $(OBJDIR) exists; fi
+
 
 fclean: clean
-	rm $(NAME)
-	make fclean -C $(PIPEXLIB)
 	make fclean -C $(LIBFTLIB)
+	make fclean -C $(PIPEXLIB)
+	rm $(NAME)
 
 re:
 	make clean

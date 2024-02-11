@@ -78,11 +78,13 @@ static void	try_tokens(char *line, int	*i, t_lexer **lex_lst)
 
 /*
 	puts either a token or a word into the next node
+
+	handling newlines also needed??
 */
 t_lexer *lexer(char *line)
 {
 	char	**split_line;
-	int		size;
+	int		len;
 	int		i;
 	int		start;
 	t_lexer	*lex_lst;
@@ -90,7 +92,7 @@ t_lexer *lexer(char *line)
 
 	lex_lst = NULL;
 	i = 0;
-	int len = ft_strlen(line);
+	len = ft_strlen(line);
 	start = 0;
 	while (i <= len)
 	{
