@@ -6,7 +6,7 @@
 /*   By: alpetukh <alpetukh@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/01 19:15:59 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/02/09 20:08:18 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/02/12 19:15:47 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,8 +26,23 @@ void	clean_and_exit(int code)
 	exit(code);
 }
 
+static void	free_array(char **array)
+{
+	int	i;
+
+	if (array == NULL)
+		return ;
+	i = 0;
+	while (array[i] != NULL)
+		free(array[i++]);
+	free(array);
+}
+
 void	test_parse_input(char *input, char *envp[])
 {
+	int		x;
+	char	**args;
+
 	if (input == NULL || ft_strncmp(input, "exit", 5) == 0)
 		b_exit(input);
 	else if (ft_strncmp(input, "env", 4) == 0)
@@ -36,6 +51,19 @@ void	test_parse_input(char *input, char *envp[])
 		b_pwd();
 	else if (ft_strncmp(input, "cd ", 3) == 0)
 		b_cd(input + 3);
+	else if (ft_strncmp(input, "echo ", 5) == 0)
+	{
+		input += 5;
+		x = 1;
+		while (ft_strncmp(input, "-n ", 3) == 0)
+		{
+			input += 3;
+			x = 0;
+		}
+		args = ft_split(input, ' ');
+		b_echo(x, args);
+		free_array(args);
+	}
 }
 
 int	main(int argc, char *argv[], char *envp[])

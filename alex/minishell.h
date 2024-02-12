@@ -6,7 +6,7 @@
 /*   By: alpetukh <alpetukh@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/01 19:36:19 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/02/09 19:55:07 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/02/12 20:15:53 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,5 +25,6 @@ void	b_exit(char *input);
 void	b_env(char *envp[]);
 void	b_pwd(void);
 void	b_cd(char *path);
+void	b_echo(int new_line, char **args);
 
 #endif
