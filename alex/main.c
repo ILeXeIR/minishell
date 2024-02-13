@@ -6,7 +6,7 @@
 /*   By: alpetukh <alpetukh@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/01 19:15:59 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/02/12 19:15:47 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/02/13 19:49:38 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,10 +19,12 @@ void	print_error(int code)
 	ft_putstr_fd("\n", 2);
 }
 
-void	clean_and_exit(int code)
+void	clean_and_exit(int code, t_env **env_list)
 {
 	if (code > 0)
 		print_error(code);
+	if (env_list != NULL)
+		free_env_list(env_list);
 	exit(code);
 }
 
@@ -71,7 +73,7 @@ int	main(int argc, char *argv[], char *envp[])
 	char	*input;
 
 	if (argc > 1)
-		clean_and_exit(1);
+		clean_and_exit(1, NULL);
 	(void)argv;
 	(void)envp;
 	while (1)

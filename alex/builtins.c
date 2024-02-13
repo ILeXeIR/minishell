@@ -6,7 +6,7 @@
 /*   By: alpetukh <alpetukh@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/08 18:26:39 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/02/12 20:32:04 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/02/13 17:20:50 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -37,9 +37,12 @@ void	b_pwd(void)
 
 char	*safe_getenv(char *str)
 {
-	if (getenv(str) == NULL)
+	char	*var;
+
+	var = getenv(str);
+	if (var == NULL)
 		return ("");
-	return (getenv(str));
+	return (var);
 }
 
 void	b_cd(char *path)
