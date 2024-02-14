@@ -6,7 +6,7 @@
 /*   By: alpetukh <alpetukh@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/13 18:27:56 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/02/13 20:43:43 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/02/14 20:35:02 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,20 +15,18 @@
 int	get_key_value(char *str, char **key, char **value)
 {
 	char	*sep;
-	size_t	len;
 
 	sep = ft_strchr(str, '=');
 	if (sep == NULL || sep == str)
 		return (1);
-	len = sep - str;
-	*key = ft_substr(str, 0, len);
+	*key = ft_substr(str, 0, sep - str);
 	if (*key == NULL)
-		return (1);
-	*value = ft_substr(str, len + 1, ft_strlen(str) - len - 1);
+		return (2);
+	*value = ft_strdup(sep + 1);
 	if (*value != NULL)
 		return (0);
 	free(*key);
-	return (1);
+	return (2);
 }
 
 void	add_new_env(t_env **env_list, char *key, char *value)
@@ -48,10 +46,53 @@ void	add_new_env(t_env **env_list, char *key, char *value)
 	*env_list = new_env;
 }
 
-void	set_env(t_env *env, char *value)
+t_env	*get_env(t_env **env_list, char *key)
 {
-	free(env->value);
-	env->value = value;
+	t_env	*env;
+
+	env = *env_list;
+	while (env != NULL)
+	{
+		if (ft_strcmp(env->key, key) == 0)
+			return (env);
+		env = env->next;
+	}
+	return (NULL);
+}
+
+char	*get_env_value(t_env **env_list, char *key)
+{
+	t_env	*env;
+
+	env = get_env(env_list, key);
+	if (env == NULL)
+		return ("");
+	return (env->value);
+}
+
+void	set_value_dup(t_env	*env, char *value, t_env **env_list)
+{
+	char	*new_value;
+
+	new_value = ft_strdup(value);
+	if (new_value == NULL)
+		clean_and_exit(2, env_list);
+	env->value = new_value;
+}
+
+void	set_env(t_env **env_list, char *key, char *value)
+{
+	t_env	*env;
+
+	env = get_env(env_list, key);
+	if (env == NULL)
+		add_new_env(env_list, key, value);
+	else
+	{
+		free(env->value);
+		env->value = value;
+		free(key);
+	}
 }
 
 void	free_env(t_env *env)

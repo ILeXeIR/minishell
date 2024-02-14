@@ -6,7 +6,7 @@
 /*   By: alpetukh <alpetukh@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/01 19:15:59 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/02/13 19:49:38 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/02/14 20:03:07 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -40,7 +40,7 @@ static void	free_array(char **array)
 	free(array);
 }
 
-void	test_parse_input(char *input, char *envp[])
+void	test_parse_input(char *input, t_env **env_list)
 {
 	int		x;
 	char	**args;
@@ -48,11 +48,11 @@ void	test_parse_input(char *input, char *envp[])
 	if (input == NULL || ft_strncmp(input, "exit", 5) == 0)
 		b_exit(input);
 	else if (ft_strncmp(input, "env", 4) == 0)
-		b_env(envp);
+		b_env(env_list);
 	else if (ft_strncmp(input, "pwd", 4) == 0)
 		b_pwd();
 	else if (ft_strncmp(input, "cd ", 3) == 0)
-		b_cd(input + 3);
+		b_cd(input + 3, env_list);
 	else if (ft_strncmp(input, "echo ", 5) == 0)
 	{
 		input += 5;
@@ -66,22 +66,37 @@ void	test_parse_input(char *input, char *envp[])
 		b_echo(x, args);
 		free_array(args);
 	}
+	else if (ft_strncmp(input, "export ", 7) == 0)
+	{
+		input += 7;
+		args = ft_split(input, ' ');
+		b_export(env_list, args);
+		free_array(args);
+	}
+	else if (ft_strncmp(input, "unset ", 6) == 0)
+	{
+		input += 6;
+		args = ft_split(input, ' ');
+		b_unset(env_list, args);
+		free_array(args);
+	}
 }
 
 int	main(int argc, char *argv[], char *envp[])
 {
 	char	*input;
+	t_env	*env_list;
 
 	if (argc > 1)
 		clean_and_exit(1, NULL);
 	(void)argv;
-	(void)envp;
+	clone_environment(envp, &env_list);
 	while (1)
 	{
 		input = readline("minishell>");
 		if (input != NULL && *input != '\0')
 			add_history(input);
-		test_parse_input(input, envp);
+		test_parse_input(input, &env_list);
 		free(input);
 	}
 	return (0);
