@@ -13,6 +13,8 @@
 #include <readline/history.h>
 #include <sys/types.h>
 #include <sys/time.h>
+#include <stdint.h>
+
 //#include <sys/resource.h>
 //#include <sys/wait.h>
 
@@ -39,6 +41,7 @@ typedef struct s_lexer
 typedef struct s_commands
 {
 	char 				**arguments;
+	int					arg_index;
 	int					nbr_of_out_directions;
 	t_lexer				*redirections_lst;
 	int					pipe_in;

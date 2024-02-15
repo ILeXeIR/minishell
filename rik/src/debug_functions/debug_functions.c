@@ -25,7 +25,8 @@ void	print_cmd_lst(t_commands	*cmd_lst)
 		if (current_cmd->redirections_lst == NULL)
 		{
 			printf("\n");
-			return ;
+			current_cmd = current_cmd->next;
+			continue;
 		}
 		printf("\tredir=\t[");
 		current_redir = current_cmd->redirections_lst;
@@ -34,7 +35,8 @@ void	print_cmd_lst(t_commands	*cmd_lst)
 			printf("%s ", current_redir->word);
 			current_redir = current_redir->next;
 		}
-		printf("%s]\n", current_redir);
+		printf("]");
+		printf("\t%p, redirlst = %p\n", current_cmd, current_cmd->redirections_lst);
 		current_cmd = current_cmd->next;
 	}
 }

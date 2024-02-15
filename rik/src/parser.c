@@ -36,27 +36,41 @@ static int	try_in_out_token(t_commands	**current_cmd, t_lexer	**lex_current)
 }
 
 
+static int	init_cmd(t_commands	**current_cmd, t_lexer	**lex_current)
+{
+	int	i;
+
+	(*current_cmd)->arg_index = 0;
+	(*current_cmd)->arguments = malloc(sizeof(char *) * (t_lexer_size((*lex_current)) + 2));
+	if (!(*current_cmd)->arguments)
+		return (1);
+	i = 0;
+	while (i < t_lexer_size((*lex_current)) + 2)
+	{
+		(*current_cmd)->arguments[i] = NULL;
+		i++;
+	}
+	return (0);
+}
+
 static int	try_word_token(t_commands	**current_cmd, t_lexer	**lex_current)
 {
+	int	*i;
+
+	i = &(*current_cmd)->arg_index;
 	if (*lex_current == NULL)
 		return (EXIT);
 	if ((*lex_current)->token_type == WORD)
 	{
-		int	i = 0;
-		(*current_cmd)->arguments = malloc(sizeof(char *) * (t_lexer_size((*lex_current)) + 2));
-		while (i < t_lexer_size((*lex_current)) + 2)
-		{
-			(*current_cmd)->arguments[i] = NULL;
-			i++;
-		}
-		i = 0;
+		if ((*current_cmd)->arguments == NULL)
+			init_cmd(current_cmd, lex_current);
 		while ((*lex_current)->token_type == WORD)
 		{
-			(*current_cmd)->arguments[i] = (*lex_current)->word;
+			(*current_cmd)->arguments[*i] = (*lex_current)->word;
 			(*lex_current) = (*lex_current)->next;
 			if ((*lex_current) == NULL)
 				break;
-			i++;
+			(*i)++;
 		}
 	}
 	return (0);

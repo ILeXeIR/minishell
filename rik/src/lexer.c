@@ -11,6 +11,7 @@
 /* ************************************************************************** */
 
 #include "minishell.h"
+#include <stdint.h>
 
 #define ALLOCFAIL -11
 
@@ -78,7 +79,6 @@ static void	try_tokens(char *line, int	*i, t_lexer **lex_lst)
 	}
 }
 
-
 int	save_lex_ptrs(t_lexer *lexer)
 {
 	int			i;
@@ -132,7 +132,7 @@ t_lexer *lexer(char *line)
 		if (i == start)
 			break;
 	}
-	save_lex_ptrs(lex_lst);
+	// save_lex_ptrs(lex_lst);
 	return (lex_lst);
 }
 // what if adjecent tokens to word?:   echo test|ls>out

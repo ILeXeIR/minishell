@@ -15,16 +15,16 @@
 
 void	free_all(t_command_table *command_table, t_lexer *lex_lst, char	*line)
 {
-		//int i = 0;
+		// int i = 0;
 
-		//uintptr_t *ptr_array = (uintptr_t *)*lex_lst->ptr_to_ptr_array;
-		//while(ptr_array[i] != (uintptr_t)NULL)
-		//{
-		//	free((void *)ptr_array[i]);
-		//	ptr_array[i] = (uintptr_t)NULL;
-		//	i++;
-		//}
-		//free(ptr_array);
+		// uintptr_t *ptr_array = (uintptr_t *)*lex_lst->ptr_to_ptr_array;
+		// while(ptr_array[i] != (uintptr_t)NULL)
+		// {
+		// 	free((void *)ptr_array[i]);
+		// 	ptr_array[i] = (uintptr_t)NULL;
+		// 	i++;
+		// }
+		// free(ptr_array);
 		free(line);
 		command_table->commands_lst = NULL;
 		lex_lst = NULL;
@@ -47,7 +47,7 @@ int	loop(t_command_table *command_table, t_lexer *lex_lst)
 		lex_lst = lexer(line);
 		print_lex(lex_lst);
 
-		 if (ft_strncmp(lex_lst->word, "exit", 4) == 0)
+		if (ft_strncmp(lex_lst->word, "exit", 4) == 0)
 		 	break;
 		parser(command_table, lex_lst);
 		print_cmd_lst(command_table->commands_lst);

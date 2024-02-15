@@ -38,10 +38,11 @@ t_commands	*cmd_lstnew(char **args, int token)
 {
 	t_commands	*rtn;
 
+	(void)args;
 	rtn = (t_commands *)malloc(sizeof(t_commands));
 	if (!rtn)
 		return (NULL);
-	(*rtn).arguments = args;
+	(*rtn).arguments = NULL;
 	(*rtn).redirections_lst = NULL;
 	(*rtn).next = NULL;
 	return (rtn);
