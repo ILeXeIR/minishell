@@ -6,26 +6,40 @@
 /*   By: alpetukh <alpetukh@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/01 19:15:59 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/02/14 20:03:07 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/02/16 20:03:11 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
-void	print_error(int code)
+void	print_error(int code, char *err_msg)
 {
 	if (code == 1)
 		ft_putstr_fd("minishell: too many arguments", 2);
+	if (err_msg != NULL)
+		ft_putstr_fd(err_msg, 2);
 	ft_putstr_fd("\n", 2);
 }
 
-void	clean_and_exit(int code, t_env **env_list)
+void	init_buffer(t_buffer *buffer)
+{
+	buffer->env_list = NULL;
+	buffer->lexer_list = NULL;
+	buffer->cmd_list = NULL;
+	buffer->err_msg = NULL;
+}
+
+void	clean_and_exit(t_exit_code code, t_buffer *buffer)
 {
 	if (code > 0)
-		print_error(code);
-	if (env_list != NULL)
-		free_env_list(env_list);
-	exit(code);
+		print_error(code, buffer->err_msg);
+	free_env_list(buffer);
+	// free_lexer_list(buffer);
+	// free_cmd_list(buffer);
+	if (buffer->err_msg != NULL)
+		free(buffer->err_msg);
+	if (code >= 0)
+		exit(code);
 }
 
 static void	free_array(char **array)
@@ -40,7 +54,7 @@ static void	free_array(char **array)
 	free(array);
 }
 
-void	test_parse_input(char *input, t_env **env_list)
+void	test_parse_input(char *input, t_buffer *buffer)
 {
 	int		x;
 	char	**args;
@@ -48,11 +62,11 @@ void	test_parse_input(char *input, t_env **env_list)
 	if (input == NULL || ft_strncmp(input, "exit", 5) == 0)
 		b_exit(input);
 	else if (ft_strncmp(input, "env", 4) == 0)
-		b_env(env_list);
+		b_env(buffer);
 	else if (ft_strncmp(input, "pwd", 4) == 0)
 		b_pwd();
 	else if (ft_strncmp(input, "cd ", 3) == 0)
-		b_cd(input + 3, env_list);
+		b_cd(input + 3, buffer);
 	else if (ft_strncmp(input, "echo ", 5) == 0)
 	{
 		input += 5;
@@ -70,33 +84,34 @@ void	test_parse_input(char *input, t_env **env_list)
 	{
 		input += 7;
 		args = ft_split(input, ' ');
-		b_export(env_list, args);
+		b_export(buffer, args);
 		free_array(args);
 	}
 	else if (ft_strncmp(input, "unset ", 6) == 0)
 	{
 		input += 6;
 		args = ft_split(input, ' ');
-		b_unset(env_list, args);
+		b_unset(buffer, args);
 		free_array(args);
 	}
 }
 
 int	main(int argc, char *argv[], char *envp[])
 {
-	char	*input;
-	t_env	*env_list;
+	char		*input;
+	t_buffer	buffer;
 
+	init_buffer(&buffer);
 	if (argc > 1)
-		clean_and_exit(1, NULL);
+		clean_and_exit(ERROR, &buffer);
 	(void)argv;
-	clone_environment(envp, &env_list);
+	clone_environment(envp, &buffer);
 	while (1)
 	{
 		input = readline("minishell>");
 		if (input != NULL && *input != '\0')
 			add_history(input);
-		test_parse_input(input, &env_list);
+		test_parse_input(input, &buffer);
 		free(input);
 	}
 	return (0);

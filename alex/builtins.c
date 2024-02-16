@@ -6,7 +6,7 @@
 /*   By: alpetukh <alpetukh@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/08 18:26:39 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/02/14 20:38:03 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/02/16 19:59:51 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,11 +19,11 @@ void	b_exit(char *input)
 	exit(0);
 }
 
-static void	print_env_list(t_env **env_list, const char *format)
+static void	print_env_list(t_buffer *buffer, const char *format)
 {
 	t_env	*env;
 
-	env = *env_list;
+	env = buffer->env_list;
 	while (env != NULL)
 	{
 		printf(format, env->key, env->value);
@@ -31,9 +31,9 @@ static void	print_env_list(t_env **env_list, const char *format)
 	}
 }
 
-void	b_env(t_env **env_list)
+void	b_env(t_buffer *buffer)
 {
-	print_env_list(env_list, "%s=%s\n");
+	print_env_list(buffer, "%s=%s\n");
 }
 
 void	b_pwd(void)
@@ -46,49 +46,49 @@ void	b_pwd(void)
 		perror("pwd");
 }
 
-static void	change_env_pwds(t_env **env_list, char *old_path, char *new_path)
+static void	change_env_pwds(t_buffer *buffer, char *old_path, char *new_path)
 {
 	t_env	*oldpwd;
 	t_env	*pwd;
 
-	oldpwd = get_env(env_list, "OLDPWD");
-	pwd = get_env(env_list, "PWD");
+	oldpwd = get_env(buffer, "OLDPWD");
+	pwd = get_env(buffer, "PWD");
 	if (oldpwd != NULL)
 	{
 		free(oldpwd->value);
 		if (pwd != NULL)
 			oldpwd->value = pwd->value;
 		else
-			set_value_dup(oldpwd, old_path, env_list);
+			set_value_dup(oldpwd, old_path, buffer);
 	}
 	else if (pwd != NULL)
 		free(pwd->value);
 	if (pwd != NULL)
-		set_value_dup(pwd, new_path, env_list);
+		set_value_dup(pwd, new_path, buffer);
 }
 
-void	b_cd(char *path, t_env **env_list)
+void	b_cd(char *path, t_buffer *buffer)
 {
 	char	*new_path;
 	char	old_path[PATH_MAX];
 	char	cur_path[PATH_MAX];
 
 	if (path == NULL || *path == '\0')
-		new_path = ft_strdup(get_env_value(env_list, "HOME"));
+		new_path = ft_strdup(get_env_value(buffer, "HOME"));
 	else if (*path == '~')
-		new_path = ft_strjoin(get_env_value(env_list, "HOME"), path + 1);
+		new_path = ft_strjoin(get_env_value(buffer, "HOME"), path + 1);
 	else
 		new_path = ft_strdup(path);
 	if (new_path == NULL)
-		clean_and_exit(2, env_list);
+		clean_and_exit(MALLOC_ERROR, buffer);
 	if (getcwd(old_path, PATH_MAX) == NULL)
-		perror("cd");
+		clean_and_exit(FUNC_ERROR, buffer);
 	if (chdir(new_path) == -1)
-		perror("cd"); // Need to change to clean_and_exit()
+		perror("cd"); // Need to change to custom error printing
 	free(new_path);
 	if (getcwd(cur_path, PATH_MAX) == NULL)
-		perror("cd");
-	change_env_pwds(env_list, old_path, cur_path);
+		clean_and_exit(FUNC_ERROR, buffer);
+	change_env_pwds(buffer, old_path, cur_path);
 }
 
 void	b_echo(int new_line, char **args)
@@ -103,29 +103,29 @@ void	b_echo(int new_line, char **args)
 		printf("\n");
 }
 
-void	b_unset(t_env **env_list, char **args)
+void	b_unset(t_buffer *buffer, char **args)
 {
 	while (args != NULL && *args != NULL)
-		delete_env(env_list, *args++);
+		delete_env(buffer, *args++);
 }
 
-void	b_export(t_env **env_list, char **args)
+void	b_export(t_buffer *buffer, char **args)
 {
-	char	*key;
-	char	*value;
-	int		flag;
+	char		*key;
+	char		*value;
+	t_exit_code	code;
 
 	if (args == NULL || *args == NULL)
 	{
-		print_env_list(env_list, "declare -x %s=\"%s\"\n");
+		print_env_list(buffer, "declare -x %s=\"%s\"\n");
 		return ;
 	}
 	while (*args != NULL)
 	{
-		flag = get_key_value(*args++, &key, &value);
-		if (flag == 0)
-			set_env(env_list, key, value);
-		else if (flag == 2)
-			clean_and_exit(2, env_list);
+		code = get_key_value(*args++, &key, &value);
+		if (code == SUCCESS)
+			set_env(buffer, key, value);
+		else if (code == MALLOC_ERROR)
+			clean_and_exit(MALLOC_ERROR, buffer);
 	}
 }

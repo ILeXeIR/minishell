@@ -6,7 +6,7 @@ LIBFT_FULL = $(LIBFT_DIR)/$(LIBFT)
 
 LIBS	:= $(LIBFT_FULL) -lreadline
 
-SOURCES = main.c builtins.c environment.c
+SOURCES = main.c builtins.c environment.c executor.c
 
 OBJECTS = $(SOURCES:.c=.o)
 
