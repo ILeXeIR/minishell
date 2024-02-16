@@ -14,7 +14,8 @@ SRC = $(addprefix $(SRCDIR), main.c \
 HELPERSRC = $(addprefix $(SRCDIR), $(addprefix $(HELPERDIR), \
 	lexer_helper_functions.c \
 	general_helpers.c \
-	parser_helper_functions.c))
+	parser_helper_functions.c \
+	strpart_helpers.c))
 DEBUGSRC = $(addprefix $(SRCDIR), $(addprefix $(DEBUGDIR), \
 	debug_functions.c))
 
@@ -28,7 +29,7 @@ LINKING = -lreadline \
 		-fsanitize=address
 
 FLAGS = $(LINKING) \
-	#-Wall -Werror -Wextra
+	# -Wall -Werror -Wextra
 
 all: $(OBJDIR) $(NAME)
 

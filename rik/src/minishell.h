@@ -18,52 +18,56 @@
 //#include <sys/resource.h>
 //#include <sys/wait.h>
 
-#define FALSE 0
-#define TRUE 1
+typedef enum e_strpart_type
+{
+	NOQUOTES = 0,
+	SINGLE_QUOTE = '\'',
+	DOUBLE_QUOTE = '\"'
+}	t_strpart_type;
 
-#define	WORD 99
-#define IN 0
-#define HEREDOC 1
-#define PIPE 2
-#define APPEND 3
-#define OUT 4
+typedef struct s_quotes_part
+{
+	t_strpart_type			type;
+	char					*part;
+	struct s_quotes_part	*next;
+	struct s_quotes_part	*sub_part;
+}	t_quotes_part;
+
+typedef enum e_bool
+{
+	FALSE = 0,
+	TRUE = 1
+}	t_bool;
+
+typedef enum e_token_type
+{
+	IN = 0,
+	HEREDOC = 1,
+	PIPE = 2,
+	APPEND = 3,
+	OUT = 4,
+	WORD = 99
+}	t_token_type;
 
 typedef struct s_lexer
 {
 	char			*word;
-	int		        token_type;
-	int				i; //for checking what if it is last direction
-	struct s_lexer  *next;
-	struct s_lexer  *previous;
-	void			**ptr_to_ptr_array;
-} t_lexer;
+	t_token_type	token_type;
+	struct s_lexer	*next;
+}	t_lexer;
 
-typedef struct s_commands
+typedef struct s_command
 {
-	char 				**arguments;
-	int					arg_index;
-	int					nbr_of_out_directions;
-	t_lexer				*redirections_lst;
-	int					pipe_in;
-	int					pipe_out;
-	struct s_commands	*next;
-	struct s_commands	*previous;
-} t_commands;
-
-typedef struct s_command_table
-{
-	char					*infile;
-	char					*outfile;
-	char					*errfile;
-	t_commands				*commands_lst;
-	int						nbr_of_commands;
-	struct s_command		*static_current_command;//for parsing/building the command
-	struct s_simple_command	*static_current_command_table;//for parsing/building
-} t_command_table;
+	char 				**arguments; // command itself and all arguments
+	t_lexer				*cmd_arg; // command itself and all arguments
+	t_lexer				*in_lst; // for < and <<
+	t_lexer				*out_lst; // for > and >>
+	struct s_command	*next;
+}	t_command;
 
 t_lexer *lexer(char *line);
 
-void	parser(t_command_table *command_table, t_lexer	*lex_current);
+void	parser(t_command **command_lst, t_lexer	**lex_current);
 
 // void	ft_lstdelone(t_lexer *lst, void (*del)(void*));
 // void	ft_lstclear(t_lexer **lst, void (*del)(void*));

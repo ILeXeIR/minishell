@@ -1,42 +1,44 @@
 
 #include "debug.h"
 
-void	print_cmd_lst(t_commands	*cmd_lst)
+void	print_cmd_lst(t_command	*cmd_lst)
 {
-	t_commands	*current_cmd;
-	t_lexer		*current_redir;
-	int			i;
+	t_command	*current_cmd;
+	t_lexer		*current_cmd_arg;
+	t_lexer		*current_out;
+	t_lexer		*current_in;
 
 	current_cmd = cmd_lst;
 	while (current_cmd != NULL)
 	{
 		if (current_cmd == NULL)
 			return ;
-		if (current_cmd->arguments == NULL)
-			return ;
-		i = 0;
-		printf("CMD:\targs=\t[", current_cmd->arguments);
-		while (current_cmd->arguments[i] != NULL)
+		printf("hello %p\n", current_cmd->arguments);
+		printf("CMD:\targs=\t[");
+		current_cmd_arg = current_cmd->cmd_arg;
+		while (current_cmd_arg != NULL)
 		{
-			printf("%s ", current_cmd->arguments[i]);
-			i++;
-		}
-		printf("%s]", current_cmd->arguments[i]);
-		if (current_cmd->redirections_lst == NULL)
-		{
-			printf("\n");
-			current_cmd = current_cmd->next;
-			continue;
-		}
-		printf("\tredir=\t[");
-		current_redir = current_cmd->redirections_lst;
-		while (current_redir != NULL)
-		{
-			printf("%s ", current_redir->word);
-			current_redir = current_redir->next;
+			printf("%s ", current_cmd_arg->word);
+			current_cmd_arg = current_cmd_arg->next;
 		}
 		printf("]");
-		printf("\t%p, redirlst = %p\n", current_cmd, current_cmd->redirections_lst);
+		printf("\tout lst=\t[");
+		current_out = current_cmd->out_lst;
+		while (current_out != NULL)
+		{
+			printf("%s ", current_out->word);
+			current_out = current_out->next;
+		}
+		printf("]");
+		printf("\tin lst=\t[");
+		current_in = current_cmd->in_lst;
+		while (current_in != NULL)
+		{
+			printf("%s ", current_in->word);
+			current_in = current_in->next;
+		}
+		printf("]");
+		printf("\t%p, in = %p\n", current_cmd, current_cmd->in_lst);
 		current_cmd = current_cmd->next;
 	}
 }

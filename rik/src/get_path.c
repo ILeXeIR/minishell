@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   get_path.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rik <rik@student.42.fr>                    +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/02 16:19:26 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/02/04 12:23:36 by rik              ###   ########.fr       */
+/*   Updated: 2024/02/16 14:47:55 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,6 +27,7 @@ static char *get_env_paths(char **env)
 			return (&ret_ptr[5]);
 		i++;
 	}
+	return (NULL);
 }
 
 static char	*try_local(char *arg)
