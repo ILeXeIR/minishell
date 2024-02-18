@@ -3,20 +3,32 @@
 /*                                                        :::      ::::::::   */
 /*   main.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/08 15:14:58 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/02/16 14:51:24 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/02/18 12:20:58 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
-void	free_all(t_command *command_lst, t_lexer *lex_lst, char	*line)
+void	free_cmd_lst(t_command *command_lst)
+{
+	int 		i;
+	t_command	*tmp;
+
+	i = 0;
+	while (command_lst != NULL)
+	{
+		tmp = command_lst;
+		command_lst = command_lst->next;
+		free(tmp);
+	}
+
+}
+void	free_all(t_buffer	*buffer, char	*line)
 {
 		// int i = 0;
-		(void)command_lst;
-		(void)lex_lst;
 		// uintptr_t *ptr_array = (uintptr_t *)*lex_lst->ptr_to_ptr_array;
 		// while(ptr_array[i] != (uintptr_t)NULL)
 		// {
@@ -25,45 +37,50 @@ void	free_all(t_command *command_lst, t_lexer *lex_lst, char	*line)
 		// 	i++;
 		// }
 		// free(ptr_array);
+		free_cmd_lst(buffer->cmd_list);
+		free_lex_ptrs(buffer->lex_ptrs);
 		free(line);
-		command_lst = NULL;
-		lex_lst = NULL;
+		buffer->cmd_list = NULL;
+		buffer->lexer_list = NULL;
 		line = NULL;
 }
 
 /*
 	fix memleak still
 */
-int	loop(t_command *command_lst, t_lexer *lex_lst)
+int	loop(t_buffer	*buffer, t_command *command_lst)
 {
-	char	*line;
+	char		*line;
 
 	while (1)
 	{
 		line = readline("Minishell>");
 		if (line)
 			add_history(line);
-		lex_lst = lexer(line);
-		print_lex(lex_lst);
-		if (ft_strncmp(lex_lst->word, "exit", 4) == 0)
-		 	break;
-		parser(&command_lst, &lex_lst);
+		else
+			continue;
+		buffer->lexer_list = lexer(line, buffer);
+		print_lex(buffer->lexer_list);
+		if (ft_strncmp(buffer->lexer_list->word, "exit", 4) == 0)
+		 	return (free_lex_ptrs(buffer->lex_ptrs), free(line), 1);
+		parser(&command_lst, &buffer->lexer_list);
 		print_cmd_lst(command_lst);
-		// print leftover
-		print_lex(lex_lst);
-		free_all(command_lst, lex_lst, line);
+		free_all(&buffer, line);
 	}
 	return (0);
-	// parser(cmd_table, tokens);
-	// exec(cmd_table);
 }
+// // print leftover
+// print_lex_ptrs(buffer->lex_ptrs);
 
 int main(void)
 {
 	t_command	command_lst;
-	t_lexer		*lex_lst;
+	t_buffer	buffer;
 
-	lex_lst = NULL;
-	loop(&command_lst, lex_lst);
+	buffer.cmd_list = &command_lst;
+	buffer.lexer_list = NULL;
+	buffer.lex_ptrs = NULL;
+
+	loop(&buffer, &command_lst);
 
 }

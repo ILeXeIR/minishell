@@ -22,5 +22,7 @@ void	        lexnode_to_redir_lst(t_lexer	**redir_cur, t_lexer	**lex_current);
 
 int		        cmd_lex_size(t_lexer	*lex_node);
 void	        error_message(int error_type, char *word);
+int				lex_size(t_lexer	*lex_node);
+void			free_lex_ptrs(t_lexer **lex_ptrs);
 
 #endif

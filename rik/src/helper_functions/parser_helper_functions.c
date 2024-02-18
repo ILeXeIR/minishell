@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   parser_helper_functions.c                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/10 12:20:06 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/02/16 14:42:46 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/02/18 11:05:57 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -45,7 +45,6 @@ t_command	*cmd_lstnew(char **args, int token)
 		return (NULL);
 	(*rtn).in_lst = NULL;
 	(*rtn).out_lst = NULL;
-	(*rtn).arguments = NULL;
 	(*rtn).cmd_arg = NULL;
 	(*rtn).next = NULL;
 	return (rtn);

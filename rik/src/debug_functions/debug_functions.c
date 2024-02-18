@@ -13,7 +13,6 @@ void	print_cmd_lst(t_command	*cmd_lst)
 	{
 		if (current_cmd == NULL)
 			return ;
-		printf("hello %p\n", current_cmd->arguments);
 		printf("CMD:\targs=\t[");
 		current_cmd_arg = current_cmd->cmd_arg;
 		while (current_cmd_arg != NULL)
@@ -65,4 +64,15 @@ void	print_lex(t_lexer	*lex_lst)
 		lex_current = lex_current->next;
 	}
 	printf("\n");
+}
+
+void print_lex_ptrs(t_lexer **lex_arr)
+{
+	int i = 0;
+
+	while (lex_arr[i])
+	{
+		printf("%p->word %s\n", lex_arr[i], lex_arr[i]->word);
+		i++;
+	}
 }

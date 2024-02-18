@@ -1,0 +1,10 @@
+total 280
+-rw-r--r-- 1 rverhoev piscine      7 feb 15 18:39 bash_tests
+-rw-r--r-- 1 rverhoev piscine      0 feb 15 18:55 infile
+drwxr-xr-x 3 rverhoev piscine   4096 feb 10 16:46 libft
+-rw-r--r-- 1 rverhoev piscine   1524 feb 15 16:26 Makefile
+-rw-r--r-- 1 rverhoev piscine 264638 feb 15 16:26 minishell.exe
+-rw-r--r-- 1 rverhoev piscine     12 feb 15 18:40 out
+-rw-r--r-- 1 rverhoev piscine    132 feb 15 18:49 out2
+drwxr-xr-x 4 rverhoev piscine     50 feb 10 16:47 pipex
+drwxr-xr-x 4 rverhoev piscine    135 feb 15 16:26 src

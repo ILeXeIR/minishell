@@ -26,7 +26,7 @@ DEBUGOBJ = $(addprefix $(OBJDIR), $(notdir $(DEBUGSRC:.c=.o)))
 NAME = minishell
 
 LINKING = -lreadline \
-		-fsanitize=address
+		# -fsanitize=address
 
 FLAGS = $(LINKING) \
 	# -Wall -Werror -Wextra

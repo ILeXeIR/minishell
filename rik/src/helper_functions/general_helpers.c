@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   general_helpers.c                                  :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/16 09:53:09 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/02/16 14:42:29 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/02/18 11:45:43 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -35,4 +35,33 @@ int	cmd_lex_size(t_lexer	*lex_node)
 		i++;
 	}
 	return (i);
+}
+
+int	lex_size(t_lexer	*lex_node)
+{
+	int	i;
+
+	i = 0;
+	while (lex_node != NULL)
+	{
+		// printf("%p->word %s\n ", lex_node, lex_node->word);
+		lex_node = lex_node->next;
+		i++;
+	}
+	return (i);
+}
+
+void free_lex_ptrs(t_lexer **lex_ptrs)
+{
+	int	i;
+
+	i = 0;
+	while (lex_ptrs[i] != NULL)
+	{
+		if (lex_ptrs[i]->word != NULL)
+			free(lex_ptrs[i]->word);
+		free(lex_ptrs[i]);
+		i++;
+	}
+	free(lex_ptrs);
 }

@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   lexer.c                                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/08 15:13:48 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/02/16 14:47:23 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/02/18 12:06:43 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -92,6 +92,20 @@ char *join_strparts(t_quotes_part *str_part_lst)
 	return (total_str);
 }
 
+static void	clear_part_lst(t_quotes_part *str_part_lst)
+{
+	t_quotes_part *tmp;
+
+	while (str_part_lst != NULL)
+	{
+		tmp = str_part_lst->next;
+		if (str_part_lst->part != NULL)
+			free(str_part_lst->part);
+		free(str_part_lst);
+		str_part_lst = tmp;
+	}
+}
+
 static void	try_word(int *start, char *line, int	*i, t_lexer **lex_lst)
 {
 	t_quotes_part	*str_part_lst;
@@ -113,6 +127,7 @@ static void	try_word(int *start, char *line, int	*i, t_lexer **lex_lst)
 		if (!total_str)
 			return;
 		lex_lstadd_back(lex_lst, lex_lstnew(total_str, WORD));
+		clear_part_lst(str_part_lst);
 	}
 	while (line[*i] == ' ')
 		(*i)++;
@@ -122,54 +137,54 @@ static void	try_tokens(char *line, int	*i, t_lexer **lex_lst)
 {
 	if (ft_strncmp(&line[*i], "<<", 2) == 0)
 	{
-		lex_lstadd_back(lex_lst, lex_lstnew(ft_strdup("<<"), HEREDOC));
+		lex_lstadd_back(lex_lst, lex_lstnew(NULL, HEREDOC));
 		*i += 2;
 	}
 	else if (ft_strncmp(&line[*i], ">>", 2) == 0)
 	{
-		lex_lstadd_back(lex_lst, lex_lstnew(ft_strdup(">>"), APPEND));
+		lex_lstadd_back(lex_lst, lex_lstnew(NULL, APPEND));
 		*i += 2;
 	}
 	else if (line[*i] == '<')
 	{
-		lex_lstadd_back(lex_lst, lex_lstnew(ft_strdup("<"), IN));
+		lex_lstadd_back(lex_lst, lex_lstnew(NULL, IN));
 		(*i)++;
 	}
 	else if (line[*i] == '>')
 	{
-		lex_lstadd_back(lex_lst, lex_lstnew(ft_strdup(">"), OUT));
+		lex_lstadd_back(lex_lst, lex_lstnew(NULL, OUT));
 		(*i)++;
 	}
 	else if (line[*i] == '|')
 	{
-		lex_lstadd_back(lex_lst, lex_lstnew(ft_strdup("|"), PIPE));
+		lex_lstadd_back(lex_lst, lex_lstnew(NULL, PIPE));
 		(*i)++;
 	}
 }
 
-int	save_lex_ptrs(t_lexer *lexer)
+t_lexer		**save_lex_ptrs(t_lexer *lexer)
 {
 	int			i;
 	int			size;
 	t_lexer		*cur_lex;
-	uintptr_t	*lex_ptr_array;
+	t_lexer		**lex_ptrs;
 
-	size = cmd_lex_size(lexer);
-	lex_ptr_array = malloc(sizeof(uintptr_t) * (size) + 1);
-	if (!lex_ptr_array)
-		return (ALLOCFAIL);
+	size = lex_size(lexer);
+	lex_ptrs = malloc(sizeof(t_lexer *) * (size + 2));
+	if (!lex_ptrs)
+		return (NULL);
 	cur_lex = lexer;
 	i = 0;
-	while (i < size)
+	while (i <= size)
 	{
-		lex_ptr_array[i] = (uintptr_t)cur_lex;
+		lex_ptrs[i] = cur_lex;
 		cur_lex =  cur_lex->next;
+		i++;
 		if (cur_lex == NULL)
 			break;
-		i++;
 	}
-	lex_ptr_array[i] = (uintptr_t)NULL;
-	return (0);
+	lex_ptrs[i] = NULL;
+	return (lex_ptrs);
 }
 
 /*
@@ -177,7 +192,7 @@ int	save_lex_ptrs(t_lexer *lexer)
 
 	handling newlines also needed??
 */
-t_lexer *lexer(char *line)
+t_lexer *lexer(char *line, t_buffer *buffer)
 {
 	int		len;
 	int		i;
@@ -195,6 +210,7 @@ t_lexer *lexer(char *line)
 		if (i == start)
 			break;
 	}
+	buffer->lex_ptrs = save_lex_ptrs(lex_lst);
 	return (lex_lst);
 }
 // printf("i %d, start %d.  %s\n", i, start, &line[i]);

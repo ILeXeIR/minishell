@@ -49,6 +49,13 @@ typedef enum e_token_type
 	WORD = 99
 }	t_token_type;
 
+typedef struct s_env
+{
+	char			*key;
+	char			*value;
+	struct s_env	*next;
+}	t_env;
+
 typedef struct s_lexer
 {
 	char			*word;
@@ -58,14 +65,22 @@ typedef struct s_lexer
 
 typedef struct s_command
 {
-	char 				**arguments; // command itself and all arguments
 	t_lexer				*cmd_arg; // command itself and all arguments
 	t_lexer				*in_lst; // for < and <<
 	t_lexer				*out_lst; // for > and >>
 	struct s_command	*next;
 }	t_command;
 
-t_lexer *lexer(char *line);
+typedef struct s_buffer
+{
+	t_env		*env_list;
+	t_lexer		*lexer_list;
+	t_lexer		**lex_ptrs;
+	t_command	*cmd_list;
+	char		*err_msg;
+}	t_buffer;
+
+t_lexer *lexer(char *line, t_buffer *buffer);
 
 void	parser(t_command **command_lst, t_lexer	**lex_current);
 

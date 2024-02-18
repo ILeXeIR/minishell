@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   parser.c                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/10 16:01:42 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/02/16 14:37:30 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/02/18 11:44:17 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -40,26 +40,6 @@ static int	try_in_out_token(t_command	**current_cmd, t_lexer	**lex_current)
 	}
 	return (0);
 }
-// if ((*lex_current)->token_type == OUT)
-// 	(*current_cmd)->nbr_of_out_directions++;
-
-// static int	init_cmd(t_command	**current_cmd, t_lexer	**lex_current, int *i)
-// {
-// 	int	j;
-
-// 	(*i) = 0;
-// 	(*current_cmd)->arguments = malloc(sizeof(char *) * (cmd_lex_size((*lex_current)) + 2));
-// 	if (!(*current_cmd)->arguments)
-// 		return (1);
-// 	// printf("heloo   %d\n", (cmd_lex_size((*lex_current)) + 2));
-// 	j = 0;
-// 	while (j < cmd_lex_size((*lex_current)) + 2)
-// 	{
-// 		(*current_cmd)->arguments[j] = NULL;
-// 		j++;
-// 	}
-// 	return (0);
-// }
 
 static int	try_word_token(t_command	**current_cmd, t_lexer	**lex_current)
 {
