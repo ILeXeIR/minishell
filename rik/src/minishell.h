@@ -15,8 +15,8 @@
 #include <sys/time.h>
 #include <stdint.h>
 
-//#include <sys/resource.h>
-//#include <sys/wait.h>
+#define ALLOCFAIL -11
+#define END -10
 
 typedef enum e_strpart_type
 {

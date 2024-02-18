@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/10 12:15:34 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/02/10 13:26:49 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/02/18 12:32:14 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -45,4 +45,29 @@ t_lexer	*lex_lstnew(char *word, int token)
 	(*rtn).token_type = token;
 	(*rtn).next = NULL;
 	return (rtn);
+}
+
+t_lexer		**save_lex_ptrs(t_lexer *lexer)
+{
+	int			i;
+	int			size;
+	t_lexer		*cur_lex;
+	t_lexer		**lex_ptrs;
+
+	size = lex_size(lexer);
+	lex_ptrs = malloc(sizeof(t_lexer *) * (size + 2));
+	if (!lex_ptrs)
+		return (NULL);
+	cur_lex = lexer;
+	i = 0;
+	while (i <= size)
+	{
+		lex_ptrs[i] = cur_lex;
+		cur_lex =  cur_lex->next;
+		i++;
+		if (cur_lex == NULL)
+			break;
+	}
+	lex_ptrs[i] = NULL;
+	return (lex_ptrs);
 }

@@ -15,7 +15,9 @@ HELPERSRC = $(addprefix $(SRCDIR), $(addprefix $(HELPERDIR), \
 	lexer_helper_functions.c \
 	general_helpers.c \
 	parser_helper_functions.c \
-	strpart_helpers.c))
+	strpart_helpers.c \
+	lexer_word_parsing.c \
+	clean_up.c))
 DEBUGSRC = $(addprefix $(SRCDIR), $(addprefix $(DEBUGDIR), \
 	debug_functions.c))
 
