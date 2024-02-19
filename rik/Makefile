@@ -10,7 +10,8 @@ COLOUR_END=\033[0m
 SRC = $(addprefix $(SRCDIR), main.c \
 	lexer.c \
 	parser.c \
-	get_path.c)
+	get_path.c \
+	environment.c)
 HELPERSRC = $(addprefix $(SRCDIR), $(addprefix $(HELPERDIR), \
 	lexer_helper_functions.c \
 	general_helpers.c \
@@ -28,7 +29,7 @@ DEBUGOBJ = $(addprefix $(OBJDIR), $(notdir $(DEBUGSRC:.c=.o)))
 NAME = minishell
 
 LINKING = -lreadline \
-		# -fsanitize=address
+		 -fsanitize=address
 
 FLAGS = $(LINKING) \
 	# -Wall -Werror -Wextra

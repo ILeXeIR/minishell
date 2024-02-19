@@ -18,6 +18,16 @@
 #define ALLOCFAIL -11
 #define END -10
 
+
+typedef enum e_exit_code
+{
+	NOT_EXIT = -1,
+	SUCCESS = 0,
+	ERROR = 1,
+	MALLOC_ERROR = 2,
+	FUNC_ERROR = 3
+}	t_exit_code;
+
 typedef enum e_strpart_type
 {
 	NOQUOTES = 0,
@@ -80,9 +90,20 @@ typedef struct s_buffer
 	char		*err_msg;
 }	t_buffer;
 
-t_lexer *lexer(char *line, t_buffer *buffer);
+int		lexer(char *line, t_buffer *buffer);
 
 void	parser(t_command **command_lst, t_lexer	**lex_current);
+
+
+void	add_new_env(t_buffer *buffer, char *key, char *value);
+t_env	*get_env(t_buffer *buffer, char *key);
+char	*get_env_value(t_buffer *buffer, char *key);
+void	set_value_dup(t_env	*env, char *value, t_buffer *buffer);
+void	set_env(t_buffer *buffer, char *key, char *value);
+void	free_env_list(t_buffer *buffer);
+void	clone_environment(char *envp[], t_buffer *buffer);
+void	delete_env(t_buffer *buffer, char *key);
+int		get_key_value(char *str, char **key, char **value);
 
 // void	ft_lstdelone(t_lexer *lst, void (*del)(void*));
 // void	ft_lstclear(t_lexer **lst, void (*del)(void*));

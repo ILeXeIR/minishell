@@ -6,14 +6,14 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/08 15:13:48 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/02/18 12:36:40 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/02/19 17:58:00 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 #include <stdint.h>
 
-static void	try_word(int *start, char *line, int	*i, t_lexer **lex_lst)
+static void	try_word(int *start, char *line, int	*i, t_buffer *buffer)
 {
 	t_quotes_part	*str_part_lst;
 	char 			*total_str;
@@ -22,9 +22,10 @@ static void	try_word(int *start, char *line, int	*i, t_lexer **lex_lst)
 	while (line[*i] != '\0')
 	{
 		if (line[*i] == SINGLE_QUOTE || line[*i] == DOUBLE_QUOTE)
-			try_quotes_str(line, i, &str_part_lst);
+			try_quotes_str(line, i, &str_part_lst, buffer);
 		else
-			try_noquotes_str(line, i, &str_part_lst);
+			try_noquotes_str(line, i, &str_part_lst, buffer);
+		try_expander(&str_part_lst, buffer);
 		if (ft_strchr(" <>|", line[*i]) != NULL)
 			break;
 	}
@@ -33,38 +34,38 @@ static void	try_word(int *start, char *line, int	*i, t_lexer **lex_lst)
 		total_str = join_strparts(str_part_lst);
 		if (!total_str)
 			return;
-		lex_lstadd_back(lex_lst, lex_lstnew(total_str, WORD));
+		lex_lstadd_back(&buffer->lexer_list, lex_lstnew(total_str, WORD));
 		clear_part_lst(str_part_lst);
 	}
 	while (line[*i] == ' ')
 		(*i)++;
 }
 
-static void	try_tokens(char *line, int	*i, t_lexer **lex_lst)
+static void	try_tokens(char *line, int	*i, t_buffer *buffer)
 {
 	if (ft_strncmp(&line[*i], "<<", 2) == 0)
 	{
-		lex_lstadd_back(lex_lst, lex_lstnew(NULL, HEREDOC));
+		lex_lstadd_back(&buffer->lexer_list, lex_lstnew(NULL, HEREDOC));
 		*i += 2;
 	}
 	else if (ft_strncmp(&line[*i], ">>", 2) == 0)
 	{
-		lex_lstadd_back(lex_lst, lex_lstnew(NULL, APPEND));
+		lex_lstadd_back(&buffer->lexer_list, lex_lstnew(NULL, APPEND));
 		*i += 2;
 	}
 	else if (line[*i] == '<')
 	{
-		lex_lstadd_back(lex_lst, lex_lstnew(NULL, IN));
+		lex_lstadd_back(&buffer->lexer_list, lex_lstnew(NULL, IN));
 		(*i)++;
 	}
 	else if (line[*i] == '>')
 	{
-		lex_lstadd_back(lex_lst, lex_lstnew(NULL, OUT));
+		lex_lstadd_back(&buffer->lexer_list, lex_lstnew(NULL, OUT));
 		(*i)++;
 	}
 	else if (line[*i] == '|')
 	{
-		lex_lstadd_back(lex_lst, lex_lstnew(NULL, PIPE));
+		lex_lstadd_back(&buffer->lexer_list, lex_lstnew(NULL, PIPE));
 		(*i)++;
 	}
 }
@@ -74,26 +75,25 @@ static void	try_tokens(char *line, int	*i, t_lexer **lex_lst)
 
 	handling newlines also needed??
 */
-t_lexer *lexer(char *line, t_buffer *buffer)
+int	lexer(char *line, t_buffer *buffer)
 {
 	int		len;
 	int		i;
 	int		start;
-	t_lexer	*lex_lst;
 
-	lex_lst = NULL;
+	buffer->lexer_list = NULL;
 	i = 0;
 	len = ft_strlen(line);
 	while (i <= len)
 	{
 		start = i;
-		try_word(&start, line, &i, &lex_lst);
-		try_tokens(line, &i, &lex_lst);
+		try_word(&start, line, &i, buffer);
+		try_tokens(line, &i, buffer);
 		if (i == start)
 			break;
 	}
-	buffer->lex_ptrs = save_lex_ptrs(lex_lst);
-	return (lex_lst);
+	buffer->lex_ptrs = save_lex_ptrs(buffer->lexer_list);
+	return (0);
 }
 // printf("i %d, start %d.  %s\n", i, start, &line[i]);
 // printf("%s\n", &line[i]);

@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/08 15:14:58 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/02/18 12:28:55 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/02/19 19:14:32 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,7 +17,7 @@
 */
 int	loop(t_buffer	*buffer)
 {
-	char		*line;
+	char	*line;
 
 	while (1)
 	{
@@ -28,7 +28,7 @@ int	loop(t_buffer	*buffer)
 			continue;
 		if (ft_strcmp(line, "exit") == 0)
 		 	return (free(line), 1);//look into handling of exit in bash
-		buffer->lexer_list = lexer(line, buffer);
+		lexer(line, buffer);
 		print_lex(buffer->lexer_list);
 		parser(&buffer->cmd_list, &buffer->lexer_list);
 		print_cmd_lst(buffer->cmd_list);
@@ -36,10 +36,10 @@ int	loop(t_buffer	*buffer)
 	}
 	return (0);
 }
-// // print leftover
+// print leftover
 // print_lex_ptrs(buffer->lex_ptrs);
 
-int main(void)
+int main(int argc, char *argv[], char *envp[])
 {
 	t_command	command_lst;
 	t_buffer	buffer;
@@ -47,7 +47,8 @@ int main(void)
 	buffer.cmd_list = &command_lst;
 	buffer.lexer_list = NULL;
 	buffer.lex_ptrs = NULL;
-
+	buffer.env_list = NULL;
+	clone_environment(envp, &buffer);
 	loop(&buffer);
 
 }
