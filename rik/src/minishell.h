@@ -40,7 +40,6 @@ typedef struct s_quotes_part
 	t_strpart_type			type;
 	char					*part;
 	struct s_quotes_part	*next;
-	struct s_quotes_part	*sub_part;
 }	t_quotes_part;
 
 typedef enum e_bool

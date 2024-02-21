@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/18 12:28:57 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/02/19 18:13:40 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/02/21 13:49:02 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,8 +23,8 @@ void	free_cmd_lst(t_command *command_lst)
 		tmp = command_lst;
 		command_lst = command_lst->next;
 		free(tmp);
+		tmp = NULL;
 	}
-
 }
 void	free_all(t_buffer	*buffer, char	*line)
 {
@@ -59,13 +59,6 @@ void	print_error(int code, char *err_msg)
 	ft_putstr_fd("\n", 2);
 }
 
-void	init_buffer(t_buffer *buffer)
-{
-	buffer->env_list = NULL;
-	buffer->lexer_list = NULL;
-	buffer->cmd_list = NULL;
-	buffer->err_msg = NULL;
-}
 
 void	clean_and_exit(t_exit_code code, t_buffer *buffer)
 {

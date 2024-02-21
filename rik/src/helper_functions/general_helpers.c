@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/16 09:53:09 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/02/18 11:45:43 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/02/21 13:43:18 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -55,6 +55,8 @@ void free_lex_ptrs(t_lexer **lex_ptrs)
 {
 	int	i;
 
+	if (lex_ptrs == NULL)
+		return;
 	i = 0;
 	while (lex_ptrs[i] != NULL)
 	{
@@ -64,4 +66,5 @@ void free_lex_ptrs(t_lexer **lex_ptrs)
 		i++;
 	}
 	free(lex_ptrs);
+	lex_ptrs = NULL;
 }

@@ -13,31 +13,30 @@ void	print_cmd_lst(t_command	*cmd_lst)
 	{
 		if (current_cmd == NULL)
 			return ;
-		printf("CMD:\targs=\t[");
+		printf("CMD:\targs=[");
 		current_cmd_arg = current_cmd->cmd_arg;
 		while (current_cmd_arg != NULL)
 		{
-			printf("%s ", current_cmd_arg->word);
+			printf("{%s}", current_cmd_arg->word);
 			current_cmd_arg = current_cmd_arg->next;
 		}
 		printf("]");
-		printf("\tout lst=\t[");
+		printf("\tout lst=[");
 		current_out = current_cmd->out_lst;
 		while (current_out != NULL)
 		{
-			printf("%s ", current_out->word);
+			printf("{%s}", current_out->word);
 			current_out = current_out->next;
 		}
 		printf("]");
-		printf("\tin lst=\t[");
+		printf("\tin lst=[");
 		current_in = current_cmd->in_lst;
 		while (current_in != NULL)
 		{
 			printf("%s ", current_in->word);
 			current_in = current_in->next;
 		}
-		printf("]");
-		printf("\t%p, in = %p\n", current_cmd, current_cmd->in_lst);
+		printf("]\n");
 		current_cmd = current_cmd->next;
 	}
 }

@@ -41,7 +41,6 @@ int				strpart_strlen(t_quotes_part *cur_str_part);
 char 			*join_strparts(t_quotes_part *str_part_lst);
 
 void			print_error(int code, char *err_msg);
-void			init_buffer(t_buffer *buffer);
 void			clean_and_exit(t_exit_code code, t_buffer *buffer);
 
 #endif

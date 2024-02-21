@@ -6,101 +6,21 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/18 12:31:08 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/02/19 19:41:51 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/02/21 14:54:37 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../minishell.h"
 
-// char	*check_get_env(t_buffer *buffer, char *key, int len)
-// {
-// 	t_env	*env;
-
-// 	env = buffer->env_list;
-// 	printf("%s\n", key);
-// 	while (env != NULL)
-// 	{
-// 		// printf("input %s\n", key);
-// 		// if (env == NULL)
-// 		// 	return (NULL);
-// 		printf("env %p \n len: %d\n", env, len);
-// 		// printf("\n");
-
-// 		// if (ft_strncmp(env->key, key, len) == 0)
-// 		// 	return (env->value);
-// 		env = env->next;
-// 		// printf("after\n");
-// 	}
-// 	return (NULL);
-// }
-
-#define EXTRA_SIZE_FOR_SPACE 1
-#define EXTRA_SIZE_FOR_TERMINATOR 1
-
-void	try_expander(t_quotes_part **str_part_lst, t_buffer *buffer)
-{
-	t_quotes_part	*latest_part;
-	int		i;
-
-	if (*str_part_lst == NULL)
-		return ;
-	latest_part = strpart_lstlast(*str_part_lst);
-	if (latest_part == NULL)
-		return ;
-	i = 0;
-	printf("hello\n");
-	while (latest_part->part[i] != '\0')
-	{
-		if (latest_part->part[i] == '$')
-		{
-			int	start = i;
-			int	len;
-			char	*expanded_str;
-			i++;
-
-			start = i;
-			printf("start %s\n", &latest_part->part[i]);
-
-			while (latest_part->part[i] != ' ' && latest_part->part[i] != '\0')
-				i++;
-			len = i - start;
-			printf("%d\n", len);
-			char	*compare_key = ft_substr(latest_part->part, start, len);
-			expanded_str = get_env_value(buffer, compare_key);
-			free(compare_key);
-			compare_key = NULL;
-			printf("expanded str %p\n", expanded_str);
-
-			if (expanded_str[0] != '\0')
-			{
-				char *new_str = malloc(sizeof(char) * ((ft_strlen(expanded_str)) + ft_strlen(latest_part->part) + EXTRA_SIZE_FOR_TERMINATOR - len));
-				printf("expanded str %s\n", expanded_str);
-				ft_strlcpy(new_str, &latest_part->part[0], start);
-				ft_strcat(new_str, expanded_str);
-				ft_strcat(new_str, &latest_part->part[i]);
-				free(latest_part->part);
-				latest_part->part = new_str;
-				printf("new str = %s\n", new_str);
-			}
-			else
-			{
-				// ft_strcpy(&latest_part->part[start - 1], &latest_part->part[i]);
-			}
-			return ;
- 		}
-		i++;
-	}
-
-}
 
 /*
 	how to handle quotes?
 */
 int	try_quotes_str(char *line, int	*i, t_quotes_part	**str_part_lst, t_buffer *buffer)
 {
-	int				begin_quote;
-	int				start;
-	int				len;
+	int	begin_quote;
+	int	start;
+	int	len;
 
 	begin_quote = line[*i];
 	(*i)++;
