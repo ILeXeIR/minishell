@@ -6,7 +6,7 @@
 /*   By: alpetukh <alpetukh@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/01 19:15:59 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/02/16 20:03:11 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/02/21 20:19:05 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,19 +14,16 @@
 
 void	print_error(int code, char *err_msg)
 {
-	if (code == 1)
-		ft_putstr_fd("minishell: too many arguments", 2);
-	if (err_msg != NULL)
+	ft_putstr_fd("minishell: ", 2);
+	if (code == ERROR)
+		ft_putstr_fd("too many arguments", 2);
+	else if (err_msg != NULL)
 		ft_putstr_fd(err_msg, 2);
+	if (err_msg != NULL && errno != 0)
+		ft_putstr_fd(": ", 2);
+	if (errno != 0)
+		ft_putstr_fd(strerror(errno), 2);
 	ft_putstr_fd("\n", 2);
-}
-
-void	init_buffer(t_buffer *buffer)
-{
-	buffer->env_list = NULL;
-	buffer->lexer_list = NULL;
-	buffer->cmd_list = NULL;
-	buffer->err_msg = NULL;
 }
 
 void	clean_and_exit(t_exit_code code, t_buffer *buffer)
@@ -36,10 +33,26 @@ void	clean_and_exit(t_exit_code code, t_buffer *buffer)
 	free_env_list(buffer);
 	// free_lexer_list(buffer);
 	// free_cmd_list(buffer);
+	if (buffer->std_in != -1)
+		close(buffer->std_in);
+	if (buffer->std_out != -1)
+		close(buffer->std_out);
 	if (buffer->err_msg != NULL)
 		free(buffer->err_msg);
 	if (code >= 0)
 		exit(code);
+}
+
+void	init_buffer(t_buffer *buffer)
+{
+	buffer->env_list = NULL;
+	buffer->lexer_list = NULL;
+	buffer->cmd_list = NULL;
+	buffer->err_msg = NULL;
+	buffer->std_in = dup(STDIN_FILENO);
+	buffer->std_out = dup(STDOUT_FILENO);
+	if (buffer->std_in == -1 || buffer->std_out == -1)
+		clean_and_exit(FUNC_ERROR, buffer);
 }
 
 static void	free_array(char **array)
@@ -100,6 +113,7 @@ int	main(int argc, char *argv[], char *envp[])
 {
 	char		*input;
 	t_buffer	buffer;
+	// int			std_in_out[2];
 
 	init_buffer(&buffer);
 	if (argc > 1)
@@ -108,7 +122,7 @@ int	main(int argc, char *argv[], char *envp[])
 	clone_environment(envp, &buffer);
 	while (1)
 	{
-		input = readline("minishell>");
+		input = readline("minishell> ");
 		if (input != NULL && *input != '\0')
 			add_history(input);
 		test_parse_input(input, &buffer);
