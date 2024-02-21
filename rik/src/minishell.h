@@ -14,6 +14,7 @@
 #include <sys/types.h>
 #include <sys/time.h>
 #include <stdint.h>
+#include <signal.h>
 
 #define ALLOCFAIL -11
 #define END -10

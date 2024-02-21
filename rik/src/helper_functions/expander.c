@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/21 13:26:29 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/02/21 14:20:37 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/02/21 16:35:48 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -77,6 +77,8 @@ void	try_expander(t_quotes_part **str_part_lst, t_buffer *buffer)
 		return ;
 	latest_part = strpart_lstlast(*str_part_lst);
 	if (latest_part == NULL)
+		return ;
+	if (latest_part->type == SINGLE_QUOTE)
 		return ;
 	i = 0;
 	while (latest_part->part[i] != '\0')
