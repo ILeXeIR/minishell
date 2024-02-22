@@ -6,7 +6,7 @@
 /*   By: alpetukh <alpetukh@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/01 19:36:19 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/02/21 20:19:44 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/02/22 19:57:29 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,6 +20,7 @@
 # include <readline/readline.h>
 # include <stdio.h>
 # include <stdlib.h>
+# include <sys/wait.h>
 # include <unistd.h>
 # include "libft/libft.h"
 
@@ -83,6 +84,7 @@ typedef struct s_buffer
 }	t_buffer;
 
 void	init_buffer(t_buffer *buffer);
+void	free_array(char **array);
 void	print_error(int code, char *err_msg);
 void	clean_and_exit(t_exit_code code, t_buffer *buffer);
 

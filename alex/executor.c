@@ -6,7 +6,7 @@
 /*   By: alpetukh <alpetukh@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/16 16:21:13 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/02/21 20:21:07 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/02/22 19:58:30 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -44,12 +44,10 @@ int	check_infile(t_lexer *lexer)
 	return (-1);
 }
 
-int	set_input(t_command *cmd, t_buffer *buffer, int fd_in)
+int	set_input(t_lexer *lexer_in, t_buffer *buffer, int fd_in)
 {
 	int		flag;
-	t_lexer	*lexer_in;
 
-	lexer_in = cmd->in_lst;
 	if (lexer_in == NULL && fd_in > 0)
 		replace_std_fd(fd_in, STDIN_FILENO, buffer);
 	else if (fd_in > 0)
@@ -155,12 +153,10 @@ int	open_outfile(t_lexer *lexer, t_buffer *buffer)
 	return (0);
 }
 
-int	set_output(t_command *cmd, t_buffer *buffer, int fd_out)
+int	set_output(t_lexer *lexer_out, t_buffer *buffer, int fd_out)
 {
 	int		flag;
-	t_lexer	*lexer_out;
 
-	lexer_out = cmd->out_lst;
 	if (lexer_out == NULL && fd_out > 1)
 		replace_std_fd(fd_out, STDOUT_FILENO, buffer);
 	else if (fd_out > 1)
@@ -177,31 +173,137 @@ int	set_output(t_command *cmd, t_buffer *buffer, int fd_out)
 	return (flag);
 }
 
+char	*create_path(char *s1, char *s2)
+{
+	char	*new_str;
+	size_t	len1;
+	size_t	len2;
+
+	len1 = ft_strlen(s1);
+	len2 = ft_strlen(s2);
+	new_str = (char *)malloc(len1 + len2 + 2);
+	if (new_str == NULL)
+		return (NULL);
+	ft_strlcpy(new_str, s1, len1 + 1);
+	new_str[len1] = '/';
+	ft_strlcpy(new_str + len1 + 1, s2, len2 + 1);
+	return (new_str);
+}
+
+char	*get_command(char *cmd, t_buffer *buffer)
+{
+	char	*command;
+	char	**paths;
+	int		i;
+
+	if (ft_strchr(cmd, '/') != NULL)
+		return (ft_strdup(cmd));
+	paths = ft_split(get_env_value(buffer, "PATH"), ':');
+	if (paths == NULL)
+		return (NULL);
+	i = 0;
+	while (paths[i] != NULL)
+	{
+		command = create_path(paths[i++], cmd);
+		if (command == NULL || access(command, X_OK) == 0)
+		{
+			free_array(paths);
+			return (command);
+		}
+		free(command);
+	}
+	free_array(paths);
+	return (ft_strdup(cmd));
+}
+
+int	get_lexer_list_len(t_lexer *lexer)
+{
+	int	i;
+
+	i = 0;
+	while (lexer != NULL)
+	{
+		i++;
+		lexer = lexer->next;
+	}
+	return (i);
+}
+
+char	**get_args_array(t_lexer *lexer)
+{
+	char	**cmd_args;
+	int		len;
+	int		i;
+
+	len = get_lexer_list_len(lexer);
+	cmd_args = (char **)malloc((len + 1) * sizeof(char *));
+	if (cmd_args == NULL)
+		return (NULL);
+	cmd_args[len] = NULL;
+	i = 0;
+	while (lexer != NULL)
+	{
+		cmd_args[i++] = lexer->word;
+		lexer = lexer->next;
+	}
+	return (cmd_args);
+}
+
+void	exec_command(t_lexer *lexer, t_buffer *buffer, int pipefd_in)
+{
+	char	*command;
+	char	**cmd_args;
+	pid_t	pid;
+
+	if (lexer == NULL)
+		return ;
+	command = get_command(lexer->word, buffer);
+	if (command == NULL)
+	{
+		close(pipefd_in);
+		clean_and_exit(MALLOC_ERROR, buffer);
+	}
+	cmd_args = get_args_array(lexer);
+	{
+		free(command);
+		close(pipefd_in);
+		clean_and_exit(MALLOC_ERROR, buffer);
+	}
+	pid = fork();
+	if (pid <= 0)
+		close(pipefd_in);
+	if (pid == 0)
+		execve(command, cmd_args, NULL);
+	else if (pid > 0)
+		wait(NULL);
+	free(command);
+	free(cmd_args);
+	if (pid <= 0)
+		clean_and_exit(FUNC_ERROR, buffer);
+}
+
 void	executor(t_buffer *buffer)
 {
 	t_command	*cmd;
-	int			fd_in; // Maybe I don't need it
 	int			pipefd[2];
 	int			flag;
 
 	resolve_heredocs(buffer);
 	cmd = buffer->cmd_list;
-	fd_in = 0;
 	pipefd[0] = 0;
 	while (cmd != NULL)
 	{
 		flag = 0;
-		flag = set_input(cmd, buffer, fd_in);
+		flag = set_input(cmd->in_lst, buffer, pipefd[0]);
 		if (cmd->next != NULL)
 			pipe(pipefd);
 		else
 			pipefd[1] = 1;
 		if (flag == 0)
-			flag = set_output(cmd, buffer, pipefd[1]);
-		// if (flag == 0)
-		// 	exec_command(cmd, buffer);
+			flag = set_output(cmd->out_lst, buffer, pipefd[1]);
+		if (flag == 0)
+			exec_command(cmd->arg_lst, buffer, pipefd[0]);
 		cmd = cmd->next;
-		fd_in = pipefd[0];
 	}
 	if (dup2(buffer->std_in, STDIN_FILENO) == -1 || \
 			dup2(buffer->std_out, STDOUT_FILENO) == -1)

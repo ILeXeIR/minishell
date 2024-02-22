@@ -6,7 +6,7 @@
 /*   By: alpetukh <alpetukh@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/01 19:15:59 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/02/21 20:19:05 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/02/22 20:02:31 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -55,7 +55,7 @@ void	init_buffer(t_buffer *buffer)
 		clean_and_exit(FUNC_ERROR, buffer);
 }
 
-static void	free_array(char **array)
+void	free_array(char **array)
 {
 	int	i;
 

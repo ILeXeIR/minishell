@@ -6,7 +6,7 @@
 /*   By: alpetukh <alpetukh@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2023/10/09 11:21:03 by alpetukh      #+#    #+#                 */
-/*   Updated: 2023/11/21 20:23:08 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/02/22 19:16:45 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -60,8 +60,6 @@ char	**ft_split(char const *s, char c)
 	size_t	arr_len;
 
 	arr_len = get_array_length(s, c);
-	if (arr_len == 0)
-		return (NULL);
 	res = (char **)malloc((arr_len + 1) * sizeof(char *));
 	if (res == NULL)
 		return (NULL);
