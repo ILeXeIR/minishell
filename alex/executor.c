@@ -6,7 +6,7 @@
 /*   By: alpetukh <alpetukh@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/16 16:21:13 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/02/22 19:58:30 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/02/23 19:17:54 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -124,7 +124,7 @@ void	resolve_heredocs(t_buffer *buffer)
 	while (cmd != NULL)
 	{
 		lexer_in = cmd->in_lst;
-		while (lexer_in->next != NULL)
+		while (lexer_in != NULL)
 		{
 			if (lexer_in->token_type == HEREDOC)
 				open_heredoc(lexer_in, buffer, i++);
@@ -264,6 +264,7 @@ void	exec_command(t_lexer *lexer, t_buffer *buffer, int pipefd_in)
 		clean_and_exit(MALLOC_ERROR, buffer);
 	}
 	cmd_args = get_args_array(lexer);
+	if (cmd_args == NULL)
 	{
 		free(command);
 		close(pipefd_in);

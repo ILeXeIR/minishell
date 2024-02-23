@@ -6,7 +6,7 @@
 /*   By: alpetukh <alpetukh@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/01 19:36:19 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/02/22 19:57:29 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/02/23 18:29:00 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,6 +23,9 @@
 # include <sys/wait.h>
 # include <unistd.h>
 # include "libft/libft.h"
+
+# define END -10 // What is it?
+# define ALLOCFAIL -11 // What is it?
 
 typedef enum e_bool
 {
@@ -50,6 +53,20 @@ typedef enum e_exit_code
 	FUNC_ERROR = 3,
 	TEMPFILE_ERROR = 4
 }	t_exit_code;
+
+typedef enum e_strpart_type
+{
+	NOQUOTES = 0,
+	SINGLE_QUOTE = '\'',
+	DOUBLE_QUOTE = '\"'
+}	t_strpart_type;
+
+typedef struct s_quotes_part
+{
+	t_strpart_type			type;
+	char					*part;
+	struct s_quotes_part	*next;
+}	t_quotes_part;
 
 typedef struct s_env
 {
@@ -81,6 +98,7 @@ typedef struct s_buffer
 	int			std_in;
 	int			std_out;
 	char		*err_msg;
+	t_lexer		**lex_ptrs; // Is it nessesary?
 }	t_buffer;
 
 void	init_buffer(t_buffer *buffer);
@@ -107,5 +125,34 @@ void	delete_env(t_buffer *buffer, char *key);
 int		get_key_value(char *str, char **key, char **value);
 
 void	executor(t_buffer *buffer);
+
+// Rik's functions
+int		lexer(char *line, t_buffer *buffer);
+
+char	*join_strparts(t_quotes_part *str_part_lst);
+int		strpart_strlen(t_quotes_part *cur_str_part);
+int		try_noquotes_str(char *line, int *i, t_quotes_part **str_part_lst);
+int		try_quotes_str(char *line, int	*i, t_quotes_part	**str_part_lst);
+
+t_lexer	**save_lex_ptrs(t_lexer *lexer);
+t_lexer	*lex_lstnew(char *word, int token);
+void	lex_lstadd_back(t_lexer **lst, t_lexer *new);
+t_lexer	*lex_lstlast(t_lexer *lst);
+
+void	free_lex_ptrs(t_lexer **lex_ptrs);
+int		lex_size(t_lexer	*lex_node);
+int		cmd_lex_size(t_lexer	*lex_node);
+void	error_message(int error_type, char *word);
+
+void			strpart_lstadd_back(t_quotes_part **lst, t_quotes_part *new);
+t_quotes_part	*strpart_lstlast(t_quotes_part *lst);
+t_quotes_part	*strpart_lstnew(char *str, int quote_type);
+
+void	try_expander(t_quotes_part **str_part_lst, t_buffer *buffer);
+
+void	parser(t_command **command_lst, t_lexer	**lex_lst);
+
+void		lexnode_to_redir_lst(t_lexer **redir_lst, t_lexer **lex_current);
+t_command	*cmd_lstnew(char **args, int token);
 
 #endif
