@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/16 14:01:33 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/02/21 16:26:26 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/02/24 14:48:21 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,9 +19,9 @@ t_quotes_part	*strpart_lstnew(char *str, int quote_type)
 	rtn = (t_quotes_part *)malloc(sizeof(t_quotes_part));
 	if (!rtn)
 		return (NULL);
-	(*rtn).part = str;
-    (*rtn).type = quote_type;
-	(*rtn).next = NULL;
+	rtn->part = str;
+    rtn->type = quote_type;
+	rtn->next = NULL;
 	return (rtn);
 }
 

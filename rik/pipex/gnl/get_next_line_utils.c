@@ -59,8 +59,8 @@ t_gnl_list	*ps_lstnew_strdup(void *buffer)
 	rtn = (t_gnl_list *)malloc(sizeof(t_gnl_list));
 	if (!rtn)
 		return (free(new_str), NULL);
-	(*rtn).buffer = new_str;
-	(*rtn).next = NULL;
+	rtn->buffer = new_str;
+	rtn->next = NULL;
 	return (rtn);
 }
 

@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2023/07/21 10:43:00 by rverhoev          #+#    #+#             */
-/*   Updated: 2023/11/29 09:36:11 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/02/24 14:48:06 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -77,7 +77,7 @@ int	ft_putnbr_base_loop(char *array, int nbr, char *base)
 }
 //omdat -2147483648 * -1 overflow is,
 //doe je eerst modulo(maakt positieve rest,
-//als negatief is). Dan nbr/10, dan nbr * -1 is mogelijk.
+//als negatief is-> Dan nbr/10, dan nbr * -1 is mogelijk.
 //daarna blijft het positief. In het begin was "-" al geprint.
 
 void	ft_putnbr_base(int nbr, char *base)

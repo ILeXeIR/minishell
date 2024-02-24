@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/21 13:26:29 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/02/21 16:35:48 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/02/24 17:32:23 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -39,6 +39,13 @@ int	special_char_list(char check_char)
 	return (0);
 }
 
+
+static void	expand_errno_case(char	**expanded_str, int *i)
+{
+	(*i)++;
+	*expanded_str = ft_itoa(errno);
+}
+
 static void	build_expanded_part(int *i, t_quotes_part	*latest_part, t_buffer *buffer)
 {
 	int		start;
@@ -48,8 +55,15 @@ static void	build_expanded_part(int *i, t_quotes_part	*latest_part, t_buffer *bu
 
 	(*i)++;
 	start = (*i);
-	while (special_char_list(latest_part->part[(*i)]) == 0 && latest_part->part[(*i)] != '\0')
-		(*i)++;
+	if (latest_part->part[(*i)] == '?')
+	{
+		expand_errno_case(&expanded_str, i);
+		insert_expanded_str(expanded_str, latest_part, len, start, *i);
+		return ;
+	}
+	else
+		while (special_char_list(latest_part->part[(*i)]) == 0 && latest_part->part[(*i)] != '\0')
+			(*i)++;	
 	len = (*i) - start;
 	compare_key = ft_substr(latest_part->part, start, len);
 	expanded_str = get_env_value(buffer, compare_key);

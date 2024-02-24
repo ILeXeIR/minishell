@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        ::::::::            */
-/*   executor.c                                         :+:    :+:            */
-/*                                                     +:+                    */
-/*   By: alpetukh <alpetukh@student.codam.nl>         +#+                     */
-/*                                                   +#+                      */
-/*   Created: 2024/02/16 16:21:13 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/02/23 19:17:54 by alpetukh      ########   odam.nl         */
+/*                                                        :::      ::::::::   */
+/*   executor.c                                         :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2024/02/16 16:21:13 by alpetukh          #+#    #+#             */
+/*   Updated: 2024/02/24 17:16:14 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -249,38 +249,61 @@ char	**get_args_array(t_lexer *lexer)
 	return (cmd_args);
 }
 
+
+/*
+
+	in excec function, all signal handlers are reset to SIG_DFL handler except if its set to SIG_IGN
+*/
 void	exec_command(t_lexer *lexer, t_buffer *buffer, int pipefd_in)
 {
 	char	*command;
 	char	**cmd_args;
 	pid_t	pid;
+	int		status = 0;
 
 	if (lexer == NULL)
 		return ;
+	dprintf(2,"2.11errno = %s\n", strerror(errno));
 	command = get_command(lexer->word, buffer);
+	dprintf(2,"2.12errno = %s\n", strerror(errno));
+	errno = 0;
 	if (command == NULL)
 	{
 		close(pipefd_in);
 		clean_and_exit(MALLOC_ERROR, buffer);
 	}
 	cmd_args = get_args_array(lexer);
+	dprintf(2,"2.13errno = %s\n", strerror(errno));
 	if (cmd_args == NULL)
 	{
 		free(command);
 		close(pipefd_in);
 		clean_and_exit(MALLOC_ERROR, buffer);
 	}
+	dprintf(2,"2.1errno = %s\n", strerror(errno));
 	pid = fork();
 	if (pid <= 0)
 		close(pipefd_in);
 	if (pid == 0)
+	{
+		// restore_signal_default_disposition();
+		// init_signals();
 		execve(command, cmd_args, NULL);
+	}
 	else if (pid > 0)
-		wait(NULL);
+		wait(&status);
+	if (pid > 0)
+		dprintf(2,"2.2PARENT errno = %s, status = %s\n", strerror(errno), strerror(WEXITSTATUS(status)));
+	else
+		dprintf(2,"2.2CHILD errno = %s, status = %s\n", strerror(errno), strerror(errno));
 	free(command);
 	free(cmd_args);
 	if (pid <= 0)
+	{
+		dprintf(2, "child exits\n");
+		exit(errno);
 		clean_and_exit(FUNC_ERROR, buffer);
+	}
 }
 
 void	executor(t_buffer *buffer)
@@ -294,14 +317,17 @@ void	executor(t_buffer *buffer)
 	pipefd[0] = 0;
 	while (cmd != NULL)
 	{
+		dprintf(2,"2.0errno = %s\n", strerror(errno));
 		flag = 0;
 		flag = set_input(cmd->in_lst, buffer, pipefd[0]);
 		if (cmd->next != NULL)
 			pipe(pipefd);
 		else
 			pipefd[1] = 1;
+		dprintf(2,"2.01errno = %s\n", strerror(errno));
 		if (flag == 0)
 			flag = set_output(cmd->out_lst, buffer, pipefd[1]);
+		dprintf(2,"2.01errno = %s\n", strerror(errno));
 		if (flag == 0)
 			exec_command(cmd->arg_lst, buffer, pipefd[0]);
 		cmd = cmd->next;

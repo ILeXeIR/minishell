@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/08 15:14:58 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/02/24 14:44:56 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/02/24 17:08:10 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,6 +33,7 @@ int	loop(t_buffer	*buffer)
 
 	while (1)
 	{
+		printf("1errno = %s\n", strerror(errno));
 		line = readline("Minishell>");
 		if (!line)
 		{
@@ -45,7 +46,9 @@ int	loop(t_buffer	*buffer)
 		print_lex(buffer->lexer_list);
 		parser(&buffer->cmd_list, &buffer->lexer_list);
 		print_cmd_lst(buffer->cmd_list);
+		dprintf(2,"2errno = %s\n", strerror(errno));
 		executor(buffer);
+		printf("3errno = %s\n", strerror(errno));
 		free(line);
 		line = NULL;
 		clean_and_exit(NOT_EXIT, buffer);
@@ -58,7 +61,14 @@ int	loop(t_buffer	*buffer)
 #include <stdio.h>
 #include <signal.h>
 
-void handler(int signum)
+void ctrl_backslash_handler(int signum)
+{
+	g_signal = signum;
+	rl_on_new_line();
+	rl_redisplay();
+}
+
+void ctrl_c_handler(int signum)
 {
 	g_signal = signum;
 	ft_putstr_fd("\n", 1);
@@ -67,13 +77,35 @@ void handler(int signum)
 	rl_redisplay();
 }
 
+void	restore_signal_default_disposition()
+{
+	if (sigaction(SIGQUIT, SIG_DFL, NULL))
+	{
+		perror("sigaction");
+		exit(0);
+	}
+	if (sigaction(SIGINT, SIG_DFL, NULL))
+	{
+		perror("sigaction");
+		exit(0);
+	}
+}
+
 void	init_signals()
 {
 	struct sigaction	ctrl_c;
+	struct sigaction	ctrl_back_slash;
 
 	ft_memset(&ctrl_c, 0, sizeof(ctrl_c));
-	ctrl_c.sa_handler = handler;
+	ctrl_c.sa_handler = ctrl_c_handler;
 	if (sigaction(SIGINT, &ctrl_c, NULL) == -1)
+	{
+		perror("sigaction");
+		exit(0);
+	}
+	ft_memset(&ctrl_back_slash, 0, sizeof(ctrl_back_slash));
+	ctrl_back_slash.sa_handler = ctrl_backslash_handler;
+	if (sigaction(SIGQUIT, &ctrl_back_slash, NULL) == -1)
 	{
 		perror("sigaction");
 		exit(0);
@@ -90,3 +122,15 @@ int main(int argc, char *argv[], char *envp[])
 	clone_environment(envp, &buffer);
 	loop(&buffer);
 }
+
+
+
+/*
+	references
+
+	signals:
+	https://en.wikipedia.org/wiki/Signal_(IPC)
+	https://www.linkedin.com/pulse/parent-child-process-signal-synchronization-technique-minh-pham
+
+
+*/

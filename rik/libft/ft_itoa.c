@@ -25,6 +25,16 @@ static size_t	nbr_len(int n)
 	return (i);
 }
 
+char	*zero_case()
+{
+	char		*str_num;
+
+	str_num = (char *)malloc(sizeof(char) * 2);
+	str_num[0] = '0';
+	str_num[1] = '\0';
+	return (str_num);
+}
+
 char	*ft_itoa(int n)
 {
 	char		*str_num;
@@ -32,6 +42,8 @@ char	*ft_itoa(int n)
 	long int	num;
 
 	num = n;
+	if (n == 0)
+		return (zero_case());
 	digits = nbr_len(n);
 	if (n < 0)
 	{

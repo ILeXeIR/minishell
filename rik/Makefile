@@ -50,9 +50,9 @@ $(OBJDIR):
 	fi
 
 $(NAME): $(HELPEROBJ) $(DEBUGOBJ) $(d) $(OBJ)
-	make -C $(PIPEXLIB)
 	make -C $(LIBFTLIB)
-	cc $(OBJ) $(HELPEROBJ) -lreadline $(DEBUGOBJ) $(PIPEXA) $(LIBFTA) $(FLAGS) -o $(NAME)
+	cc $(OBJ) $(HELPEROBJ) -lreadline $(DEBUGOBJ) $(LIBFTA) $(FLAGS) -o $(NAME)
+# make -C $(PIPEXLIB)
 
 $(OBJ): $(OBJDIR)%.o: $(SRCDIR)%.c
 		cc $(FLAGS) -c $< -o $@

@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        ::::::::            */
-/*   lexer_helper_functions.c                           :+:    :+:            */
-/*                                                     +:+                    */
-/*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
-/*                                                   +#+                      */
-/*   Created: 2024/02/10 12:15:34 by rverhoev      #+#    #+#                 */
-/*   Updated: 2024/02/23 16:47:57 by alpetukh      ########   odam.nl         */
+/*                                                        :::      ::::::::   */
+/*   lexer_helper_functions.c                           :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2024/02/10 12:15:34 by rverhoev          #+#    #+#             */
+/*   Updated: 2024/02/24 14:48:21 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -41,9 +41,9 @@ t_lexer	*lex_lstnew(char *word, int token)
 	rtn = (t_lexer *)malloc(sizeof(t_lexer));
 	if (!rtn)
 		return (NULL);
-	(*rtn).word = word;
-	(*rtn).token_type = token;
-	(*rtn).next = NULL;
+	rtn->word = word;
+	rtn->token_type = token;
+	rtn->next = NULL;
 	return (rtn);
 }
 

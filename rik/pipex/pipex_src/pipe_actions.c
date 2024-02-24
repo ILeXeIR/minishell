@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2023/12/22 14:35:27 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/02/03 11:46:03 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/02/24 14:48:06 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,7 +21,7 @@ void	write_from_parent_to_cmd(int pipe_send_to_cmd[2],
 	close(pipe_send_to_cmd[WRITE]);
 	close(pipe_send_back[WRITE]);
 	free(buf);
-	(*data).buf_freed_bool = 1;
+	(*data->buf_freed_bool = 1;
 	buf = 0;
 }
 
@@ -30,9 +30,9 @@ void	wait_children(t_data *data)
 	int	j;
 
 	j = 0;
-	while (j < (*data).nbr_of_forks - 1)
+	while (j < (*data->nbr_of_forks - 1)
 	{
-		wait(&(*data).status);
+		wait(&(*data->status);
 		j++;
 	}
 }
@@ -40,19 +40,19 @@ void	wait_children(t_data *data)
 void	receive(int sent_pipe[2], int receive_pipe[2], t_data *data, int *i)
 {
 	wait_children(data);
-	(*data).receive_read_bool = 1;
-	if (*i != 1 + (*data).heredoc_bool)
+	(*data->receive_read_bool = 1;
+	if (*i != 1 + (*data->heredoc_bool)
 	{
-		if (*i != 2 + (*data).heredoc_bool)
+		if (*i != 2 + (*data->heredoc_bool)
 		{
 			close(sent_pipe[WRITE]);
 			close(sent_pipe[READ]);
 		}
 		close(receive_pipe[WRITE]);
 	}
-	(*data).buf = read_file(NULL, receive_pipe[READ], data, NULL);
+	(*data->buf = read_file(NULL, receive_pipe[READ], data, NULL);
 	close(receive_pipe[READ]);
-	wait(&(*data).status);
+	wait(&(*data->status);
 }
 
 void	close_pipes(int *pipe, int increment)
@@ -75,19 +75,19 @@ void	write_out_pluscleanup(t_data *data, char *buf, int outfile_i)
 
 	if (check_access(data, buf, outfile_i))
 		return ;
-	if ((*data).heredoc_bool)
-		fd = open((*data).args.argssplit[outfile_i][0],
+	if ((*data->heredoc_bool)
+		fd = open((*data->args.argssplit[outfile_i][0],
 				O_WRONLY | O_CREAT | O_APPEND, 0664);
 	else
-		fd = open((*data).args.argssplit[outfile_i][0],
+		fd = open((*data->args.argssplit[outfile_i][0],
 				O_WRONLY | O_CREAT | O_TRUNC, 0664);
 	if (fd < 0)
-		(*data).status = 1;
+		(*data->status = 1;
 	else
-		(*data).status = 0;
+		(*data->status = 0;
 	write(fd, buf, ft_strlen(buf));
 	close(fd);
-	free_pipe_array(data, (*data).nbr_of_cmds + 1);
+	free_pipe_array(data, (*data->nbr_of_cmds + 1);
 	free(buf);
-	free_args(&(*data).args);
+	free_args(&(*data->args);
 }

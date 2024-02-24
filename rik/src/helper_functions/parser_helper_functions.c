@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/10 12:20:06 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/02/24 14:43:17 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/02/24 14:48:21 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -43,11 +43,11 @@ t_command	*cmd_lstnew(char **args, int token)
 	rtn = (t_command *)malloc(sizeof(t_command));
 	if (!rtn)
 		return (NULL);
-	(*rtn).in_lst = NULL;
-	(*rtn).out_lst = NULL;
-	(*rtn).arg_lst = NULL;
-	(*rtn).next = NULL;
-	(*rtn).builtin = NULL;
+	rtn->in_lst = NULL;
+	rtn->out_lst = NULL;
+	rtn->arg_lst = NULL;
+	rtn->next = NULL;
+	rtn->builtin = NULL;
 	return (rtn);
 }
 

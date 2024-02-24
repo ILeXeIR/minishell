@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/10 16:01:42 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/02/24 14:46:32 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/02/24 15:14:51 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -93,7 +93,6 @@ static int	try_word_token(t_command	**current_cmd, t_lexer	**lex_current)
 	if ((*lex_current)->token_type == WORD)
 	{
 		(*current_cmd)->builtin = find_builtin((*lex_current)->word);
-		printf("builtin %p\n", (*current_cmd)->builtin);
 		while ((*lex_current)->token_type == WORD)
 		{
 			tmp = *lex_current;

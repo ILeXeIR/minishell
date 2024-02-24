@@ -109,7 +109,6 @@ int		lexer(char *line, t_buffer *buffer);
 void	parser(t_command **command_lst, t_lexer	**lex_current);
 void	executor(t_buffer *buffer);
 
-
 void	add_new_env(t_buffer *buffer, char *key, char *value);
 t_env	*get_env(t_buffer *buffer, char *key);
 char	*get_env_value(t_buffer *buffer, char *key);
@@ -119,6 +118,8 @@ void	free_env_list(t_buffer *buffer);
 void	clone_environment(char *envp[], t_buffer *buffer);
 void	delete_env(t_buffer *buffer, char *key);
 int		get_key_value(char *str, char **key, char **value);
+void	restore_signal_default_disposition();
+void	init_signals();
 
 void	b_exit(char *input);
 void	b_env(t_buffer *buffer);

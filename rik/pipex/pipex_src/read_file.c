@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2023/12/22 14:35:21 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/02/05 14:11:54 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/02/24 14:48:06 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -66,16 +66,16 @@ int	read_loop(int fd, char	**tmp_str, char	**totalbuf)
 
 int	choose_read_loop(int fd, char **tmp_str, char **totalbuf, t_data *data)
 {
-	if ((*data).heredoc_bool)
+	if ((*data->heredoc_bool)
 	{
 		if (read_loop_heredoc(fd, tmp_str, totalbuf,
-				(*data).args.delimiter) == -1)
+				(*data->args.delimiter) == -1)
 			return (-1);
 	}
 	else
 	{
-		if (ft_strcmp((*data).args.argssplit[0][0], "/dev/urandom") == 0
-			|| ft_strcmp((*data).args.argssplit[0][0], "/dev/random") == 0)
+		if (ft_strcmp((*data->args.argssplit[0][0], "/dev/urandom") == 0
+			|| ft_strcmp((*data->args.argssplit[0][0], "/dev/random") == 0)
 		{
 			if (read_loop_timeout(fd, tmp_str, totalbuf, 0) == -1)
 				return (-1);
@@ -99,7 +99,7 @@ char	*read_fd(int fd, t_data *data)
 		return (free(totalbuf), NULL);
 	tmp_str[0] = '\0';
 	totalbuf[0] = '\0';
-	if (!(*data).receive_read_bool)
+	if (!(*data->receive_read_bool)
 	{
 		if (choose_read_loop(fd, &tmp_str, &totalbuf, data) == -1)
 			return (free(totalbuf), NULL);
@@ -117,9 +117,9 @@ char	*read_file(char *path, int fd, t_data *data, t_args *args)
 	str = NULL;
 	if (fd < 0)
 	{
-		if ((*data).heredoc_bool)
+		if ((*data->heredoc_bool)
 		{
-			(*data).args.delimiter = *(*args).argssplit[1];
+			(*data->args.delimiter = *(*args->argssplit[1];
 			str = read_fd(0, data);
 		}
 		else
