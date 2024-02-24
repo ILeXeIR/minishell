@@ -91,9 +91,7 @@ typedef struct s_buffer
 }	t_buffer;
 
 int		lexer(char *line, t_buffer *buffer);
-
 void	parser(t_command **command_lst, t_lexer	**lex_current);
-
 
 void	add_new_env(t_buffer *buffer, char *key, char *value);
 t_env	*get_env(t_buffer *buffer, char *key);

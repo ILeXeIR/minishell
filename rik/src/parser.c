@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/10 16:01:42 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/02/18 11:44:17 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/02/24 10:35:41 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,30 +14,31 @@
 
 #define SYNTAX_ERROR -9
 #define EXIT -10
+#define SUCCESS 0
+
+static int	move_in_out_nodes(t_lexer	**redir_lst, t_lexer	**lex_current)
+{
+	lexnode_to_redir_lst(redir_lst, lex_current);
+	if ((*lex_current)->token_type != WORD)
+		return (error_message(SYNTAX_ERROR, (*lex_current)->word), SYNTAX_ERROR);
+	else
+		lexnode_to_redir_lst(redir_lst, lex_current);
+	return (SUCCESS);
+}
 
 /*
 	token after IN or OUT should be a WORD(file)
 */
 static int	try_in_out_token(t_command	**current_cmd, t_lexer	**lex_current)
 {
+	int	status;
+
 	if (*lex_current == NULL)
 		return (EXIT);
-	if ((*lex_current)->token_type == IN)
-	{
-		(*lex_current) = (*lex_current)->next;
-		if ((*lex_current)->token_type != WORD)
-			return (error_message(SYNTAX_ERROR, (*lex_current)->word), SYNTAX_ERROR);
-		else
-			lexnode_to_redir_lst(&(*current_cmd)->in_lst, lex_current);
-	}
-	else if ((*lex_current)->token_type == OUT)
-	{
-		(*lex_current) = (*lex_current)->next;
-		if ((*lex_current)->token_type != WORD)
-			return (error_message(SYNTAX_ERROR, (*lex_current)->word), SYNTAX_ERROR);
-		else
-			lexnode_to_redir_lst(&(*current_cmd)->out_lst, lex_current);
-	}
+	if ((*lex_current)->token_type == IN || (*lex_current)->token_type == HEREDOC)
+		status = move_in_out_nodes(&(*current_cmd)->in_lst, lex_current);
+	else if ((*lex_current)->token_type == OUT || (*lex_current)->token_type == APPEND)
+		status = move_in_out_nodes(&(*current_cmd)->out_lst, lex_current);
 	return (0);
 }
 

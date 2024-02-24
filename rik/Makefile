@@ -29,8 +29,7 @@ DEBUGOBJ = $(addprefix $(OBJDIR), $(notdir $(DEBUGSRC:.c=.o)))
 
 NAME = minishell
 
-LINKING = -lreadline \
-		 -fsanitize=address
+LINKING = -fsanitize=address
 
 FLAGS = $(LINKING) \
 	# -Wall -Werror -Wextra
@@ -51,7 +50,7 @@ $(OBJDIR):
 $(NAME): $(HELPEROBJ) $(DEBUGOBJ) $(d) $(OBJ)
 	make -C $(PIPEXLIB)
 	make -C $(LIBFTLIB)
-	cc $(OBJ) $(HELPEROBJ) $(DEBUGOBJ) $(PIPEXA) $(LIBFTA) $(FLAGS) -o $(NAME)
+	cc $(OBJ) $(HELPEROBJ) -lreadline $(DEBUGOBJ) $(PIPEXA) $(LIBFTA) $(FLAGS) -o $(NAME)
 
 $(OBJ): $(OBJDIR)%.o: $(SRCDIR)%.c
 		cc $(FLAGS) -c $< -o $@

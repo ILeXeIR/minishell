@@ -25,8 +25,6 @@ int main(int argc, char *argv[], char *envp[])
 		perror("sigaction");
 		return 1;
 	}
-	
-
 	while (1)
 	{
 		char retchr = getchar();
@@ -36,5 +34,4 @@ int main(int argc, char *argv[], char *envp[])
 		}
 		write(1, &retchr, 1);
 	}
-
 }
