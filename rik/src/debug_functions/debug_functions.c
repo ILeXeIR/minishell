@@ -14,7 +14,7 @@ void	print_cmd_lst(t_command	*cmd_lst)
 		if (current_cmd == NULL)
 			return ;
 		printf("CMD:\targs=[");
-		current_cmd_arg = current_cmd->cmd_arg;
+		current_cmd_arg = current_cmd->arg_lst;
 		while (current_cmd_arg != NULL)
 		{
 			printf("{%s}", current_cmd_arg->word);

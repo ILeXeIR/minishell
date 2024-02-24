@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        ::::::::            */
-/*   executor.c                                         :+:    :+:            */
-/*                                                     +:+                    */
-/*   By: alpetukh <alpetukh@student.codam.nl>         +#+                     */
-/*                                                   +#+                      */
-/*   Created: 2024/02/16 16:21:13 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/02/23 19:17:54 by alpetukh      ########   odam.nl         */
+/*                                                        :::      ::::::::   */
+/*   executor.c                                         :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2024/02/16 16:21:13 by alpetukh          #+#    #+#             */
+/*   Updated: 2024/02/24 12:13:10 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -94,7 +94,7 @@ void	open_heredoc(t_lexer *lexer_hd, t_buffer *buffer, int i)
 	if (lexer_hd->next == NULL)
 		filename = open_tempfile(&fd, i, buffer);
 	input = readline("> ");
-	while (input != NULL && ft_strcmp(input, lexer_hd->word) != 0)
+	while (input != NULL && ft_strcmp(input, lexer_hd->word) != 0)//comparing EOF with input? maybe it is lexer->next->word, if type is HEREDOC than word is NULL
 	{
 		if (fd != -1)
 			ft_putendl_fd(input, fd);
@@ -249,6 +249,7 @@ char	**get_args_array(t_lexer *lexer)
 	return (cmd_args);
 }
 
+// we need to know $? after last closed pipeline, in next readline round
 void	exec_command(t_lexer *lexer, t_buffer *buffer, int pipefd_in)
 {
 	char	*command;
@@ -297,7 +298,7 @@ void	executor(t_buffer *buffer)
 		flag = 0;
 		flag = set_input(cmd->in_lst, buffer, pipefd[0]);
 		if (cmd->next != NULL)
-			pipe(pipefd);
+			pipe(pipefd);// should pipefd[1] not be initialized? in set_output its used 
 		else
 			pipefd[1] = 1;
 		if (flag == 0)

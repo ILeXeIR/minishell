@@ -16,6 +16,16 @@
 #include <stdint.h>
 #include <signal.h>
 
+# include <errno.h>
+# include <fcntl.h>
+# include <limits.h>
+# include <readline/history.h>
+# include <readline/readline.h>
+# include <stdio.h>
+# include <stdlib.h>
+# include <sys/wait.h>
+# include <unistd.h>
+
 #define ALLOCFAIL -11
 #define END -10
 
@@ -26,7 +36,8 @@ typedef enum e_exit_code
 	SUCCESS = 0,
 	ERROR = 1,
 	MALLOC_ERROR = 2,
-	FUNC_ERROR = 3
+	FUNC_ERROR = 3,
+	TEMPFILE_ERROR = 4
 }	t_exit_code;
 
 typedef enum e_strpart_type
@@ -56,6 +67,7 @@ typedef enum e_token_type
 	PIPE = 2,
 	APPEND = 3,
 	OUT = 4,
+	HEREDOC_RESOLVED = 5,
 	WORD = 99
 }	t_token_type;
 
@@ -75,23 +87,28 @@ typedef struct s_lexer
 
 typedef struct s_command
 {
-	t_lexer				*cmd_arg; // command itself and all arguments
+	t_lexer				*arg_lst; // command itself and all arguments
 	t_lexer				*in_lst; // for < and <<
 	t_lexer				*out_lst; // for > and >>
 	struct s_command	*next;
+	void				(*builtin)();
 }	t_command;
 
 typedef struct s_buffer
 {
 	t_env		*env_list;
 	t_lexer		*lexer_list;
-	t_lexer		**lex_ptrs;
 	t_command	*cmd_list;
+	int			std_in;
+	int			std_out;
 	char		*err_msg;
+	t_lexer		**lex_ptrs; // Is it nessesary?
 }	t_buffer;
 
 int		lexer(char *line, t_buffer *buffer);
 void	parser(t_command **command_lst, t_lexer	**lex_current);
+void	executor(t_buffer *buffer);
+
 
 void	add_new_env(t_buffer *buffer, char *key, char *value);
 t_env	*get_env(t_buffer *buffer, char *key);
@@ -102,6 +119,14 @@ void	free_env_list(t_buffer *buffer);
 void	clone_environment(char *envp[], t_buffer *buffer);
 void	delete_env(t_buffer *buffer, char *key);
 int		get_key_value(char *str, char **key, char **value);
+
+void	b_exit(char *input);
+void	b_env(t_buffer *buffer);
+void	b_pwd(void);
+void	b_cd(char *path, t_buffer *buffer);
+void	b_echo(int new_line, char **args);
+void	b_unset(t_buffer *buffer, char **args);
+void	b_export(t_buffer *buffer, char **args);
 
 // void	ft_lstdelone(t_lexer *lst, void (*del)(void*));
 // void	ft_lstclear(t_lexer **lst, void (*del)(void*));

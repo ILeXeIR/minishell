@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/18 12:28:57 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/02/21 13:49:02 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/02/24 13:39:37 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -59,16 +59,37 @@ void	print_error(int code, char *err_msg)
 	ft_putstr_fd("\n", 2);
 }
 
+void	free_array(char **array)
+{
+	int	i;
+
+	if (array == NULL)
+		return ;
+	i = 0;
+	while (array[i] != NULL)
+		free(array[i++]);
+	free(array);
+}
 
 void	clean_and_exit(t_exit_code code, t_buffer *buffer)
 {
 	if (code > 0)
 		print_error(code, buffer->err_msg);
-	free_env_list(buffer);
 	// free_lexer_list(buffer);
 	// free_cmd_list(buffer);
+	// printf("freeing %d\n", (int)code);
+	if (code != 0)
+	{
+		free_cmd_lst(buffer->cmd_list);
+		free_lex_ptrs(buffer->lex_ptrs);
+		buffer->cmd_list = NULL;
+		buffer->lexer_list = NULL;
+	}
 	if (buffer->err_msg != NULL)
 		free(buffer->err_msg);
 	if (code >= 0)
+	{
+		free_env_list(buffer);
 		exit(code);
+	}
 }

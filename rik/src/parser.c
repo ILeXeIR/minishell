@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/10 16:01:42 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/02/24 10:35:41 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/02/24 14:46:32 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,9 +16,27 @@
 #define EXIT -10
 #define SUCCESS 0
 
+static int	move_in_out_nodes2(t_lexer	**redir_lst, t_lexer	**lex_current)
+{
+	if ((*lex_current)->next == NULL)
+		return (error_message(SYNTAX_ERROR, (*lex_current)->word), SYNTAX_ERROR);
+	// lexnode_to_redir_lst(redir_lst, lex_current);
+	else if ((*lex_current)->next->token_type != WORD)
+		return (error_message(SYNTAX_ERROR, (*lex_current)->word), SYNTAX_ERROR);
+	else
+	{
+		(*lex_current)->word = (*lex_current)->next->word;
+		(*lex_current)->next->word = NULL;
+		lexnode_to_redir_lst(redir_lst, lex_current);
+		*lex_current = (*lex_current)->next;
+	}
+	return (SUCCESS);
+}
+
 static int	move_in_out_nodes(t_lexer	**redir_lst, t_lexer	**lex_current)
 {
-	lexnode_to_redir_lst(redir_lst, lex_current);
+	*lex_current = (*lex_current)->next;
+	// lexnode_to_redir_lst(redir_lst, lex_current);
 	if ((*lex_current)->token_type != WORD)
 		return (error_message(SYNTAX_ERROR, (*lex_current)->word), SYNTAX_ERROR);
 	else
@@ -36,10 +54,33 @@ static int	try_in_out_token(t_command	**current_cmd, t_lexer	**lex_current)
 	if (*lex_current == NULL)
 		return (EXIT);
 	if ((*lex_current)->token_type == IN || (*lex_current)->token_type == HEREDOC)
-		status = move_in_out_nodes(&(*current_cmd)->in_lst, lex_current);
+		status = move_in_out_nodes2(&(*current_cmd)->in_lst, lex_current);
 	else if ((*lex_current)->token_type == OUT || (*lex_current)->token_type == APPEND)
-		status = move_in_out_nodes(&(*current_cmd)->out_lst, lex_current);
+		status = move_in_out_nodes2(&(*current_cmd)->out_lst, lex_current);
 	return (0);
+}
+
+static	void	(*find_builtin(char *str))()
+{
+	void	*ptr_array[7][2] = {
+		{"echo", b_echo},
+		{"cd", b_cd},
+		{"pwd", b_pwd},
+		{"export", b_export},
+		{"unset", b_unset},
+		{"env", b_env},
+		{"exit", b_exit}
+	};
+	int	i;
+
+	i = 0;
+	while (i < 7)
+	{
+		if (ft_strcmp(ptr_array[i][0], str) == 0)
+			return (ptr_array[i][1]);
+		i++;
+	}
+	return (NULL);
 }
 
 static int	try_word_token(t_command	**current_cmd, t_lexer	**lex_current)
@@ -51,12 +92,14 @@ static int	try_word_token(t_command	**current_cmd, t_lexer	**lex_current)
 		return (EXIT);
 	if ((*lex_current)->token_type == WORD)
 	{
+		(*current_cmd)->builtin = find_builtin((*lex_current)->word);
+		printf("builtin %p\n", (*current_cmd)->builtin);
 		while ((*lex_current)->token_type == WORD)
 		{
 			tmp = *lex_current;
 			*lex_current = (*lex_current)->next;
 			tmp->next = NULL;
-			lex_lstadd_back(&(*current_cmd)->cmd_arg,  tmp);
+			lex_lstadd_back(&(*current_cmd)->arg_lst,  tmp);
 			if ((*lex_current) == NULL)
 				break;
 			i++;
@@ -77,7 +120,7 @@ static int	try_pipe_token(t_command	**current_cmd, t_lexer	**lex_current)
 		return (EXIT);
 	if ((*lex_current)->token_type == PIPE)
 	{
-		if ((*current_cmd)->cmd_arg == NULL)
+		if ((*current_cmd)->arg_lst == NULL)
 			return (error_message(SYNTAX_ERROR, (*lex_current)->word), SYNTAX_ERROR);
 		(*current_cmd)->next = cmd_lstnew(NULL, 0);
 		(*lex_current) = (*lex_current)->next;
@@ -96,7 +139,7 @@ void parser(t_command **command_lst, t_lexer	**lex_lst)
 {
 	t_command	*current_cmd;
 	t_lexer		*lex_current;
-	
+
 	*command_lst = cmd_lstnew(NULL, 0);
 	current_cmd = *command_lst;
 	lex_current = *lex_lst;

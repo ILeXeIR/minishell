@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/10 12:15:34 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/02/18 12:32:14 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/02/24 12:41:52 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -63,7 +63,7 @@ t_lexer		**save_lex_ptrs(t_lexer *lexer)
 	while (i <= size)
 	{
 		lex_ptrs[i] = cur_lex;
-		cur_lex =  cur_lex->next;
+		cur_lex = cur_lex->next;
 		i++;
 		if (cur_lex == NULL)
 			break;

@@ -11,7 +11,9 @@ SRC = $(addprefix $(SRCDIR), main.c \
 	lexer.c \
 	parser.c \
 	get_path.c \
-	environment.c)
+	environment.c \
+	executor.c \
+	builtins.c)
 HELPERSRC = $(addprefix $(SRCDIR), $(addprefix $(HELPERDIR), \
 	lexer_helper_functions.c \
 	general_helpers.c \
@@ -29,7 +31,7 @@ DEBUGOBJ = $(addprefix $(OBJDIR), $(notdir $(DEBUGSRC:.c=.o)))
 
 NAME = minishell
 
-LINKING = -fsanitize=address
+LINKING = #-fsanitize=address
 
 FLAGS = $(LINKING) \
 	# -Wall -Werror -Wextra
