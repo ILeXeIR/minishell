@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   main.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/08 15:14:58 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/02/21 19:04:25 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/02/22 17:43:51 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,9 +23,6 @@ void	init_buffer(t_buffer *buffer)
 	buffer->lex_ptrs = NULL;
 }
 
-/*
-	fix memleak still
-*/
 int	loop(t_buffer	*buffer)
 {
 	char	*line;
@@ -33,12 +30,13 @@ int	loop(t_buffer	*buffer)
 	while (1)
 	{
 		line = readline("Minishell>");
-		if (line)
-			add_history(line);
-		else
-			continue;
+		if (!line)
+		{
+			return (free(line), free_env_list(buffer), 1);
+		}
+		add_history(line);
 		if (ft_strcmp(line, "exit") == 0)
-		 	return (free(line), free_env_list(buffer), 1);//look into handling of exit in bash
+		 	return (free(line), free_env_list(buffer), 1);
 		lexer(line, buffer);
 		print_lex(buffer->lexer_list);
 		parser(&buffer->cmd_list, &buffer->lexer_list);
@@ -55,15 +53,15 @@ int	loop(t_buffer	*buffer)
 
 void handler(int signum)
 {
-    // printf("Signal %d received.\n", signum);
 	g_signal = signum;
-	char eof = -1;
-	write(0, "EOF\n", 5);
+	ft_putstr_fd("\n", 1);
+	rl_replace_line("", 0);
+	rl_on_new_line();
+	rl_redisplay();
 }
 
-int main(int argc, char *argv[], char *envp[])
+void	init_signals()
 {
-	t_buffer			buffer;
 	struct sigaction	ctrl_c;
 
 	ft_memset(&ctrl_c, 0, sizeof(ctrl_c));
@@ -71,8 +69,15 @@ int main(int argc, char *argv[], char *envp[])
 	if (sigaction(SIGINT, &ctrl_c, NULL) == -1)
 	{
 		perror("sigaction");
-		return 1;
+		exit(0);
 	}
+}
+
+int main(int argc, char *argv[], char *envp[])
+{
+	t_buffer			buffer;
+
+	init_signals();
 	init_buffer(&buffer);
 	clone_environment(envp, &buffer);
 	loop(&buffer);

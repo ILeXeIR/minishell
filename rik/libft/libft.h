@@ -20,11 +20,11 @@
 // # include "get_next_line/get_next_line.h"
 // # include "printf/ft_printf.h"
 
-typedef struct s_list
-{
-	void			*content;
-	struct s_list	*next;
-}	t_list;
+// typedef struct s_list
+// {
+// 	void			*content;
+// 	struct s_list	*next;
+// }	t_list;
 
 //			MEM
 
