@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   executor.c                                         :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2024/02/16 16:21:13 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/02/24 12:13:10 by rverhoev         ###   ########.fr       */
+/*                                                        ::::::::            */
+/*   executor.c                                         :+:    :+:            */
+/*                                                     +:+                    */
+/*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
+/*                                                   +#+                      */
+/*   Created: 2024/02/16 16:21:13 by alpetukh      #+#    #+#                 */
+/*   Updated: 2024/02/26 19:55:25 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -261,18 +261,20 @@ void	exec_command(t_lexer *lexer, t_buffer *buffer, int pipefd_in)
 	command = get_command(lexer->word, buffer);
 	if (command == NULL)
 	{
-		close(pipefd_in);
+		if (pipefd_in > 0)
+			close(pipefd_in);
 		clean_and_exit(MALLOC_ERROR, buffer);
 	}
 	cmd_args = get_args_array(lexer);
 	if (cmd_args == NULL)
 	{
 		free(command);
-		close(pipefd_in);
+		if (pipefd_in > 0)
+			close(pipefd_in);
 		clean_and_exit(MALLOC_ERROR, buffer);
 	}
 	pid = fork();
-	if (pid <= 0)
+	if (pid <= 0 && pipefd_in > 0)
 		close(pipefd_in);
 	if (pid == 0)
 		execve(command, cmd_args, NULL);
@@ -311,3 +313,18 @@ void	executor(t_buffer *buffer)
 			dup2(buffer->std_out, STDOUT_FILENO) == -1)
 		clean_and_exit(FUNC_ERROR, buffer);
 }
+
+// void	executor(t_buffer *buffer)
+// {
+// 	t_command	*cmd;
+// 	int			flag;
+
+// 	cmd = buffer->cmd_list;
+// 	flag = 0;
+// 	flag = set_input(cmd->in_lst, buffer, 0);
+// 	if (flag == 0)
+// 		exec_command(cmd->arg_lst, buffer, 0);
+// 	if (dup2(buffer->std_in, STDIN_FILENO) == -1 || \
+// 			dup2(buffer->std_out, STDOUT_FILENO) == -1)
+// 		clean_and_exit(FUNC_ERROR, buffer);
+// }

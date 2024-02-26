@@ -6,7 +6,7 @@
 /*   By: alpetukh <alpetukh@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/01 19:36:19 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/02/23 18:29:00 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/02/26 18:50:57 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -88,6 +88,7 @@ typedef struct s_command
 	t_lexer				*in_lst; // for < and <<
 	t_lexer				*out_lst; // for > and >>
 	struct s_command	*next;
+	void				(*builtin)();
 }	t_command;
 
 typedef struct s_buffer
