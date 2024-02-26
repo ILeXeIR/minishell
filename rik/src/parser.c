@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/10 16:01:42 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/02/24 15:14:51 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/02/26 16:22:12 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,7 +20,6 @@ static int	move_in_out_nodes2(t_lexer	**redir_lst, t_lexer	**lex_current)
 {
 	if ((*lex_current)->next == NULL)
 		return (error_message(SYNTAX_ERROR, (*lex_current)->word), SYNTAX_ERROR);
-	// lexnode_to_redir_lst(redir_lst, lex_current);
 	else if ((*lex_current)->next->token_type != WORD)
 		return (error_message(SYNTAX_ERROR, (*lex_current)->word), SYNTAX_ERROR);
 	else
@@ -60,23 +59,23 @@ static int	try_in_out_token(t_command	**current_cmd, t_lexer	**lex_current)
 	return (0);
 }
 
-static	void	(*find_builtin(char *str))()
+static	void	(*find_builtin(t_lexer *try_arg))()
 {
 	void	*ptr_array[7][2] = {
 		{"echo", b_echo},
-		{"cd", b_cd},
-		{"pwd", b_pwd},
+		{"cd", b_cd},// too many?=no execute
+		{"pwd", b_pwd},// too many?=no execute
 		{"export", b_export},
 		{"unset", b_unset},
 		{"env", b_env},
-		{"exit", b_exit}
+		{"exit", b_exit}// 1st arg numeric?=warning too many?=no execute
 	};
-	int	i;
+	int		i;
 
 	i = 0;
 	while (i < 7)
 	{
-		if (ft_strcmp(ptr_array[i][0], str) == 0)
+		if (ft_strcmp(ptr_array[i][0], try_arg->word) == 0)
 			return (ptr_array[i][1]);
 		i++;
 	}
@@ -92,7 +91,7 @@ static int	try_word_token(t_command	**current_cmd, t_lexer	**lex_current)
 		return (EXIT);
 	if ((*lex_current)->token_type == WORD)
 	{
-		(*current_cmd)->builtin = find_builtin((*lex_current)->word);
+		(*current_cmd)->builtin = find_builtin((*lex_current));
 		while ((*lex_current)->token_type == WORD)
 		{
 			tmp = *lex_current;

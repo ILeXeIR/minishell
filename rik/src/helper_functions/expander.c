@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/21 13:26:29 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/02/24 17:32:23 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/02/26 13:33:03 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -38,7 +38,6 @@ int	special_char_list(char check_char)
 		return (1);
 	return (0);
 }
-
 
 static void	expand_errno_case(char	**expanded_str, int *i)
 {

@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/08 15:14:58 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/02/24 17:08:10 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/02/26 16:37:58 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,22 +33,21 @@ int	loop(t_buffer	*buffer)
 
 	while (1)
 	{
-		printf("1errno = %s\n", strerror(errno));
 		line = readline("Minishell>");
 		if (!line)
-		{
 			return (free(line), free_env_list(buffer), 1);
+		else if (*line == '\0')
+		{
+			free(line);
+			continue;
 		}
 		add_history(line);
-		// if (ft_strcmp(line, "exit") == 0)
-		//  	return (clean_and_exit(SUCCESS, buffer), free(line), 1);
 		lexer(line, buffer);
 		print_lex(buffer->lexer_list);
+		printf("\n");
 		parser(&buffer->cmd_list, &buffer->lexer_list);
 		print_cmd_lst(buffer->cmd_list);
-		dprintf(2,"2errno = %s\n", strerror(errno));
 		executor(buffer);
-		printf("3errno = %s\n", strerror(errno));
 		free(line);
 		line = NULL;
 		clean_and_exit(NOT_EXIT, buffer);
@@ -75,20 +74,6 @@ void ctrl_c_handler(int signum)
 	rl_replace_line("", 0);
 	rl_on_new_line();
 	rl_redisplay();
-}
-
-void	restore_signal_default_disposition()
-{
-	if (sigaction(SIGQUIT, SIG_DFL, NULL))
-	{
-		perror("sigaction");
-		exit(0);
-	}
-	if (sigaction(SIGINT, SIG_DFL, NULL))
-	{
-		perror("sigaction");
-		exit(0);
-	}
 }
 
 void	init_signals()
@@ -122,7 +107,6 @@ int main(int argc, char *argv[], char *envp[])
 	clone_environment(envp, &buffer);
 	loop(&buffer);
 }
-
 
 
 /*

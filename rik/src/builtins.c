@@ -6,18 +6,67 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/08 18:26:39 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/02/24 14:39:20 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/02/26 15:41:45 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 #include <linux/limits.h>
 
-void	b_exit(char *input)
+int	ft_str_is_allnum(const char *str)
 {
-	free(input); // Need to change to clean_and_exit()
+	int	i;
+	int	len;
+	
+	if (!str)
+		return (TRUE);
+	len = ft_strlen(str);
+	i = 0;
+	while (i < len)
+	{
+		if (!(str[i] >= '0' && str[i] <= '9'))
+			return (FALSE);
+		i++;
+	}
+	return (TRUE);
+}
+
+static void	b_exit_clean_up(t_buffer *buffer)
+{
+	free_cmd_lst(buffer->cmd_list);
+	free_lex_ptrs(buffer->lex_ptrs);
+	free_env_list(buffer);
+	buffer->cmd_list = NULL;
+	buffer->lexer_list = NULL;
+	if (buffer->err_msg != NULL)
+		free(buffer->err_msg);
+}
+
+void	b_exit(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst)
+{
+	int	exit_code;
+
 	ft_putstr_fd("exit\n", 2);
-	exit(0);
+	if (arg_lst == NULL)
+	{
+		b_exit_clean_up(buffer);
+		exit(0);
+	}
+	else
+		exit_code = ft_atoi(arg_lst->word);
+	if (ft_str_is_allnum(arg_lst->word) == FALSE)
+	{
+		ft_putstr_fd("b_exit: ", 2);
+		ft_putstr_fd(arg_lst->word, 2);
+		ft_putstr_fd(": numeric argument required\n", 2);
+	}
+	else if ((ft_str_is_allnum(arg_lst->word) == TRUE) && arg_lst->next != NULL)
+	{
+		ft_putstr_fd("b_exit: too many arguments\n", 2);
+		return ;
+	}
+	b_exit_clean_up(buffer);
+	exit(exit_code);
 }
 
 static void	print_env_list(t_buffer *buffer, const char *format)
@@ -32,15 +81,23 @@ static void	print_env_list(t_buffer *buffer, const char *format)
 	}
 }
 
-void	b_env(t_buffer *buffer)
+void	b_env(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst)
 {
+	(void)arg_lst;
 	print_env_list(buffer, "%s=%s\n");
 }
 
-void	b_pwd(void)
+void	b_pwd(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst)
 {
 	char	cwd[PATH_MAX];
 
+	if (arg_lst != NULL)
+	{
+		printf("b_pwd: too many arguments\n");
+		return ;
+	}
+	(void)buffer;
+	(void)arg_lst;
 	if (getcwd(cwd, PATH_MAX) != NULL)
 		printf("%s\n", cwd);
 	else
@@ -68,18 +125,23 @@ static void	change_env_pwds(t_buffer *buffer, char *old_path, char *new_path)
 		set_value_dup(pwd, new_path, buffer);
 }
 
-void	b_cd(char *path, t_buffer *buffer)
+void	b_cd(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst)
 {
 	char	*new_path;
 	char	old_path[PATH_MAX];
 	char	cur_path[PATH_MAX];
 
-	if (path == NULL || *path == '\0')
+	if (arg_lst->next != NULL)
+	{
+		printf("b_cd: too many arguments\n");
+		return ;
+	}
+	if (arg_lst->word == NULL || *arg_lst->word == '\0')
 		new_path = ft_strdup(get_env_value(buffer, "HOME"));
-	else if (*path == '~')
-		new_path = ft_strjoin(get_env_value(buffer, "HOME"), path + 1);
+	else if (*arg_lst->word == '~')
+		new_path = ft_strjoin(get_env_value(buffer, "HOME"), arg_lst->word + 1);
 	else
-		new_path = ft_strdup(path);
+		new_path = ft_strdup(arg_lst->word);
 	if (new_path == NULL)
 		clean_and_exit(MALLOC_ERROR, buffer);
 	if (getcwd(old_path, PATH_MAX) == NULL)
@@ -92,41 +154,62 @@ void	b_cd(char *path, t_buffer *buffer)
 	change_env_pwds(buffer, old_path, cur_path);
 }
 
-void	b_echo(int new_line, char **args)
+void	b_echo(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst)
 {
-	while (args != NULL && *args != NULL)
+	int	new_line;
+
+	new_line = 1;
+	if (arg_lst == NULL)
 	{
-		printf("%s", *args++);
-		if (*args != NULL)
+		printf("\n");
+		return ;
+	}
+	if (ft_strcmp(arg_lst->word, "-n") == 0)
+	{
+		new_line = 0;
+		arg_lst = arg_lst->next;		
+	}
+	while (arg_lst != NULL && arg_lst->word != NULL)
+	{
+		printf("%s", arg_lst->word);
+		if (arg_lst->word != NULL && arg_lst->next != NULL)
 			printf(" ");
+		arg_lst = arg_lst->next;
 	}
 	if (new_line == 1)
 		printf("\n");
 }
 
-void	b_unset(t_buffer *buffer, char **args)
+void	b_unset(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst)
 {
-	while (args != NULL && *args != NULL)
-		delete_env(buffer, *args++);
+	while (arg_lst != NULL && arg_lst->word != NULL)
+	{
+		delete_env(buffer, arg_lst->word);
+		arg_lst = arg_lst->next;
+	}
 }
 
-void	b_export(t_buffer *buffer, char **args)
+/*
+	give arg_list->next to function
+*/
+void	b_export(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst)
 {
 	char		*key;
 	char		*value;
 	t_exit_code	code;
 
-	if (args == NULL || *args == NULL)
+	if (arg_lst == NULL || arg_lst->word == NULL)
 	{
 		print_env_list(buffer, "declare -x %s=\"%s\"\n");
 		return ;
 	}
-	while (*args != NULL)
+	while (arg_lst != NULL)
 	{
-		code = get_key_value(*args++, &key, &value);
+		code = get_key_value(arg_lst->word, &key, &value);
 		if (code == SUCCESS)
 			set_env(buffer, key, value);
 		else if (code == MALLOC_ERROR)
 			clean_and_exit(MALLOC_ERROR, buffer);
+		arg_lst = arg_lst->next;
 	}
 }

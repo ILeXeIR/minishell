@@ -29,7 +29,6 @@
 #define ALLOCFAIL -11
 #define END -10
 
-
 typedef enum e_exit_code
 {
 	NOT_EXIT = -1,
@@ -121,13 +120,13 @@ int		get_key_value(char *str, char **key, char **value);
 void	restore_signal_default_disposition();
 void	init_signals();
 
-void	b_exit(char *input);
-void	b_env(t_buffer *buffer);
-void	b_pwd(void);
-void	b_cd(char *path, t_buffer *buffer);
-void	b_echo(int new_line, char **args);
-void	b_unset(t_buffer *buffer, char **args);
-void	b_export(t_buffer *buffer, char **args);
+void		b_exit(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst);
+void		b_env(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst);
+void		b_pwd(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst);
+void		b_cd(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst);
+void		b_echo(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst);
+void		b_unset(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst);
+void		b_export(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst);
 
 // void	ft_lstdelone(t_lexer *lst, void (*del)(void*));
 // void	ft_lstclear(t_lexer **lst, void (*del)(void*));

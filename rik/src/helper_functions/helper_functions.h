@@ -29,6 +29,7 @@ void	        error_message(int error_type, char *word);
 int				lex_size(t_lexer	*lex_node);
 void			free_lex_ptrs(t_lexer **lex_ptrs);
 
+void			free_array(char **array);
 void			free_all(t_buffer	*buffer, char	*line);
 void			free_cmd_lst(t_command *command_lst);
 void			clear_part_lst(t_quotes_part *str_part_lst);
