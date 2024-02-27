@@ -6,7 +6,7 @@
 /*   By: alpetukh <alpetukh@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/01 19:36:19 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/02/27 17:29:33 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/02/27 19:24:43 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -98,6 +98,7 @@ typedef struct s_buffer
 	t_command	*cmd_list;
 	int			std_in;
 	int			std_out;
+	int			exit_status; // $?
 	char		*err_msg;
 	t_lexer		**lex_ptrs; // Is it nessesary?
 }	t_buffer;

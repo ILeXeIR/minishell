@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/16 16:21:13 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/02/27 16:42:57 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/02/27 20:49:17 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -249,26 +249,20 @@ char	**get_args_array(t_lexer *lexer)
 	return (cmd_args);
 }
 
-// we need to know $? after last closed pipeline, in next readline round
-void	exec_command(t_lexer *lexer, t_buffer *buffer, int pipefd_in)
+pid_t	exec_command(t_lexer *lexer, t_buffer *buffer, int pipefd_in)
 {
 	char	*command;
 	char	**cmd_args;
 	pid_t	pid;
 
-	if (lexer == NULL)
-		return ;
+	cmd_args = NULL;
 	command = get_command(lexer->word, buffer);
-	if (command == NULL)
+	if (command != NULL)
+		cmd_args = get_args_array(lexer);
+	if (command == NULL || cmd_args == NULL)
 	{
-		if (pipefd_in > 0)
-			close(pipefd_in);
-		clean_and_exit(MALLOC_ERROR, buffer);
-	}
-	cmd_args = get_args_array(lexer);
-	if (cmd_args == NULL)
-	{
-		free(command);
+		if (command != NULL)
+			free(command);
 		if (pipefd_in > 0)
 			close(pipefd_in);
 		clean_and_exit(MALLOC_ERROR, buffer);
@@ -278,12 +272,11 @@ void	exec_command(t_lexer *lexer, t_buffer *buffer, int pipefd_in)
 		close(pipefd_in);
 	if (pid == 0)
 		execve(command, cmd_args, NULL);
-	else if (pid > 0)
-		wait(NULL);
 	free(command);
 	free(cmd_args);
 	if (pid <= 0)
 		clean_and_exit(FUNC_ERROR, buffer);
+	return (pid);
 }
 
 void	executor(t_buffer *buffer)
@@ -291,10 +284,12 @@ void	executor(t_buffer *buffer)
 	t_command	*cmd;
 	int			pipefd[2];
 	int			flag;
+	pid_t		pid;
 
 	resolve_heredocs(buffer);
 	cmd = buffer->cmd_list;
 	pipefd[0] = 0;
+	pid = 0;
 	while (cmd != NULL)
 	{
 		flag = 0;
@@ -305,10 +300,16 @@ void	executor(t_buffer *buffer)
 			pipefd[1] = 1;
 		if (flag == 0)
 			flag = set_output(cmd->out_lst, buffer, pipefd[1]);
-		if (flag == 0)
-			exec_command(cmd->arg_lst, buffer, pipefd[0]);
+		if (flag == 0 && cmd->arg_lst != NULL)
+			pid = exec_command(cmd->arg_lst, buffer, pipefd[0]);
 		cmd = cmd->next;
 	}
+	if (pid > 0)
+		waitpid(pid, &flag, 0);
+	if (WIFEXITED(flag) == TRUE)
+		buffer->exit_status = WEXITSTATUS(flag);
+	while (wait(NULL) != -1)
+		continue ;
 	if (dup2(buffer->std_in, STDIN_FILENO) == -1 || \
 			dup2(buffer->std_out, STDOUT_FILENO) == -1)
 		clean_and_exit(FUNC_ERROR, buffer);

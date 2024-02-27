@@ -6,7 +6,7 @@
 /*   By: alpetukh <alpetukh@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/01 19:15:59 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/02/27 17:34:14 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/02/27 20:50:31 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -65,6 +65,7 @@ void	init_buffer(t_buffer *buffer)
 	buffer->err_msg = NULL;
 	buffer->std_in = dup(STDIN_FILENO);
 	buffer->std_out = dup(STDOUT_FILENO);
+	buffer->exit_status = 0;
 	if (buffer->std_in == -1 || buffer->std_out == -1)
 		clean_and_exit(FUNC_ERROR, buffer);
 }
@@ -222,6 +223,7 @@ int	main(int argc, char *argv[], char *envp[])
 		// print_lex2(buffer.cmd_list->out_lst);
 		// print_cmd_lst(buffer.cmd_list);
 		executor(&buffer);
+		printf("Exit status: %d\n", buffer.exit_status);
 		clean_and_exit(NOT_EXIT, &buffer);
 		free(input);
 	}
