@@ -6,7 +6,7 @@
 /*   By: alpetukh <alpetukh@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/01 19:15:59 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/02/26 19:27:48 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/02/27 17:34:14 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,14 +26,27 @@ void	print_error(int code, char *err_msg)
 	ft_putstr_fd("\n", 2);
 }
 
+void	free_cmd_list(t_buffer *buffer)
+{
+	t_command	*cmd;
+
+	while (buffer->cmd_list != NULL)
+	{
+		cmd = buffer->cmd_list;
+		buffer->cmd_list = cmd->next;
+		free(cmd);
+	}
+}
+
 void	clean_and_exit(t_exit_code code, t_buffer *buffer)
 {
 	if (code > 0)
 		print_error(code, buffer->err_msg);
 	if (code != NOT_EXIT)
 		free_env_list(buffer);
-	// free_lexer_list(buffer);
-	// free_cmd_list(buffer);
+	free_cmd_list(buffer);
+	free_lex_ptrs(buffer);
+	buffer->lexer_list = NULL;
 	if (buffer->std_in != -1 && code != NOT_EXIT)
 		close(buffer->std_in);
 	if (buffer->std_out != -1 && code != NOT_EXIT)

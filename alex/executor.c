@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/16 16:21:13 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/02/26 19:55:25 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/02/27 16:42:57 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -300,7 +300,7 @@ void	executor(t_buffer *buffer)
 		flag = 0;
 		flag = set_input(cmd->in_lst, buffer, pipefd[0]);
 		if (cmd->next != NULL)
-			pipe(pipefd);// should pipefd[1] not be initialized? in set_output its used 
+			pipe(pipefd);
 		else
 			pipefd[1] = 1;
 		if (flag == 0)
@@ -313,18 +313,3 @@ void	executor(t_buffer *buffer)
 			dup2(buffer->std_out, STDOUT_FILENO) == -1)
 		clean_and_exit(FUNC_ERROR, buffer);
 }
-
-// void	executor(t_buffer *buffer)
-// {
-// 	t_command	*cmd;
-// 	int			flag;
-
-// 	cmd = buffer->cmd_list;
-// 	flag = 0;
-// 	flag = set_input(cmd->in_lst, buffer, 0);
-// 	if (flag == 0)
-// 		exec_command(cmd->arg_lst, buffer, 0);
-// 	if (dup2(buffer->std_in, STDIN_FILENO) == -1 || \
-// 			dup2(buffer->std_out, STDOUT_FILENO) == -1)
-// 		clean_and_exit(FUNC_ERROR, buffer);
-// }
