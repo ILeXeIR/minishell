@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/16 16:21:13 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/02/27 20:49:17 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/02/28 18:11:45 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -94,7 +94,7 @@ void	open_heredoc(t_lexer *lexer_hd, t_buffer *buffer, int i)
 	if (lexer_hd->next == NULL)
 		filename = open_tempfile(&fd, i, buffer);
 	input = readline("> ");
-	while (input != NULL && ft_strcmp(input, lexer_hd->word) != 0)//comparing EOF with input? maybe it is lexer->next->word, if type is HEREDOC than word is NULL
+	while (input != NULL && ft_strcmp(input, lexer_hd->word) != 0)
 	{
 		if (fd != -1)
 			ft_putendl_fd(input, fd);
@@ -267,11 +267,18 @@ pid_t	exec_command(t_lexer *lexer, t_buffer *buffer, int pipefd_in)
 			close(pipefd_in);
 		clean_and_exit(MALLOC_ERROR, buffer);
 	}
+	if (access(command, F_OK) != 0)
+		buffer->exit_status = 127;
+	else if (access(command, X_OK) != 0)
+		buffer->exit_status = 126;
 	pid = fork();
 	if (pid <= 0 && pipefd_in > 0)
 		close(pipefd_in);
 	if (pid == 0)
+	{
 		execve(command, cmd_args, NULL);
+		buffer->err_msg = *cmd_args;
+	}
 	free(command);
 	free(cmd_args);
 	if (pid <= 0)
@@ -306,7 +313,7 @@ void	executor(t_buffer *buffer)
 	}
 	if (pid > 0)
 		waitpid(pid, &flag, 0);
-	if (WIFEXITED(flag) == TRUE)
+	if (WIFEXITED(flag))
 		buffer->exit_status = WEXITSTATUS(flag);
 	while (wait(NULL) != -1)
 		continue ;
