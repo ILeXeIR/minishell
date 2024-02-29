@@ -69,7 +69,7 @@ $(HEREDOCOBJ): $(OBJDIR)%.o: $(SRCDIR)$(HEREDOCDIR)%.c
 		cc $(FLAGS) -c $< -o $@
 
 clean:
-	rm -f $(OBJ) $(HELPEROBJ) $(DEBUGOBJ)
+	rm -f $(OBJ) $(HELPEROBJ) $(DEBUGOBJ) $(HEREDOCOBJ)
 	if test -d $(OBJDIR); then echo $(OBJDIR) exists; fi
 
 

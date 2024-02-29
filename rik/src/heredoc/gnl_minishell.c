@@ -95,8 +95,16 @@ char	*create_list(int fd, t_list **list)
 		i = read(fd, buff_str, GNL_BUF);
 		if (!i)
 			return (NULL);	
-		else if (i == CTRL_RETURN)
-			return ( write(1, "\n", 1), NULL);
+		else if (i == CTRL_C_RETURN)
+		{
+			// read(0, NULL, 2);
+			// ft_putstr_fd("\n", 1);
+			// rl_replace_line("", 0);
+			ft_putstr_fd("going out\n", 1);
+			// rl_on_new_line();
+			// rl_redisplay();
+			return (free(buff_str), (void *)CTRL_C_RETURN);
+		}
 		buff_str[i] = '\0';
 		new_node = ft_lstnew_strdup(buff_str);
 		if (!new_node)
@@ -160,8 +168,8 @@ char	*gnl_minishell(int fd)
 	if (read(fd, next_line, 0) < 0)
 		return (NULL);
 	last_buff = create_list(fd, &list);
-	if (last_buff == NULL)
-		return (ft_lstclear(&list), NULL);
+	if (last_buff == NULL || last_buff == (void *)CTRL_C_RETURN)
+		return (ft_lstclear(&list), last_buff);
 	next_line = ret_next_line(&list);
 	if (next_line == NULL)
 		return (free(last_buff), ft_lstclear(&list), NULL);

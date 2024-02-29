@@ -13,7 +13,7 @@
 #ifndef GET_NEXT_LINE_H
 # define GET_NEXT_LINE_H
 # define GNL_BUF 1 
-# define CTRL_RETURN -1
+# define CTRL_C_RETURN -1
 
 # include "stdlib.h"
 # include "stdio.h"
