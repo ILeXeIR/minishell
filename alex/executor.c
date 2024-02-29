@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/16 16:21:13 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/02/28 18:11:45 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/02/29 18:25:29 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -30,7 +30,7 @@ int	open_infile(t_lexer *lexer, t_buffer *buffer)
 	if (fd == -1)
 	{
 		print_error(NOT_EXIT, lexer->word);
-		return (-1);
+		return (1);
 	}
 	replace_std_fd(fd, STDIN_FILENO, buffer);
 	return (0);
@@ -41,7 +41,7 @@ int	check_infile(t_lexer *lexer)
 	if (access(lexer->word, R_OK) == 0)
 		return (0);
 	print_error(NOT_EXIT, lexer->word);
-	return (-1);
+	return (1);
 }
 
 int	set_input(t_lexer *lexer_in, t_buffer *buffer, int fd_in)
@@ -145,7 +145,7 @@ int	open_outfile(t_lexer *lexer, t_buffer *buffer)
 	if (fd == -1)
 	{
 		print_error(NOT_EXIT, lexer->word);
-		return (-1);
+		return (1);
 	}
 	if (lexer->next == NULL)
 		replace_std_fd(fd, STDOUT_FILENO, buffer);
@@ -290,31 +290,37 @@ void	executor(t_buffer *buffer)
 {
 	t_command	*cmd;
 	int			pipefd[2];
-	int			flag;
+	int			status;
 	pid_t		pid;
 
 	resolve_heredocs(buffer);
 	cmd = buffer->cmd_list;
+	if (cmd != NULL && cmd->next != 0)
+		buffer->is_pipe = TRUE;
+	else
+		buffer->is_pipe = FALSE;
 	pipefd[0] = 0;
 	pid = 0;
 	while (cmd != NULL)
 	{
-		flag = 0;
-		flag = set_input(cmd->in_lst, buffer, pipefd[0]);
+		buffer->exit_status = 0;
+		buffer->exit_status = set_input(cmd->in_lst, buffer, pipefd[0]);
 		if (cmd->next != NULL)
 			pipe(pipefd);
 		else
 			pipefd[1] = 1;
-		if (flag == 0)
-			flag = set_output(cmd->out_lst, buffer, pipefd[1]);
-		if (flag == 0 && cmd->arg_lst != NULL)
+		if (buffer->exit_status == 0)
+			buffer->exit_status = set_output(cmd->out_lst, buffer, pipefd[1]);
+		if (buffer->exit_status == 0 && cmd->arg_lst != NULL)
 			pid = exec_command(cmd->arg_lst, buffer, pipefd[0]);
 		cmd = cmd->next;
 	}
 	if (pid > 0)
-		waitpid(pid, &flag, 0);
-	if (WIFEXITED(flag))
-		buffer->exit_status = WEXITSTATUS(flag);
+	{
+		waitpid(pid, &status, 0);
+		if (WIFEXITED(status))
+			buffer->exit_status = WEXITSTATUS(status);
+	}
 	while (wait(NULL) != -1)
 		continue ;
 	if (dup2(buffer->std_in, STDIN_FILENO) == -1 || \
