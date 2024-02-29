@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   builtins.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/08 18:26:39 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/02/26 15:41:45 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/02/28 18:22:07 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,7 +17,7 @@ int	ft_str_is_allnum(const char *str)
 {
 	int	i;
 	int	len;
-	
+
 	if (!str)
 		return (TRUE);
 	len = ft_strlen(str);

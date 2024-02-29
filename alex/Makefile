@@ -13,7 +13,7 @@ SOURCES =	main.c builtins.c environment.c executor.c \
 
 OBJECTS = $(SOURCES:.c=.o)
 
-CFLAGS += -Wall -Wextra -Werror
+CFLAGS += # -Wall -Wextra -Werror
 
 all: $(NAME)
 

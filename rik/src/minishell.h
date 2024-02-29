@@ -29,6 +29,8 @@
 #define ALLOCFAIL -11
 #define END -10
 
+extern int	g_signal;
+
 typedef enum e_exit_code
 {
 	NOT_EXIT = -1,
@@ -36,7 +38,8 @@ typedef enum e_exit_code
 	ERROR = 1,
 	MALLOC_ERROR = 2,
 	FUNC_ERROR = 3,
-	TEMPFILE_ERROR = 4
+	TEMPFILE_ERROR = 4,
+	EXEC_FILE_NOT_FOUND = 127
 }	t_exit_code;
 
 typedef enum e_strpart_type
@@ -101,6 +104,7 @@ typedef struct s_buffer
 	int			std_in;
 	int			std_out;
 	char		*err_msg;
+	int			exit_status; // $?
 	t_lexer		**lex_ptrs; // Is it nessesary?
 }	t_buffer;
 
@@ -119,6 +123,7 @@ void	delete_env(t_buffer *buffer, char *key);
 int		get_key_value(char *str, char **key, char **value);
 void	restore_signal_default_disposition();
 void	init_signals();
+char	*gnl_minishell(int fd);
 
 void		b_exit(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst);
 void		b_env(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst);

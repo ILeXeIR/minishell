@@ -4,8 +4,8 @@
 #include <stdio.h>
 #include <signal.h>
 #include <string.h>
-#include "../gnl/get_next_line.h"
-#include "minishell.h"
+#include "../../gnl/get_next_line.h"
+#include "../minishell.h"
 #include <sys/types.h>
 #include <sys/wait.h>
 
@@ -14,7 +14,7 @@ int	g_signal;
 void handler(int signum)
 {
     // printf("Signal %d received in  %d\n", signum, getpid());
-	write(0, "\0", 1);
+	// write(0, "\0", 1);
 	// printf("\nminishell>");
 	g_signal = signum;
 	char eof = -1;

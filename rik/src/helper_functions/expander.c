@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   expander.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/21 13:26:29 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/02/26 13:33:03 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/02/28 18:17:09 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -42,7 +42,7 @@ int	special_char_list(char check_char)
 static void	expand_errno_case(char	**expanded_str, int *i)
 {
 	(*i)++;
-	*expanded_str = ft_itoa(errno);
+	*expanded_str = ft_itoa(g_signal);
 }
 
 static void	build_expanded_part(int *i, t_quotes_part	*latest_part, t_buffer *buffer)

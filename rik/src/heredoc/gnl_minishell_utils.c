@@ -10,7 +10,7 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "get_next_line.h"
+#include "gnl_minishell.h"
 
 char	*ft_strchr(const char *s, int c)
 {

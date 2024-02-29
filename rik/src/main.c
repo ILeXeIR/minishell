@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   main.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/08 15:14:58 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/02/26 16:37:58 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/02/28 20:33:57 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,6 +33,7 @@ int	loop(t_buffer	*buffer)
 
 	while (1)
 	{
+		// printf("aaaa\n");
 		line = readline("Minishell>");
 		if (!line)
 			return (free(line), free_env_list(buffer), 1);
@@ -62,18 +63,23 @@ int	loop(t_buffer	*buffer)
 
 void ctrl_backslash_handler(int signum)
 {
-	g_signal = signum;
+	// g_signal = signum;
 	rl_on_new_line();
 	rl_redisplay();
 }
 
 void ctrl_c_handler(int signum)
 {
-	g_signal = signum;
+	g_signal = 130;
 	ft_putstr_fd("\n", 1);
 	rl_replace_line("", 0);
 	rl_on_new_line();
 	rl_redisplay();
+	// if (fork() == 0)
+	// {
+	// 	write(1, "", 1);
+	// 	exit(0);
+	// }
 }
 
 void	init_signals()
@@ -81,6 +87,7 @@ void	init_signals()
 	struct sigaction	ctrl_c;
 	struct sigaction	ctrl_back_slash;
 
+	g_signal = 0;
 	ft_memset(&ctrl_c, 0, sizeof(ctrl_c));
 	ctrl_c.sa_handler = ctrl_c_handler;
 	if (sigaction(SIGINT, &ctrl_c, NULL) == -1)

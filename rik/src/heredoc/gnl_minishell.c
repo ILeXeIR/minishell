@@ -10,10 +10,11 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "get_next_line.h"
+#include "gnl_minishell.h"
 
 #include <fcntl.h>
 #include <string.h>
+#include "../minishell.h"
 
 char	*make_next_line(t_list **list, int size)
 {
@@ -80,33 +81,29 @@ char	*create_list(int fd, t_list **list)
 	int		i;
 
 	i = 0;
-	buff_str = malloc(sizeof(char) * BUFFER_SIZE + 1);
+	buff_str = malloc(sizeof(char) * GNL_BUF + 1);
 	if (!buff_str)
 		return (NULL);
-	while (i <= BUFFER_SIZE)
+	while (i <= GNL_BUF)
 		buff_str[i++] = '\0';
 	last_node = *list;
 	i = 0;
 	while (find_newline(last_node))
 	{
-		if (i < BUFFER_SIZE)
-			write(1, "minishell>", 11);
-		i = read(fd, buff_str, BUFFER_SIZE);
+		if (i < GNL_BUF)
+			write(1, "> ", 2);
+		i = read(fd, buff_str, GNL_BUF);
 		if (!i)
-		{
-			write(1, "\nexit\n", 6);
-			exit (0);
-		}
-		// if (buff_str[i] == '\0')
-		// 	write(1, "\n", 1);
+			return (NULL);	
+		else if (i == CTRL_RETURN)
+			return ( write(1, "\n", 1), NULL);
 		buff_str[i] = '\0';
 		new_node = ft_lstnew_strdup(buff_str);
 		if (!new_node)
-			return (NULL);
+			return (free(buff_str), NULL);
 		lstlast0_lstback1(list, new_node, 1);
 		last_node = lstlast0_lstback1(list, NULL, 0);
 	}
-	// write(1, "\n", 1);
 	return (buff_str);
 }
 //fif NULL, free wordt gedaan later
@@ -142,20 +139,29 @@ void	create_leftover(t_list **list, char *left_over_str)
 //printf("first after leftover %s", (*list)->next->next->buffer);
 //size_of_total_str(list);
 
-char	*get_next_line(int fd)
+
+/*
+	what action when malloc fail?:
+
+	-exit+cleanup in failing function?
+	-set a status to ALLOCFAIL or READFAIL
+	and exit in gnl_ calling funcion?
+
+*/
+char	*gnl_minishell(int fd)
 {
 	static t_list	*list;
 	char			*last_buff;
 	char			*next_line;
 
 	next_line = NULL;
-	if (fd < 0 || BUFFER_SIZE < 0)
+	if (fd < 0 || GNL_BUF < 0)
 		return (NULL);
 	if (read(fd, next_line, 0) < 0)
 		return (NULL);
 	last_buff = create_list(fd, &list);
 	if (last_buff == NULL)
-		return (free(last_buff), ft_lstclear(&list), NULL);
+		return (ft_lstclear(&list), NULL);
 	next_line = ret_next_line(&list);
 	if (next_line == NULL)
 		return (free(last_buff), ft_lstclear(&list), NULL);

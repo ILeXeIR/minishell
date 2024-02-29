@@ -12,13 +12,13 @@
 
 #ifndef GET_NEXT_LINE_H
 # define GET_NEXT_LINE_H
-# ifndef BUFFER_SIZE
-#  define BUFFER_SIZE 1
-# endif
+# define GNL_BUF 1 
+# define CTRL_RETURN -1
 
 # include "stdlib.h"
 # include "stdio.h"
 # include "unistd.h"
+# include "../../libft/libft.h"
 
 typedef struct list
 {
@@ -26,7 +26,7 @@ typedef struct list
 	struct list	*next;
 }	t_list;
 
-char	*get_next_line(int fd);
+char	*gnl_minishell(int fd);
 char	*create_list(int fd, t_list **list);
 char	*make_next_line(t_list **list, int size);
 void	create_leftover(t_list **list, char *left_over_str);
