@@ -10,7 +10,7 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "gnl_minishell.h"
+#include "heredoc.h"
 
 char	*ft_strchr(const char *s, int c)
 {

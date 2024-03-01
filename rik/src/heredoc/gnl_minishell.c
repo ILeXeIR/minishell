@@ -10,7 +10,7 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "gnl_minishell.h"
+#include "heredoc.h"
 
 #include <fcntl.h>
 #include <string.h>
@@ -100,7 +100,7 @@ char	*create_list(int fd, t_list **list)
 			// read(0, NULL, 2);
 			// ft_putstr_fd("\n", 1);
 			// rl_replace_line("", 0);
-			ft_putstr_fd("going out\n", 1);
+			// ft_putstr_fd("going out\n", 1);
 			// rl_on_new_line();
 			// rl_redisplay();
 			return (free(buff_str), (void *)CTRL_C_RETURN);
@@ -114,6 +114,7 @@ char	*create_list(int fd, t_list **list)
 	}
 	return (buff_str);
 }
+		// printf("last node %s\n", last_node->buffer);
 //fif NULL, free wordt gedaan later
 // callocte eerst aleen buf_size, daardoor geen \0 en 
 //-dus invalid write bij andere functie
@@ -177,6 +178,7 @@ char	*gnl_minishell(int fd)
 	if (ft_strchr(last_buff, '\n') && *(ft_strchr(last_buff, '\n') + 1))
 		create_leftover(&list, last_buff);
 	free(last_buff);
+	printf("nl = %s\n", next_line);
 	return (next_line);
 }
 //clear all untill first newline, 

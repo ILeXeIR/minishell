@@ -10,15 +10,19 @@
 /*                                                                            */
 /* ************************************************************************** */
 
-#ifndef GET_NEXT_LINE_H
-# define GET_NEXT_LINE_H
+#ifndef HEREDOC_H
+# define HEREDOC_H
 # define GNL_BUF 1 
 # define CTRL_C_RETURN -1
+# define CTRL_D_RETURN -2
 
 # include "stdlib.h"
 # include "stdio.h"
 # include "unistd.h"
 # include "../../libft/libft.h"
+
+typedef struct 	s_buffer	t_buffer;
+typedef struct 	s_lexer		t_lexer;
 
 typedef struct list
 {
@@ -26,6 +30,7 @@ typedef struct list
 	struct list	*next;
 }	t_list;
 
+void	open_heredoc(t_lexer *lexer_hd, t_buffer *buffer, int i);
 char	*gnl_minishell(int fd);
 char	*create_list(int fd, t_list **list);
 char	*make_next_line(t_list **list, int size);

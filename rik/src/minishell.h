@@ -9,6 +9,7 @@
 #include "../libft/libft.h"
 #include "helper_functions/helper_functions.h"
 #include "debug_functions/debug.h"
+#include "heredoc/heredoc.h"
 #include <readline/readline.h>
 #include <readline/history.h>
 #include <sys/types.h>
@@ -70,6 +71,7 @@ typedef enum e_token_type
 	APPEND = 3,
 	OUT = 4,
 	HEREDOC_RESOLVED = 5,
+	HEREDOC_UNRESOLVED = 6,
 	WORD = 99
 }	t_token_type;
 
@@ -111,6 +113,7 @@ typedef struct s_buffer
 int		lexer(char *line, t_buffer *buffer);
 void	parser(t_command **command_lst, t_lexer	**lex_current);
 void	executor(t_buffer *buffer);
+char	*open_tempfile(int *fd, int i, t_buffer *buffer);
 
 void	add_new_env(t_buffer *buffer, char *key, char *value);
 t_env	*get_env(t_buffer *buffer, char *key);

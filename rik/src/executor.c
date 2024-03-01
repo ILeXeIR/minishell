@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/16 16:21:13 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/02/29 14:14:41 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/03/01 10:07:14 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -55,9 +55,14 @@ int	set_input(t_lexer *lexer_in, t_buffer *buffer, int fd_in)
 	flag = 0;
 	while (lexer_in != NULL && flag == 0)
 	{
-		if (lexer_in->next == NULL)
+		if (lexer_in->token_type == HEREDOC_UNRESOLVED)
+		{
+			lexer_in = lexer_in->next;
+			continue;
+		}
+		else if (lexer_in->token_type == HEREDOC_RESOLVED)
 			flag = open_infile(lexer_in, buffer);
-		else if (lexer_in->token_type != HEREDOC)
+		else if (lexer_in->token_type != HEREDOC_RESOLVED)
 			flag = check_infile(lexer_in);
 		lexer_in = lexer_in->next;
 	}
@@ -82,72 +87,6 @@ char	*open_tempfile(int *fd, int i, t_buffer *buffer)
 	free(filename);
 	clean_and_exit(TEMPFILE_ERROR, buffer);
 	return (NULL);
-}
-
-#include "heredoc/gnl_minishell.h"
-
-static	void *heredoc_loop(char **input, int *fd, char **buf, t_buffer *buffer)
-{
-	free(*buf);
-	*buf = gnl_minishell(0);
-	if (!*buf)
-		clean_and_exit(MALLOC_ERROR, buffer);
-	else if (*buf == (void *)CTRL_C_RETURN)
-	{
-		// free(*input);
-		*input = (void *)CTRL_C_RETURN;
-		if (*fd != -1)
-			close(*fd);
-		return ((void *)CTRL_C_RETURN);
-	}
-	*input = ft_realloc(*input, ft_strlen(*input) + ft_strlen(*buf) + 1);
-	if (!input)
-	{
-		free(*buf);
-		clean_and_exit(MALLOC_ERROR, buffer);
-	}
-	ft_strcat(*input, *buf);
-	return ((void *)SUCCESS);
-}
-
-static void	init_buffer(char **input)
-{
-	*input = malloc(sizeof(char));
-	*input[0] = '\0';
-}
-
-void	open_heredoc(t_lexer *lexer_hd, t_buffer *buffer, int i)
-{
-	char	*input;
-	int		fd;
-	char	*filename;
-	char	*buf;
-
-	fd = -1;
-	if (lexer_hd->next == NULL)
-		filename = open_tempfile(&fd, i, buffer);
-	buf = gnl_minishell(0);
-	if (!buf)
-		clean_and_exit(MALLOC_ERROR, buffer);
-	while (buf != NULL && buf != (void *)CTRL_C_RETURN && ft_strcmp(buf, lexer_hd->word) != 0)
-	{
-		heredoc_loop(&input, &fd, &buf, buffer);
-	}
-	if (fd != -1 && buf != (void *)CTRL_C_RETURN)
-	{
-		ft_putendl_fd(input, fd);
-		close(fd);
-		free(lexer_hd->word);
-		// free(input);
-		lexer_hd->word = filename;
-		lexer_hd->token_type = HEREDOC_RESOLVED;
-	}
-	if (buf == NULL)
-	{
-		// clean_and_exit(MALLOC_ERROR, buffer);
-	}
-	// if (buf != NULL && buf != (void *)CTRL_C_RETURN)
-		// free(buf);
 }
 
 void	resolve_heredocs(t_buffer *buffer)

@@ -27,7 +27,8 @@ DEBUGSRC = $(addprefix $(SRCDIR), $(addprefix $(DEBUGDIR), \
 	debug_functions.c))
 HEREDOCSRC = $(addprefix $(SRCDIR), $(addprefix $(HEREDOCDIR), \
 	gnl_minishell_utils.c \
-	gnl_minishell.c))
+	gnl_minishell.c \
+	heredoc.c))
 
 OBJ = $(addprefix $(OBJDIR), $(notdir $(SRC:.c=.o)))
 HELPEROBJ = $(addprefix $(OBJDIR), $(notdir $(HELPERSRC:.c=.o)))
