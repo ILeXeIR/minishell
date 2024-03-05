@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   builtins.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/08 18:26:39 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/03/04 09:32:59 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/03/05 10:16:00 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -161,6 +161,8 @@ void	b_cd(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst)
 	if (arg_lst == NULL)
 	{
 		new_path = ft_strdup(get_env_value(buffer, "HOME"));
+		if (new_path == NULL)
+			clean_and_exit(MALLOC_ERROR, buffer);
 		if (*new_path == '\0') // in real bash, it still looks up home directory from somewhere like /etc/passwd
 		{
 			printf("cd: OLDPWD not set\n");
@@ -176,6 +178,8 @@ void	b_cd(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst)
 	else if (*arg_lst->word == '~')
 	{
 		new_path = ft_strdup(get_env_value(buffer, "HOME"));
+		if (new_path == NULL)
+			clean_and_exit(MALLOC_ERROR, buffer);
 		if (*new_path == '\0') // in real bash, it still looks up home directory from somewhere like /etc/passwd
 		{
 			printf("cd: OLDPWD not set\n");
@@ -186,6 +190,8 @@ void	b_cd(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst)
 	else if (*arg_lst->word == '-')
 	{
 		new_path = ft_strdup(get_env_value(buffer, "OLDPWD"));
+		if (new_path == NULL)
+			clean_and_exit(MALLOC_ERROR, buffer);
 		if (*new_path == '\0')
 		{
 			printf("cd: OLDPWD not set\n");

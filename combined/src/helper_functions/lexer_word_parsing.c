@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/18 12:31:08 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/03/03 17:24:40 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/03/05 10:30:11 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -48,6 +48,7 @@ int	try_noquotes_str(char *line, int *i, t_quotes_part **str_part_lst)
 	while (ft_strchr(" <>|", line[*i]) == NULL && !(line[*i] == SINGLE_QUOTE || line[*i] == DOUBLE_QUOTE) && line[*i] != '\0')
 		(*i)++;
 	len = *i - start;
+	printf("line %s, i %d, start %d, len %d\n", line, *i, start, len);
 	if (len != 0)
 		strpart_lstadd_back(str_part_lst, strpart_lstnew(ft_substr(line, start, len), NOQUOTES));
 	return (0);

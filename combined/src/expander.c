@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   expander.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/21 13:26:29 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/03/04 08:16:39 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/03/05 10:38:02 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,14 +21,14 @@ static void	insert_expanded_str(char	*expanded_str, t_quotes_part	*latest_part, 
 {
 	char	*new_str;
 
+	// printf("expanded str %s %s %d\n", expanded_str, new_str, len);
 	new_str = malloc(sizeof(char) * ((ft_strlen(expanded_str)) + ft_strlen(latest_part->part) + EXTRA_SIZE_FOR_TERMINATOR - len));
-	// printf("expanded str %s\n", expanded_str);
 	ft_strlcpy(new_str, &latest_part->part[0], start);
 	ft_strcat(new_str, expanded_str);
 	ft_strcat(new_str, &latest_part->part[i]);
-	free(latest_part->part);
+	// free(latest_part->part);
+	// free(expanded_str);
 	latest_part->part = new_str;
-	// printf("new str = %s\n", new_str);
 }
 
 int	special_char_list(char check_char)
@@ -58,6 +58,7 @@ static void	build_expanded_part(int *i, t_quotes_part	*latest_part, t_buffer *bu
 	start = (*i);
 	if (latest_part->part[(*i)] == '?')
 	{
+		len = 1;
 		expand_errno_case(&expanded_str, i, buffer);
 		insert_expanded_str(expanded_str, latest_part, len, start, *i);
 		return ;
@@ -68,20 +69,53 @@ static void	build_expanded_part(int *i, t_quotes_part	*latest_part, t_buffer *bu
 	len = (*i) - start;
 	compare_key = ft_substr(latest_part->part, start, len);
 	expanded_str = get_env_value(buffer, compare_key);
-	printf("compare str %s, i %d, len %d, start %d\n", compare_key, *i, len, start);
-	free(compare_key);
+	// printf("compare str %s, i %d, len %d, start %d\n", compare_key, *i, len, start);
+	// free(compare_key);
 	compare_key = NULL;
-	printf("expanded str %s\n", expanded_str);
+	// printf("expanded str %s\n", expanded_str);
 	if (expanded_str[0] != '\0')
 		insert_expanded_str(expanded_str, latest_part, len, start, *i);
 	else
 	{
 		ft_strcpy(&latest_part->part[start - 1], &latest_part->part[*i]);
 		*i = start - 1;
-		printf("restart parse %s\n", &latest_part->part[start - 1]);
+		// printf("restart parse %s\n", &latest_part->part[start - 1]);
 	}
 }
 // printf("start %s\n", &latest_part->part[(*i)]);
+
+void	expand_home(int *i, t_quotes_part	*latest_part, t_buffer *buffer)
+{
+	char	*expanded_str;
+	int		start;
+	int		len;
+
+	(*i)++;
+	start = (*i);
+	if (!(latest_part->part[*i] == '/'
+		|| latest_part->part[*i] == ':'
+		|| latest_part->part[*i] == '+'
+		|| latest_part->part[*i] == '-'
+		|| latest_part->part[*i] == '\0'
+		|| latest_part->part[*i] == ';'))
+		return;
+	if (latest_part->part[*i] == ';')
+		(*i)++;
+	if (latest_part->part[*i] != '\0')
+		if (latest_part->part[*i + 1] == '+' || latest_part->part[*i + 1] == '-')
+			return;
+	len = (*i) - start;
+	expanded_str = get_env_value(buffer, "HOME");
+	if (expanded_str == NULL)
+		clean_and_exit(MALLOC_ERROR, buffer);
+	if (*expanded_str == '\0') // in real bash, it still looks up home directory from somewhere like /etc/passwd
+	{
+		printf("cd: HOME not set\n");
+		// free(expanded_str);
+		return ;
+	}
+	insert_expanded_str(expanded_str, latest_part, len, start, *i);
+}
 
 void	try_expander(t_quotes_part **str_part_lst, t_buffer *buffer)
 {
@@ -98,7 +132,11 @@ void	try_expander(t_quotes_part **str_part_lst, t_buffer *buffer)
 	i = 0;
 	while (latest_part->part[i] != '\0')
 	{
-		if (latest_part->part[i] == '$')
+		if (latest_part->part[i] == '~')
+		{
+			expand_home(&i, latest_part, buffer);
+		}
+		else if (latest_part->part[i] == '$')
 		{
 			build_expanded_part(&i, latest_part, buffer);
  		}
