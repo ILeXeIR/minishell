@@ -1,4 +1,22 @@
 char *line11="mkdir a - mkdir a/b - cd a/b - rm -r ../../a - cd ..";
+minishell should'nt exit
+
+
+[builtin]env | cat
+//not piping
+
+export test="echo test"
+->
+$test -> output = test
+//not expanding into cmd with args
+
+echo bonjour > > out
+echo bonjour >>> test
+//infinite loop
+
+echo bonjour | |
+bash: syntax error near unexpected token `|'
+../minishell: syntax error near '(null)'
 
 
 

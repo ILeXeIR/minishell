@@ -45,8 +45,6 @@ all: $(OBJDIR) $(NAME)
 LIBFTLIB = libft_rik/
 LIBFTA = $(LIBFTLIB)libft.a
 
-PIPEXLIB = pipex/
-PIPEXA = $(PIPEXLIB)pipex.a
 
 $(OBJDIR):
 	@if test -d $(OBJDIR); then echo $(OBJDIR) exists; \
@@ -56,7 +54,6 @@ $(OBJDIR):
 $(NAME): $(HELPEROBJ) $(DEBUGOBJ) $(HEREDOCOBJ) $(d) $(OBJ)
 	make -C $(LIBFTLIB)
 	cc $(OBJ) $(HELPEROBJ) $(HEREDOCOBJ) $(DEBUGOBJ) $(LIBFTA) -lreadline $(FLAGS) -o $(NAME)
-# make -C $(PIPEXLIB)
 
 $(OBJ): $(OBJDIR)%.o: $(SRCDIR)%.c
 		cc $(FLAGS) -c $< -o $@
@@ -74,7 +71,6 @@ clean:
 
 fclean: clean
 	make fclean -C $(LIBFTLIB)
-	make fclean -C $(PIPEXLIB)
 	rm $(NAME)
 
 re:

@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/08 18:26:39 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/03/05 10:16:00 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/03/05 13:10:31 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -151,6 +151,20 @@ static void	change_env_pwds(t_buffer *buffer, char *old_path, char *new_path)
 // 	return (SUCCESS);
 // }
 
+int	try_to_build_new_path(t_buffer *buffer, char	*env_str, char	**new_path)
+{
+	*new_path = ft_strdup(get_env_value(buffer, env_str));
+	if (*new_path == NULL)
+		clean_and_exit(MALLOC_ERROR, buffer);
+	if (**new_path == '\0') // in real bash, it still looks up home directory from somewhere like /etc/passwd
+	{
+		printf("cd: %s not set\n", env_str);
+		free(*new_path);
+		return (ERROR);
+	}
+	return (SUCCESS);
+}
+
 void	b_cd(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst)
 {
 	char	*new_path;
@@ -160,15 +174,8 @@ void	b_cd(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst)
 	// printf("cd arg %p\n", arg_lst);
 	if (arg_lst == NULL)
 	{
-		new_path = ft_strdup(get_env_value(buffer, "HOME"));
-		if (new_path == NULL)
-			clean_and_exit(MALLOC_ERROR, buffer);
-		if (*new_path == '\0') // in real bash, it still looks up home directory from somewhere like /etc/passwd
-		{
-			printf("cd: OLDPWD not set\n");
-			free(new_path);
+		if (try_to_build_new_path(buffer, "HOME", &new_path) == ERROR)
 			return ;
-		}
 	}
 	else if (arg_lst->next != NULL)
 	{
@@ -177,27 +184,13 @@ void	b_cd(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst)
 	}
 	else if (*arg_lst->word == '~')
 	{
-		new_path = ft_strdup(get_env_value(buffer, "HOME"));
-		if (new_path == NULL)
-			clean_and_exit(MALLOC_ERROR, buffer);
-		if (*new_path == '\0') // in real bash, it still looks up home directory from somewhere like /etc/passwd
-		{
-			printf("cd: OLDPWD not set\n");
-			free(new_path);
+		if (try_to_build_new_path(buffer, "HOME", &new_path) == ERROR)
 			return ;
-		}
 	}
 	else if (*arg_lst->word == '-')
 	{
-		new_path = ft_strdup(get_env_value(buffer, "OLDPWD"));
-		if (new_path == NULL)
-			clean_and_exit(MALLOC_ERROR, buffer);
-		if (*new_path == '\0')
-		{
-			printf("cd: OLDPWD not set\n");
-			free(new_path);
+		if (try_to_build_new_path(buffer, "OLDPWD", &new_path) == ERROR)
 			return ;
-		}
 		printf("%s\n", new_path);
 	}
 	else
@@ -214,6 +207,20 @@ void	b_cd(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst)
 	change_env_pwds(buffer, old_path, cur_path);
 }
 
+static int	check_newline_flag(char *word)
+{
+	int	i;
+
+	i = 0;
+	if (word[i++] != '-')
+		return (1);
+	while (word[i] == 'n')
+		i++;
+	if (word[i] != '\0')
+		return (1);
+	return (0);
+}
+
 void	b_echo(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst)
 {
 	int	new_line;
@@ -224,7 +231,7 @@ void	b_echo(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst)
 		printf("\n");
 		return ;
 	}
-	if (ft_strcmp(arg_lst->word, "-n") == 0)
+	while (check_newline_flag(arg_lst->word) == 0)
 	{
 		new_line = 0;
 		arg_lst = arg_lst->next;		

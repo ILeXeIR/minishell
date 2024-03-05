@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/21 13:26:29 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/03/05 10:38:02 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/03/05 13:03:04 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,15 +21,14 @@ static void	insert_expanded_str(char	*expanded_str, t_quotes_part	*latest_part, 
 {
 	char	*new_str;
 
-	// printf("expanded str %s %s %d\n", expanded_str, new_str, len);
 	new_str = malloc(sizeof(char) * ((ft_strlen(expanded_str)) + ft_strlen(latest_part->part) + EXTRA_SIZE_FOR_TERMINATOR - len));
 	ft_strlcpy(new_str, &latest_part->part[0], start);
 	ft_strcat(new_str, expanded_str);
 	ft_strcat(new_str, &latest_part->part[i]);
-	// free(latest_part->part);
-	// free(expanded_str);
+	free(latest_part->part);
 	latest_part->part = new_str;
 }
+// printf("expanded str %s %s %d\n", expanded_str, new_str, len);
 
 int	special_char_list(char check_char)
 {
@@ -64,24 +63,32 @@ static void	build_expanded_part(int *i, t_quotes_part	*latest_part, t_buffer *bu
 		return ;
 	}
 	else
-		while (special_char_list(latest_part->part[(*i)]) == 0 && latest_part->part[(*i)] != '\0')
-			(*i)++;	
+		while (special_char_list(latest_part->part[(*i)]) == 0 && latest_part->part[(*i)] != ' ' && latest_part->part[(*i)] != '\0')
+			(*i)++;
 	len = (*i) - start;
 	compare_key = ft_substr(latest_part->part, start, len);
 	expanded_str = get_env_value(buffer, compare_key);
-	// printf("compare str %s, i %d, len %d, start %d\n", compare_key, *i, len, start);
-	// free(compare_key);
+	free(compare_key);
 	compare_key = NULL;
-	// printf("expanded str %s\n", expanded_str);
 	if (expanded_str[0] != '\0')
 		insert_expanded_str(expanded_str, latest_part, len, start, *i);
 	else
 	{
 		ft_strcpy(&latest_part->part[start - 1], &latest_part->part[*i]);
 		*i = start - 1;
-		// printf("restart parse %s\n", &latest_part->part[start - 1]);
 	}
+	// if (latest_part->part[(*i)] == '\0')
+	// 	return ;
+	
+	// (*i)++;
+	// start = (*i);
+	// //loop again in case of ' ' in env var.
+	// while (special_char_list(latest_part->part[(*i)]) == 0 && latest_part->part[(*i)] != ' ' && latest_part->part[(*i)] != '\0')
+	// 	(*i)++;
+	// len = (*i) - start;
+	// strpart_lstadd_back(&latest_part, strpart_lstnew(ft_substr(latest_part->part, start, len), NOQUOTES));
 }
+// printf("compare str %s, i %d, len %d, start %d\n", compare_key, *i, len, start);
 // printf("start %s\n", &latest_part->part[(*i)]);
 
 void	expand_home(int *i, t_quotes_part	*latest_part, t_buffer *buffer)
@@ -111,7 +118,6 @@ void	expand_home(int *i, t_quotes_part	*latest_part, t_buffer *buffer)
 	if (*expanded_str == '\0') // in real bash, it still looks up home directory from somewhere like /etc/passwd
 	{
 		printf("cd: HOME not set\n");
-		// free(expanded_str);
 		return ;
 	}
 	insert_expanded_str(expanded_str, latest_part, len, start, *i);
@@ -142,5 +148,6 @@ void	try_expander(t_quotes_part **str_part_lst, t_buffer *buffer)
  		}
 		else
 			i++;
+		latest_part = strpart_lstlast(*str_part_lst);
 	}
 }

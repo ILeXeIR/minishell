@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   builtins.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/08 18:26:39 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/02/28 18:22:07 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/03/05 12:00:20 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -154,6 +154,21 @@ void	b_cd(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst)
 	change_env_pwds(buffer, old_path, cur_path);
 }
 
+
+static int	check_newline_flag(char *word)
+{
+	int	i;
+
+	i = 0;
+	if (word[i++] != '-')
+		return (1);
+	while (word[i] == 'n')
+		i++;
+	if (word[i] != '\0')
+		return (1);
+	return (0);
+}
+
 void	b_echo(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst)
 {
 	int	new_line;
@@ -164,7 +179,7 @@ void	b_echo(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst)
 		printf("\n");
 		return ;
 	}
-	if (ft_strcmp(arg_lst->word, "-n") == 0)
+	while (check_newline_flag(arg_lst->word) == 0)
 	{
 		new_line = 0;
 		arg_lst = arg_lst->next;		

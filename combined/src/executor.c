@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/16 16:21:13 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/03/05 09:33:45 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/03/05 12:17:50 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -265,21 +265,7 @@ pid_t	exec_command(t_lexer *lexer, t_command	*cmd, t_buffer *buffer, int pipefd_
 	if (buffer->cmd_list->builtin != NULL)
 	{
 		// dprintf(2, "builtin: %p, %p\n", (char *)buffer->cmd_list->builtin, buffer->cmd_list->builtin);
-		if (buffer->cmd_list->builtin == b_exit)
-		{
-			builtin_case(cmd, lexer, buffer);
-			return (-1);
-		}
-		// pid = fork();
-		// dprintf(2, "pid %d\n", pid);
-		// if (pid <= 0 && pipefd_in > 0)
-		// 	close(pipefd_in);
-		// if (pid == 0)
-			builtin_case(cmd, lexer, buffer);
-		// free(command);
-		// free(cmd_args);
-		// if (pid <= 0)
-		// 	clean_and_exit(FUNC_ERROR, buffer);
+		builtin_case(cmd, lexer, buffer);
 		return (-1);
 	}
 	cmd_args = NULL;
