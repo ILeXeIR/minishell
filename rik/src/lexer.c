@@ -6,35 +6,54 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/08 15:13:48 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/02/19 17:58:00 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/03/05 15:25:22 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
-#include <stdint.h>
 
-static void	try_word(int *start, char *line, int	*i, t_buffer *buffer)
+void	clear_part_lst(t_quotes_part *str_part_lst)
+{
+	t_quotes_part	*tmp;
+
+	while (str_part_lst != NULL)
+	{
+		tmp = str_part_lst->next;
+		if (str_part_lst->part != NULL)
+			free(str_part_lst->part);
+		free(str_part_lst);
+		str_part_lst = tmp;
+	}
+}
+
+void	lex_lst_insert()
+{
+
+}
+
+static void	try_word(int *start, char *line, int	*i, t_buffer *buffer, t_lexer *lex_node)
 {
 	t_quotes_part	*str_part_lst;
-	char 			*total_str;
+	char			*total_str;
 
 	str_part_lst = NULL;
 	while (line[*i] != '\0')
 	{
 		if (line[*i] == SINGLE_QUOTE || line[*i] == DOUBLE_QUOTE)
-			try_quotes_str(line, i, &str_part_lst, buffer);
+			try_quotes_str(line, i, &str_part_lst);
 		else
-			try_noquotes_str(line, i, &str_part_lst, buffer);
-		try_expander(&str_part_lst, buffer);
+			try_noquotes_str(line, i, &str_part_lst);
+		try_expander(&str_part_lst, buffer, lex_node);
 		if (ft_strchr(" <>|", line[*i]) != NULL)
-			break;
+			break ;
 	}
 	if (*i > *start)
 	{
 		total_str = join_strparts(str_part_lst);
 		if (!total_str)
-			return;
-		lex_lstadd_back(&buffer->lexer_list, lex_lstnew(total_str, WORD));
+			return ;
+		lex_lst_insert();
+		lex_node->next = lex_lstnew(total_str, WORD);
 		clear_part_lst(str_part_lst);
 	}
 	while (line[*i] == ' ')
@@ -87,10 +106,10 @@ int	lexer(char *line, t_buffer *buffer)
 	while (i <= len)
 	{
 		start = i;
-		try_word(&start, line, &i, buffer);
+		try_word(&start, line, &i, buffer, lex_lstlast(buffer->lexer_list));
 		try_tokens(line, &i, buffer);
 		if (i == start)
-			break;
+			break ;
 	}
 	buffer->lex_ptrs = save_lex_ptrs(buffer->lexer_list);
 	return (0);

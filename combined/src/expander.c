@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/21 13:26:29 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/03/05 13:03:04 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/03/05 16:03:22 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -148,6 +148,6 @@ void	try_expander(t_quotes_part **str_part_lst, t_buffer *buffer)
  		}
 		else
 			i++;
-		latest_part = strpart_lstlast(*str_part_lst);
+		// latest_part = strpart_lstlast(*str_part_lst);
 	}
 }
