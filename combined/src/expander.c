@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   expander.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/21 13:26:29 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/03/03 16:56:01 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/03/04 08:16:39 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,6 +14,8 @@
 
 #define EXTRA_SIZE_FOR_SPACE 1
 #define EXTRA_SIZE_FOR_TERMINATOR 1
+
+extern int	g_signal;
 
 static void	insert_expanded_str(char	*expanded_str, t_quotes_part	*latest_part, int len, int start, int i)
 {
@@ -39,7 +41,13 @@ int	special_char_list(char check_char)
 	return (0);
 }
 
-static void	build_expanded_part(int *i, t_quotes_part *latest_part, t_buffer *buffer)
+static void	expand_errno_case(char	**expanded_str, int *i, t_buffer *buffer)
+{
+	(*i)++;
+	*expanded_str = ft_itoa(g_signal);
+}
+
+static void	build_expanded_part(int *i, t_quotes_part	*latest_part, t_buffer *buffer)
 {
 	int		start;
 	int		len;
@@ -48,24 +56,31 @@ static void	build_expanded_part(int *i, t_quotes_part *latest_part, t_buffer *bu
 
 	(*i)++;
 	start = (*i);
-	while (special_char_list(latest_part->part[(*i)]) == 0 && latest_part->part[(*i)] != '\0')
-		(*i)++;
+	if (latest_part->part[(*i)] == '?')
+	{
+		expand_errno_case(&expanded_str, i, buffer);
+		insert_expanded_str(expanded_str, latest_part, len, start, *i);
+		return ;
+	}
+	else
+		while (special_char_list(latest_part->part[(*i)]) == 0 && latest_part->part[(*i)] != '\0')
+			(*i)++;	
 	len = (*i) - start;
 	compare_key = ft_substr(latest_part->part, start, len);
 	expanded_str = get_env_value(buffer, compare_key);
+	printf("compare str %s, i %d, len %d, start %d\n", compare_key, *i, len, start);
 	free(compare_key);
 	compare_key = NULL;
+	printf("expanded str %s\n", expanded_str);
 	if (expanded_str[0] != '\0')
 		insert_expanded_str(expanded_str, latest_part, len, start, *i);
 	else
 	{
 		ft_strcpy(&latest_part->part[start - 1], &latest_part->part[*i]);
 		*i = start - 1;
+		printf("restart parse %s\n", &latest_part->part[start - 1]);
 	}
 }
-// printf("compare str %s, i %d, len %d, start %d\n", compare_key, *i, len, start);
-// printf("expanded str %s\n", expanded_str);
-// printf("restart parse %s\n", &latest_part->part[start - 1]);
 // printf("start %s\n", &latest_part->part[(*i)]);
 
 void	try_expander(t_quotes_part **str_part_lst, t_buffer *buffer)
@@ -86,7 +101,7 @@ void	try_expander(t_quotes_part **str_part_lst, t_buffer *buffer)
 		if (latest_part->part[i] == '$')
 		{
 			build_expanded_part(&i, latest_part, buffer);
-		}
+ 		}
 		else
 			i++;
 	}

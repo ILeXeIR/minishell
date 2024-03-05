@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   main.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/01 19:15:59 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/03/03 19:14:58 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/03/04 08:26:28 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -121,6 +121,35 @@ void	init_signals()
 	}
 }
 
+int	loop(t_buffer	*buffer)
+{
+	char	*line;
+
+	while (1)
+	{
+		g_signal = 0;
+		line = readline("Minishell>");
+		if (!line)
+			return (free(line), free_env_list(buffer), 1);
+		else if (*line == '\0')
+		{
+			free(line);
+			continue;
+		}
+		add_history(line);
+		lexer(line, buffer);
+		// print_lex(buffer->lexer_list);
+		// printf("\n");
+		parser(&buffer->cmd_list, &buffer->lexer_list);
+		// print_cmd_lst(buffer->cmd_list);
+		executor(buffer);
+		free(line);
+		// printf("Exit status: %d, signal: %d\n", buffer->exit_status, g_signal);
+		clean_and_exit(NOT_EXIT, buffer);
+	}
+	return (0);
+}
+
 int	main(int argc, char *argv[], char *envp[])
 {
 	char		*input;
@@ -132,18 +161,7 @@ int	main(int argc, char *argv[], char *envp[])
 		clean_and_exit(ERROR, &buffer);
 	(void)argv;
 	clone_environment(envp, &buffer);
-	while (1)
-	{
-		input = readline("minishell> ");
-		if (input != NULL && *input != '\0')
-			add_history(input);
-		lexer(input, &buffer);
-		parser(&buffer.cmd_list, &buffer.lexer_list);
-		executor(&buffer);
-		printf("Exit status: %d\n", buffer.exit_status);
-		clean_and_exit(NOT_EXIT, &buffer);
-		free(input);
-	}
+	loop(&buffer);
 	return (0);
 }
 

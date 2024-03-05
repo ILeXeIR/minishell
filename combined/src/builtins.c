@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   builtins.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/08 18:26:39 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/03/03 17:14:22 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/03/04 09:32:59 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -140,21 +140,60 @@ static void	change_env_pwds(t_buffer *buffer, char *old_path, char *new_path)
 		set_value_dup(pwd, new_path, buffer);
 }
 
+// int	try_new_path_from_env()
+// {
+// 	if (**new_path == '\0')
+// 	{
+// 		free(*new_path);
+// 		return (ERROR);
+// 	}
+
+// 	return (SUCCESS);
+// }
+
 void	b_cd(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst)
 {
 	char	*new_path;
 	char	old_path[PATH_MAX];
 	char	cur_path[PATH_MAX];
 
-	if (arg_lst->next != NULL)
+	// printf("cd arg %p\n", arg_lst);
+	if (arg_lst == NULL)
+	{
+		new_path = ft_strdup(get_env_value(buffer, "HOME"));
+		if (*new_path == '\0') // in real bash, it still looks up home directory from somewhere like /etc/passwd
+		{
+			printf("cd: OLDPWD not set\n");
+			free(new_path);
+			return ;
+		}
+	}
+	else if (arg_lst->next != NULL)
 	{
 		printf("b_cd: too many arguments\n");
 		return ;
 	}
-	if (arg_lst->word == NULL || *arg_lst->word == '\0')
-		new_path = ft_strdup(get_env_value(buffer, "HOME"));
 	else if (*arg_lst->word == '~')
-		new_path = ft_strjoin(get_env_value(buffer, "HOME"), arg_lst->word + 1);
+	{
+		new_path = ft_strdup(get_env_value(buffer, "HOME"));
+		if (*new_path == '\0') // in real bash, it still looks up home directory from somewhere like /etc/passwd
+		{
+			printf("cd: OLDPWD not set\n");
+			free(new_path);
+			return ;
+		}
+	}
+	else if (*arg_lst->word == '-')
+	{
+		new_path = ft_strdup(get_env_value(buffer, "OLDPWD"));
+		if (*new_path == '\0')
+		{
+			printf("cd: OLDPWD not set\n");
+			free(new_path);
+			return ;
+		}
+		printf("%s\n", new_path);
+	}
 	else
 		new_path = ft_strdup(arg_lst->word);
 	if (new_path == NULL)

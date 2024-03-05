@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   heredoc.c                                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/03/01 09:19:56 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/03/03 17:32:08 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/03/04 07:47:22 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -160,10 +160,10 @@ void	open_heredoc(t_lexer *lexer_hd, t_buffer *buffer, int i)
 		heredoc_loop(&input, &buf, lexer_hd->word, buffer);
 	}
 	// printf("fd heredoc %d\n");
-	if (fd != -1)//buf == (void *)CTRL_C_RETURN && 
-		close(fd);
 	if (buf != NULL && buf != (void *)CTRL_C_RETURN && buf != (void *)CTRL_D_RETURN)
 		free(buf);
 	write_file_and_cleanup(&input, filename, &fd, lexer_hd);
+	if (fd != -1)//buf == (void *)CTRL_C_RETURN && 
+		close(fd);
 }
 // printf("file = %s\n", filename);

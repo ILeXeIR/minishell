@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/21 13:26:29 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/02/28 18:17:09 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/03/04 09:43:10 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -66,17 +66,17 @@ static void	build_expanded_part(int *i, t_quotes_part	*latest_part, t_buffer *bu
 	len = (*i) - start;
 	compare_key = ft_substr(latest_part->part, start, len);
 	expanded_str = get_env_value(buffer, compare_key);
-	printf("compare str %s, i %d, len %d, start %d\n", compare_key, *i, len, start);
+	// printf("compare str %s, i %d, len %d, start %d\n", compare_key, *i, len, start);
 	free(compare_key);
 	compare_key = NULL;
-	printf("expanded str %s\n", expanded_str);
+	// printf("expanded str %s\n", expanded_str);
 	if (expanded_str[0] != '\0')
 		insert_expanded_str(expanded_str, latest_part, len, start, *i);
 	else
 	{
 		ft_strcpy(&latest_part->part[start - 1], &latest_part->part[*i]);
 		*i = start - 1;
-		printf("restart parse %s\n", &latest_part->part[start - 1]);
+		// printf("restart parse %s\n", &latest_part->part[start - 1]);
 	}
 }
 // printf("start %s\n", &latest_part->part[(*i)]);

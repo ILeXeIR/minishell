@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   executor.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/16 16:21:13 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/03/03 17:28:11 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/03/04 08:30:55 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -251,7 +251,7 @@ char	**get_args_array(t_lexer *lexer)
 
 void	builtin_case(t_command	*cmd, t_lexer *arg_lst, t_buffer *buffer)
 {
-	dprintf(2, "hello builtin chosen\n");
+	// dprintf(2, "hello builtin chosen\n");
 	// g_signal = 0;
 	cmd->builtin(buffer, cmd, arg_lst->next);
 }

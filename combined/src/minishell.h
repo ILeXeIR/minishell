@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   minishell.h                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/01 19:36:19 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/03/03 17:26:27 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/03/04 07:57:46 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,6 +23,8 @@
 # include <sys/wait.h>
 # include <unistd.h>
 # include "../libft_rik/libft.h"
+// #include "helper_functions/helper_functions.h"
+#include "debug_functions/debug.h"
 # include "heredoc/heredoc.h"
 # define END -10 // What is it?
 # define ALLOCFAIL -11 // What is it?
