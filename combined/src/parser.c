@@ -1,26 +1,27 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        ::::::::            */
-/*   parser.c                                           :+:    :+:            */
-/*                                                     +:+                    */
-/*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
-/*                                                   +#+                      */
-/*   Created: 2024/02/10 16:01:42 by rverhoev      #+#    #+#                 */
-/*   Updated: 2024/02/26 19:21:56 by alpetukh      ########   odam.nl         */
+/*                                                        :::      ::::::::   */
+/*   parser.c                                           :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2024/02/10 16:01:42 by rverhoev          #+#    #+#             */
+/*   Updated: 2024/03/06 16:09:38 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
-#define SYNTAX_ERROR -9
-#define EXIT -10
-
 static int	move_in_out_nodes2(t_lexer	**redir_lst, t_lexer	**lex_current)
 {
 	if ((*lex_current)->next == NULL)
-		return (error_message(SYNTAX_ERROR, (*lex_current)->word), SYNTAX_ERROR);
+	{
+		return (error_message(SYNTAX_ERROR, NEW_LINE), SYNTAX_ERROR);
+	}
 	else if ((*lex_current)->next->token_type != WORD)
-		return (error_message(SYNTAX_ERROR, (*lex_current)->word), SYNTAX_ERROR);
+	{
+		return (error_message(SYNTAX_ERROR, (*lex_current)->token_type), SYNTAX_ERROR);
+	}
 	else
 	{
 		(*lex_current)->word = (*lex_current)->next->word;
@@ -34,17 +35,20 @@ static int	move_in_out_nodes2(t_lexer	**redir_lst, t_lexer	**lex_current)
 /*
 	token after IN or OUT should be a WORD(file)
 */
-static int	try_in_out_token(t_command	**current_cmd, t_lexer	**lex_current)
+static int	try_in_out_token(t_command	**current_cmd, t_lexer	**lex_current, t_buffer *buffer)
 {
 	int	status;
 
+	status = SUCCESS;
 	if (*lex_current == NULL)
 		return (EXIT);
-	if ((*lex_current)->token_type == IN || (*lex_current)->token_type == HEREDOC)
+	else if ((*lex_current)->token_type == IN || (*lex_current)->token_type == HEREDOC)
 		status = move_in_out_nodes2(&(*current_cmd)->in_lst, lex_current);
 	else if ((*lex_current)->token_type == OUT || (*lex_current)->token_type == APPEND)
 		status = move_in_out_nodes2(&(*current_cmd)->out_lst, lex_current);
-	return (0);
+	if (status == SYNTAX_ERROR)
+		buffer->exit_status = status;
+	return (status);
 }
 
 static	void	(*find_builtin(t_lexer *try_arg))()
@@ -70,7 +74,7 @@ static	void	(*find_builtin(t_lexer *try_arg))()
 	return (NULL);
 }
 
-static int	try_word_token(t_command	**current_cmd, t_lexer	**lex_current)
+static int	try_word_token(t_command	**current_cmd, t_lexer	**lex_current, t_buffer *buffer)
 {
 	static int	i;
 	t_lexer		*tmp;
@@ -91,7 +95,7 @@ static int	try_word_token(t_command	**current_cmd, t_lexer	**lex_current)
 			i++;
 		}
 	}
-	return (0);
+	return (SUCCESS);
 }
 // printf("hello2\n");
 // if ((*current_cmd)->arguments == NULL)
@@ -100,43 +104,55 @@ static int	try_word_token(t_command	**current_cmd, t_lexer	**lex_current)
 // (*current_cmd)->arguments[i] = (*lex_current)->word;
 // i = &(*current_cmd)->arg_index;
 
-static int	try_pipe_token(t_command	**current_cmd, t_lexer	**lex_current)
+static int	try_pipe_token(t_command	**current_cmd, t_lexer	**lex_current, t_buffer *buffer)
 {
 	if ((*lex_current) == NULL)
 		return (EXIT);
 	if ((*lex_current)->token_type == PIPE)
 	{
-		if ((*current_cmd)->arg_lst == NULL)
-			return (error_message(SYNTAX_ERROR, (*lex_current)->word), SYNTAX_ERROR);
+		if ((*lex_current)->next == NULL)
+		{
+			buffer->exit_status = SYNTAX_ERROR;
+			return (error_message(SYNTAX_ERROR, NEW_LINE), SYNTAX_ERROR);
+		}
+		else if ((*current_cmd)->arg_lst == NULL || (*lex_current)->next->token_type != WORD)
+		{
+			buffer->exit_status = SYNTAX_ERROR;
+			return (error_message(SYNTAX_ERROR, (*lex_current)->token_type), SYNTAX_ERROR);
+		}
 		(*current_cmd)->next = cmd_lstnew(NULL, 0);
 		(*lex_current) = (*lex_current)->next;
 		(*current_cmd) = (*current_cmd)->next;
 	}
-	return (0);
+	return (SUCCESS);
 }
 
 /*
 	returns when it reaches end of lex nodes or when syntax error occurs.
 
-	A better way to handle errors(for example in status variable)is still needed,
-	also for later use
+	buffer->exit_status is set whenever syntaxerror, (and func/malloc error?)
 */
-void	parser(t_command **command_lst, t_lexer	**lex_lst)
+void	parser(t_command **command_lst, t_lexer	**lex_lst, t_buffer *buffer)
 {
 	t_command	*current_cmd;
 	t_lexer		*lex_current;
+	int			status;
 
+	status = SUCCESS;
 	*command_lst = cmd_lstnew(NULL, 0);
 	current_cmd = *command_lst;
 	lex_current = *lex_lst;
 	while (lex_current != NULL)
 	{
-		if (try_in_out_token(&current_cmd, &lex_current) < 0)
-			return ;
-		else if (try_word_token(&current_cmd, &lex_current) < 0)
-			return ;
-		else if (try_pipe_token(&current_cmd, &lex_current) < 0)
-			return ;
+		status = try_in_out_token(&current_cmd, &lex_current, buffer);
+		if (status != SUCCESS)
+			return;
+		status = try_word_token(&current_cmd, &lex_current, buffer);
+		if (status != SUCCESS)
+			return;
+		status = try_pipe_token(&current_cmd, &lex_current, buffer);
+		if (status != SUCCESS)
+			return;
 	}
 }
 //printf("token = %d, word = %s\n", lex_current->token_type, lex_current->word);

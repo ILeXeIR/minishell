@@ -3,19 +3,34 @@
 /*                                                        :::      ::::::::   */
 /*   general_helpers.c                                  :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/16 09:53:09 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/03/03 17:24:40 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/03/06 16:12:18 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../minishell.h"
 
-void	error_message(int error_type, char *word)
+void	error_message(int error_type, t_token_type type)
 {
 	(void)error_type;
-	printf("../minishell: syntax error near '%s'\n", word);
+	char	*message;
+
+	if (type == IN)
+		message = ft_strdup("<");
+	else if (type == OUT)
+		message = ft_strdup(">");
+	else if (type == HEREDOC)
+		message = ft_strdup("<<");
+	else if (type == PIPE)
+		message = ft_strdup("|");
+	else if (type == APPEND)
+		message = ft_strdup(">>");
+	else if (type == NEW_LINE)
+		message = ft_strdup("newline");
+	printf("minishell: syntax error near '%s'\n", message);
+	free(message);
 }
 
 int	cmd_lex_size(t_lexer	*lex_node)

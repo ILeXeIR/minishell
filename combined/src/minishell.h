@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/01 19:36:19 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/03/04 07:57:46 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/03/06 16:07:03 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,6 +28,8 @@
 # include "heredoc/heredoc.h"
 # define END -10 // What is it?
 # define ALLOCFAIL -11 // What is it?
+# define SYNTAX_ERROR 2
+# define EXIT -10
 
 typedef enum e_bool
 {
@@ -43,7 +45,8 @@ typedef enum e_token_type
 	APPEND = 3,
 	OUT = 4,
 	HEREDOC_RESOLVED = 5,
-	WORD = 99
+	WORD = 99,
+	NEW_LINE = 10
 }	t_token_type;
 
 typedef enum e_exit_code
@@ -147,7 +150,7 @@ t_lexer	*lex_lstlast(t_lexer *lst);
 void	free_lex_ptrs(t_buffer *buffer);
 int		lex_size(t_lexer *lex_node);
 int		cmd_lex_size(t_lexer *lex_node);
-void	error_message(int error_type, char *word);
+void	error_message(int error_type, t_token_type type);
 
 void			strpart_lstadd_back(t_quotes_part **lst, t_quotes_part *new);
 t_quotes_part	*strpart_lstlast(t_quotes_part *lst);
@@ -155,7 +158,7 @@ t_quotes_part	*strpart_lstnew(char *str, int quote_type);
 
 void	try_expander(t_quotes_part **str_part_lst, t_buffer *buffer);
 
-void	parser(t_command **command_lst, t_lexer **lex_lst);
+void	parser(t_command **command_lst, t_lexer **lex_lst, t_buffer *buffer);
 
 void		lexnode_to_redir_lst(t_lexer **redir_lst, t_lexer **lex_current);
 t_command	*cmd_lstnew(char **args, int token);

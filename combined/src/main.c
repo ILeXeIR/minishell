@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   main.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/01 19:15:59 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/03/05 13:23:59 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/03/06 16:18:58 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -136,14 +136,16 @@ int	loop(t_buffer	*buffer)
 			continue;
 		}
 		add_history(line);
+		buffer->exit_status = 0;
 		lexer(line, buffer);
 		// print_lex(buffer->lexer_list);
-		// printf("\n");
-		parser(&buffer->cmd_list, &buffer->lexer_list);
+		parser(&buffer->cmd_list, &buffer->lexer_list, buffer);
 		// print_cmd_lst(buffer->cmd_list);
+		if (buffer->exit_status == SYNTAX_ERROR)
+			continue;
 		executor(buffer);
 		free(line);
-		// printf("Exit status: %d, signal: %d\n", buffer->exit_status, g_signal);
+		printf("Exit status: %d, signal: %d\n", buffer->exit_status, g_signal);
 		clean_and_exit(NOT_EXIT, buffer);
 	}
 	return (0);

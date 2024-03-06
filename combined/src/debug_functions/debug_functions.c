@@ -49,6 +49,7 @@ void	print_lex(t_lexer	*lex_lst)
 {
 	t_lexer	*lex_current;
 
+	dprintf(2,"LEX:\t");
 	lex_current = lex_lst;
 	while (lex_current != NULL)
 	{
@@ -66,6 +67,7 @@ void	print_lex(t_lexer	*lex_lst)
 			dprintf(2, "<%s>", lex_current->word);
 		lex_current = lex_current->next;
 	}
+	dprintf(2,"\n");
 }
 
 void print_lex_ptrs(t_lexer **lex_arr)
