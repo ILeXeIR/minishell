@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   main.c                                             :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2024/02/01 19:15:59 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/03/05 13:23:59 by rverhoev         ###   ########.fr       */
+/*                                                        ::::::::            */
+/*   main.c                                             :+:    :+:            */
+/*                                                     +:+                    */
+/*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
+/*                                                   +#+                      */
+/*   Created: 2024/02/01 19:15:59 by alpetukh      #+#    #+#                 */
+/*   Updated: 2024/03/06 17:31:09 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -93,7 +93,7 @@ void ctrl_c_handler(int signum)
 {
 	g_signal = 130;
 	ft_putstr_fd("\n", 1);
-	rl_replace_line("", 0);
+	rl_replace_line("", 1);
 	rl_on_new_line();
 	rl_redisplay();
 }
@@ -120,14 +120,13 @@ void	init_signals()
 	}
 }
 
-int	loop(t_buffer	*buffer)
+int	loop(t_buffer *buffer)
 {
 	char	*line;
 
 	while (1)
 	{
-		g_signal = 0;
-		line = readline("Minishell>");
+		line = readline("Minishell> ");
 		if (!line)
 			return (free(line), free_env_list(buffer), 1);
 		else if (*line == '\0')
@@ -140,10 +139,11 @@ int	loop(t_buffer	*buffer)
 		// print_lex(buffer->lexer_list);
 		// printf("\n");
 		parser(&buffer->cmd_list, &buffer->lexer_list);
+		g_signal = 0;
 		// print_cmd_lst(buffer->cmd_list);
 		executor(buffer);
 		free(line);
-		// printf("Exit status: %d, signal: %d\n", buffer->exit_status, g_signal);
+		printf("Exit status: %d, signal: %d\n", buffer->exit_status, g_signal);
 		clean_and_exit(NOT_EXIT, buffer);
 	}
 	return (0);

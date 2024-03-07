@@ -6,11 +6,13 @@
 /*   By: alpetukh <alpetukh@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/01 19:15:59 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/02/29 18:38:25 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/03/06 19:09:59 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
+
+int	g_signal;
 
 void	print_error(int code, char *err_msg)
 {
@@ -56,6 +58,43 @@ void	clean_and_exit(t_exit_code code, t_buffer *buffer)
 		exit(code);
 }
 
+void ctrl_backslash_handler(int signum)
+{
+	rl_on_new_line();
+	rl_redisplay();
+}
+
+void ctrl_c_handler(int signum)
+{
+	g_signal = 130;
+	ft_putstr_fd("\n", 1);
+	rl_replace_line("", 1);
+	rl_on_new_line();
+	rl_redisplay();
+}
+
+void	init_signals()
+{
+	struct sigaction	ctrl_c;
+	struct sigaction	ctrl_back_slash;
+
+	g_signal = 0;
+	ft_memset(&ctrl_c, 0, sizeof(ctrl_c));
+	ctrl_c.sa_handler = ctrl_c_handler;
+	if (sigaction(SIGINT, &ctrl_c, NULL) == -1)
+	{
+		perror("sigaction");
+		exit(0);
+	}
+	ft_memset(&ctrl_back_slash, 0, sizeof(ctrl_back_slash));
+	ctrl_back_slash.sa_handler = ctrl_backslash_handler;
+	if (sigaction(SIGQUIT, &ctrl_back_slash, NULL) == -1)
+	{
+		perror("sigaction");
+		exit(0);
+	}
+}
+
 void	init_buffer(t_buffer *buffer)
 {
 	buffer->env_list = NULL;
@@ -86,6 +125,7 @@ int	main(int argc, char *argv[], char *envp[])
 	char		*input;
 	t_buffer	buffer;
 
+	init_signals();
 	init_buffer(&buffer);
 	if (argc > 1)
 		clean_and_exit(ERROR, &buffer);
@@ -94,12 +134,23 @@ int	main(int argc, char *argv[], char *envp[])
 	while (1)
 	{
 		input = readline("minishell> ");
-		if (input != NULL && *input != '\0')
-			add_history(input);
+		if (input == NULL)
+			clean_and_exit(FUNC_ERROR, &buffer); // maybe should call 'exit'
+		if (g_signal == 130)
+		{
+			buffer.exit_status = 130;
+			g_signal = 0;
+		}
+		if (*input == '\0')
+		{
+			free(input);
+			continue ;
+		}
+		add_history(input);
 		lexer(input, &buffer);
 		parser(&buffer.cmd_list, &buffer.lexer_list);
 		executor(&buffer);
-		printf("Exit status: %d\n", buffer.exit_status);
+		// printf("Exit status: %d\n", buffer.exit_status);
 		clean_and_exit(NOT_EXIT, &buffer);
 		free(input);
 	}
