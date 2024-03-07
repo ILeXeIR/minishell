@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/08 18:26:39 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/03/05 13:10:31 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/03/07 14:05:14 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -106,11 +106,11 @@ void	b_pwd(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst)
 {
 	char	cwd[PATH_MAX];
 
-	if (arg_lst != NULL)
-	{
-		printf("b_pwd: too many arguments\n");
-		return ;
-	}
+	// if (arg_lst != NULL)
+	// {
+	// 	printf("b_pwd: too many arguments\n");
+	// 	return ;
+	// }
 	(void)buffer;
 	(void)arg_lst;
 	if (getcwd(cwd, PATH_MAX) != NULL)
