@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/21 13:26:29 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/03/05 16:03:22 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/03/07 13:52:10 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -123,6 +123,18 @@ void	expand_home(int *i, t_quotes_part	*latest_part, t_buffer *buffer)
 	insert_expanded_str(expanded_str, latest_part, len, start, *i);
 }
 
+int		check_char_after_dollar(char chr)
+{
+	if (chr == '}' || chr == '\0' || chr == '{' || chr == '~'
+		|| chr == '\'' || chr == '.' || chr == ','
+		|| chr == ';' || chr == ':'
+		|| chr == '[' || chr == ']'
+		|| chr == '+' || chr == '='
+		|| chr == '`')
+		return (1);
+	return (0);
+}
+
 void	try_expander(t_quotes_part **str_part_lst, t_buffer *buffer)
 {
 	t_quotes_part	*latest_part;
@@ -142,7 +154,7 @@ void	try_expander(t_quotes_part **str_part_lst, t_buffer *buffer)
 		{
 			expand_home(&i, latest_part, buffer);
 		}
-		else if (latest_part->part[i] == '$')
+		else if (latest_part->part[i] == '$' && check_char_after_dollar(latest_part->part[i + 1]) == 0)
 		{
 			build_expanded_part(&i, latest_part, buffer);
  		}

@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   main.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/01 19:15:59 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/03/06 16:18:58 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/03/07 13:54:01 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -145,7 +145,7 @@ int	loop(t_buffer	*buffer)
 			continue;
 		executor(buffer);
 		free(line);
-		printf("Exit status: %d, signal: %d\n", buffer->exit_status, g_signal);
+		// printf("Exit status: %d, signal: %d\n", buffer->exit_status, g_signal);
 		clean_and_exit(NOT_EXIT, buffer);
 	}
 	return (0);
