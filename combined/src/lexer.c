@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/08 15:13:48 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/03/05 09:52:51 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/03/07 19:25:54 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -85,7 +85,6 @@ static void	try_tokens(char *line, int	*i, t_buffer *buffer)
 
 /*
 	puts either a token or a word into the next node
-
 	handling newlines also needed??
 */
 int	lexer(char *line, t_buffer *buffer)
