@@ -18,6 +18,9 @@ echo bonjour | |
 bash: syntax error near unexpected token `|'
 ../minishell: syntax error near '(null)'
 
+rverhoev@f0r6s12:~/CORE/GITS/minishell/combined$ export $var=test
+bash: export: `=test': not a valid identifier
 
 
-
+after wrong command:
+echo $? .outputs: 127
