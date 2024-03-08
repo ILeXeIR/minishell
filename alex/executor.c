@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/16 16:21:13 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/03/07 19:40:58 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/03/08 19:23:35 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -121,6 +121,7 @@ void	resolve_heredocs(t_buffer *buffer)
 
 	cmd = buffer->cmd_list;
 	i = 1;
+	define_signals(buffer, HEREDOC_MODE);
 	while (cmd != NULL)
 	{
 		lexer_in = cmd->in_lst;
@@ -295,6 +296,7 @@ void	executor(t_buffer *buffer)
 	pid_t		pid;
 
 	resolve_heredocs(buffer);
+	define_signals(buffer, EXECUTION);
 	cmd = buffer->cmd_list;
 	if (cmd != NULL && cmd->next != 0)
 		buffer->is_pipe = TRUE;

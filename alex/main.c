@@ -6,7 +6,7 @@
 /*   By: alpetukh <alpetukh@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/01 19:15:59 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/03/06 19:09:59 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/03/08 19:40:51 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -60,11 +60,10 @@ void	clean_and_exit(t_exit_code code, t_buffer *buffer)
 
 void ctrl_backslash_handler(int signum)
 {
-	rl_on_new_line();
-	rl_redisplay();
+	g_signal = 131;
 }
 
-void ctrl_c_handler(int signum)
+void ctrl_c_handler_int(int signum)
 {
 	g_signal = 130;
 	ft_putstr_fd("\n", 1);
@@ -73,26 +72,29 @@ void ctrl_c_handler(int signum)
 	rl_redisplay();
 }
 
-void	init_signals()
+void ctrl_c_handler_exec(int signum)
 {
-	struct sigaction	ctrl_c;
-	struct sigaction	ctrl_back_slash;
+	g_signal = 130;
+}
 
-	g_signal = 0;
-	ft_memset(&ctrl_c, 0, sizeof(ctrl_c));
-	ctrl_c.sa_handler = ctrl_c_handler;
-	if (sigaction(SIGINT, &ctrl_c, NULL) == -1)
+void	define_signals(t_buffer *buffer, t_sig_mode mode)
+{
+	if (mode == INTERACTIVE)
 	{
-		perror("sigaction");
-		exit(0);
+		buffer->ctrl_c.sa_handler = ctrl_c_handler_int;
+		buffer->ctrl_back_slash.sa_handler = SIG_IGN;
 	}
-	ft_memset(&ctrl_back_slash, 0, sizeof(ctrl_back_slash));
-	ctrl_back_slash.sa_handler = ctrl_backslash_handler;
-	if (sigaction(SIGQUIT, &ctrl_back_slash, NULL) == -1)
+	else if (mode == HEREDOC_MODE)
+		buffer->ctrl_c.sa_handler = ctrl_c_handler_int;
+	else if (mode == EXECUTION)
 	{
-		perror("sigaction");
-		exit(0);
+		buffer->ctrl_c.sa_handler = ctrl_c_handler_exec;
+		buffer->ctrl_back_slash.sa_handler = ctrl_backslash_handler;
 	}
+	if (sigaction(SIGINT, &buffer->ctrl_c, NULL) == -1)
+		clean_and_exit(FUNC_ERROR, buffer);
+	if (sigaction(SIGQUIT, &buffer->ctrl_back_slash, NULL) == -1)
+		clean_and_exit(FUNC_ERROR, buffer);
 }
 
 void	init_buffer(t_buffer *buffer)
@@ -106,6 +108,8 @@ void	init_buffer(t_buffer *buffer)
 	buffer->exit_status = 0;
 	if (buffer->std_in == -1 || buffer->std_out == -1)
 		clean_and_exit(FUNC_ERROR, buffer);
+	ft_bzero(&buffer->ctrl_c, sizeof(buffer->ctrl_c));
+	ft_bzero(&buffer->ctrl_back_slash, sizeof(buffer->ctrl_back_slash));
 }
 
 void	free_array(char **array)
@@ -120,40 +124,44 @@ void	free_array(char **array)
 	free(array);
 }
 
+void	loop(t_buffer *buffer)
+{
+	char		*line;
+
+	while (1)
+	{
+		g_signal = 0;
+		define_signals(buffer, INTERACTIVE);
+		line = readline("minishell> ");
+		if (line == NULL)
+			clean_and_exit(FUNC_ERROR, buffer); // maybe should call 'exit'
+		if (*line == '\0')
+		{
+			buffer->exit_status = g_signal;
+			free(line);
+			continue ;
+		}
+		add_history(line);
+		lexer(line, buffer);
+		parser(&buffer->cmd_list, &buffer->lexer_list);
+		buffer->exit_status = 0;
+		executor(buffer);
+		// printf("Exit status: %d\n", buffer->exit_status);
+		clean_and_exit(NOT_EXIT, buffer);
+		free(line);
+	}
+}
+
 int	main(int argc, char *argv[], char *envp[])
 {
-	char		*input;
 	t_buffer	buffer;
 
-	init_signals();
 	init_buffer(&buffer);
 	if (argc > 1)
 		clean_and_exit(ERROR, &buffer);
 	(void)argv;
 	clone_environment(envp, &buffer);
-	while (1)
-	{
-		input = readline("minishell> ");
-		if (input == NULL)
-			clean_and_exit(FUNC_ERROR, &buffer); // maybe should call 'exit'
-		if (g_signal == 130)
-		{
-			buffer.exit_status = 130;
-			g_signal = 0;
-		}
-		if (*input == '\0')
-		{
-			free(input);
-			continue ;
-		}
-		add_history(input);
-		lexer(input, &buffer);
-		parser(&buffer.cmd_list, &buffer.lexer_list);
-		executor(&buffer);
-		// printf("Exit status: %d\n", buffer.exit_status);
-		clean_and_exit(NOT_EXIT, &buffer);
-		free(input);
-	}
+	loop(&buffer);
 	return (0);
 }
 

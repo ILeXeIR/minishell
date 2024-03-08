@@ -6,7 +6,7 @@
 /*   By: alpetukh <alpetukh@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/01 19:36:19 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/03/06 16:33:01 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/03/08 19:15:42 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -62,6 +62,13 @@ typedef enum e_strpart_type
 	DOUBLE_QUOTE = '\"'
 }	t_strpart_type;
 
+typedef enum e_sig_mode
+{
+	INTERACTIVE,
+	EXECUTION,
+	HEREDOC_MODE
+}	t_sig_mode;
+
 typedef struct s_quotes_part
 {
 	t_strpart_type			type;
@@ -94,21 +101,24 @@ typedef struct s_command
 
 typedef struct s_buffer
 {
-	t_env		*env_list;
-	t_lexer		*lexer_list;
-	t_command	*cmd_list;
-	int			std_in;
-	int			std_out;
-	int			exit_status; // $?
-	char		*err_msg;
-	t_lexer		**lex_ptrs; // Is it nessesary?
-	t_bool		is_pipe; // Need it for "exit" builtin
+	t_env				*env_list;
+	t_lexer				*lexer_list;
+	t_command			*cmd_list;
+	int					std_in;
+	int					std_out;
+	int					exit_status; // $?
+	char				*err_msg;
+	t_lexer				**lex_ptrs; // Is it nessesary?
+	t_bool				is_pipe; // Need it for "exit" builtin
+	struct sigaction	ctrl_c;
+	struct sigaction	ctrl_back_slash;
 }	t_buffer;
 
 void	init_buffer(t_buffer *buffer);
 void	free_array(char **array);
 void	print_error(int code, char *err_msg);
 void	clean_and_exit(t_exit_code code, t_buffer *buffer);
+void	define_signals(t_buffer *buffer, t_sig_mode mode);
 
 void	b_exit(char *input);
 void	b_env(t_buffer *buffer);
