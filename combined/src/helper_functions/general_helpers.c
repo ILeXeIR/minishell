@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   general_helpers.c                                  :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/16 09:53:09 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/03/06 16:12:18 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/03/08 15:25:23 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -29,6 +29,10 @@ void	error_message(int error_type, t_token_type type)
 		message = ft_strdup(">>");
 	else if (type == NEW_LINE)
 		message = ft_strdup("newline");
+	else if (type == SINGLE_QUOTE)
+		message = ft_strdup("'");
+	else if (type == DOUBLE_QUOTE)
+		message = ft_strdup("\"");
 	printf("minishell: syntax error near '%s'\n", message);
 	free(message);
 }

@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   lexer_word_parsing.c                               :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/18 12:31:08 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/03/06 13:56:45 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/03/08 15:25:49 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,15 +28,15 @@ int	try_quotes_str(char *line, int	*i, t_quotes_part	**str_part_lst)
 	while (line[*i] != begin_quote)
 	{
 		if (line[*i] == '\0')
-			return (END);//?? 
+			return (error_message(SYNTAX_ERROR, begin_quote), SYNTAX_ERROR);
 		(*i)++;
 	}
 	len = (*i) - start;
 	(*i)++;
 	if (len == 0)
-		return (END);
+		return (SUCCESS);
 	strpart_lstadd_back(str_part_lst, strpart_lstnew(ft_substr(line, start, len), begin_quote));
-	return (0);
+	return (SUCCESS);
 }
 
 int	try_noquotes_str(char *line, int *i, t_quotes_part **str_part_lst)
@@ -51,7 +51,7 @@ int	try_noquotes_str(char *line, int *i, t_quotes_part **str_part_lst)
 	// printf("line %s, i %d, start %d, len %d\n", line, *i, start, len);
 	if (len != 0)
 		strpart_lstadd_back(str_part_lst, strpart_lstnew(ft_substr(line, start, len), NOQUOTES));
-	return (0);
+	return (SUCCESS);
 }
 
 int	strpart_strlen(t_quotes_part *cur_str_part)
@@ -69,7 +69,7 @@ int	strpart_strlen(t_quotes_part *cur_str_part)
 	return (str_len);
 }
 
-char	*join_strparts(t_quotes_part *str_part_lst)
+char	*join_strparts(t_quotes_part *str_part_lst, t_buffer *buffer)
 {
 	int				str_len;
 	char			*total_str;
@@ -78,7 +78,7 @@ char	*join_strparts(t_quotes_part *str_part_lst)
 	str_len = strpart_strlen(str_part_lst);
 	total_str = malloc(sizeof(char) * str_len);
 	if (!total_str)
-		return ((char *)ALLOCFAIL);
+		clean_and_exit(ALLOCFAIL, buffer);
 	total_str[0] = '\0';
 	cur_str_part = str_part_lst;
 	while (cur_str_part != NULL)

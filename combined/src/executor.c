@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/16 16:21:13 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/03/08 12:10:43 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/03/08 13:18:13 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -262,7 +262,7 @@ pid_t	exec_command(t_lexer *lexer, t_command	*cmd, t_buffer *buffer, int pipefd_
 	char	**cmd_args;
 	pid_t	pid;
 
-	dprintf(2, "current cmd %s\n", cmd->arg_lst->word);
+	// dprintf(2, "exec current cmd %s\n", cmd->arg_lst->word);
 	if (buffer->cmd_list->builtin != NULL)
 	{
 		// dprintf(2, "builtin: %p, %p\n", (char *)buffer->cmd_list->builtin, buffer->cmd_list->builtin);
@@ -285,7 +285,7 @@ pid_t	exec_command(t_lexer *lexer, t_command	*cmd, t_buffer *buffer, int pipefd_
 		buffer->exit_status = 127;
 	else if (access(command, X_OK) != 0)
 		buffer->exit_status = 126;
-	dprintf(2, "current access from %s: %d\n", command, buffer->exit_status);
+	// dprintf(2, "exec current access from %s: %d\n", command, buffer->exit_status);
 	pid = fork();
 	if (pid <= 0 && pipefd_in > 0)
 	{
@@ -326,8 +326,9 @@ void	executor(t_buffer *buffer)
 			pipe(pipefd);
 		else
 			pipefd[1] = 1;
-		dprintf(2, "after input set %d\n", buffer->exit_status);
-
+		if (buffer->exit_status != 0)
+			close(pipefd[1]);
+		// dprintf(2, "after input set %d\n", buffer->exit_status);
 		if (buffer->exit_status == 0)
 			buffer->exit_status = set_output(cmd->out_lst, buffer, pipefd[1]);
 		if (buffer->exit_status == 0 && cmd->arg_lst != NULL)
@@ -339,7 +340,7 @@ void	executor(t_buffer *buffer)
 		waitpid(pid, &status, 0);
 		if (WIFEXITED(status))
 			buffer->exit_status = WEXITSTATUS(status);
-		dprintf(2, "child exit status %d\n", buffer->exit_status);
+		// dprintf(2, "child exit status %d\n", buffer->exit_status);
 	}
 	while (wait(NULL) != -1)
 		continue ;

@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/08 15:13:48 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/03/07 19:25:54 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/03/08 15:23:12 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -35,16 +35,16 @@ static void	try_word(int *start, char *line, int	*i, t_buffer *buffer)
 	while (line[*i] != '\0')
 	{
 		if (line[*i] == SINGLE_QUOTE || line[*i] == DOUBLE_QUOTE)
-			try_quotes_str(line, i, &str_part_lst);
+			buffer->exit_status = try_quotes_str(line, i, &str_part_lst);
 		else
-			try_noquotes_str(line, i, &str_part_lst);
+			buffer->exit_status = try_noquotes_str(line, i, &str_part_lst);
 		try_expander(&str_part_lst, buffer);
 		if (ft_strchr(" <>|", line[*i]) != NULL)
 			break ;
 	}
 	if (*i > *start)
 	{
-		total_str = join_strparts(str_part_lst);
+		total_str = join_strparts(str_part_lst, buffer);
 		if (!total_str)
 			return ;
 		lex_lstadd_back(&buffer->lexer_list, lex_lstnew(total_str, WORD));

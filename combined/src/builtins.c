@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/08 18:26:39 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/03/07 14:05:14 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/03/08 12:29:55 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -80,6 +80,7 @@ void	b_exit(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst)
 		ft_putstr_fd("b_exit: too many arguments\n", 2);
 		return ;
 	}
+	// clean_and_exit(exit_code, buffer);
 	b_exit_clean_up(buffer);
 	exit(exit_code);
 }

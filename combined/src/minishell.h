@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   minishell.h                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/01 19:36:19 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/03/06 16:07:03 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/03/08 15:22:50 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -137,7 +137,7 @@ void	executor(t_buffer *buffer);
 // Rik's functions
 int		lexer(char *line, t_buffer *buffer);
 
-char	*join_strparts(t_quotes_part *str_part_lst);
+char	*join_strparts(t_quotes_part *str_part_lst, t_buffer *buffer);
 int		strpart_strlen(t_quotes_part *cur_str_part);
 int		try_noquotes_str(char *line, int *i, t_quotes_part **str_part_lst);
 int		try_quotes_str(char *line, int *i, t_quotes_part **str_part_lst);
