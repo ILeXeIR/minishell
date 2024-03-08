@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/16 16:21:13 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/02/29 18:25:29 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/03/07 19:40:58 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -277,6 +277,7 @@ pid_t	exec_command(t_lexer *lexer, t_buffer *buffer, int pipefd_in)
 	if (pid == 0)
 	{
 		execve(command, cmd_args, NULL);
+		// printf("FLAG\n");
 		buffer->err_msg = *cmd_args;
 	}
 	free(command);
@@ -317,9 +318,23 @@ void	executor(t_buffer *buffer)
 	}
 	if (pid > 0)
 	{
-		waitpid(pid, &status, 0);
+		while (waitpid(pid, &status, 0) == -1 && errno == EINTR)
+			continue ;
+		printf("pid: %d, status: %d\n", pid, status);
 		if (WIFEXITED(status))
+		{
+			printf("Child process exited with status: %d\n", WEXITSTATUS(status));
 			buffer->exit_status = WEXITSTATUS(status);
+		}
+		else if (WIFSIGNALED(status))
+		{
+			int signal_number = WTERMSIG(status);
+			printf("Child process terminated by signal: %d\n", signal_number);
+			if (signal_number == SIGINT)
+				printf("Child process was interrupted by SIGINT\n");
+			else if (signal_number == SIGQUIT)
+				printf("Child process was interrupted by SIGQUIT\n");
+		}
 	}
 	while (wait(NULL) != -1)
 		continue ;
