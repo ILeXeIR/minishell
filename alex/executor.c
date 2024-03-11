@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/16 16:21:13 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/03/08 19:23:35 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/03/11 19:58:13 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -314,6 +314,8 @@ void	executor(t_buffer *buffer)
 			pipefd[1] = 1;
 		if (buffer->exit_status == 0)
 			buffer->exit_status = set_output(cmd->out_lst, buffer, pipefd[1]);
+		else
+			replace_std_fd(pipefd[1], STDOUT_FILENO, buffer);
 		if (buffer->exit_status == 0 && cmd->arg_lst != NULL)
 			pid = exec_command(cmd->arg_lst, buffer, pipefd[0]);
 		cmd = cmd->next;

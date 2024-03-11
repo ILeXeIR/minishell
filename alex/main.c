@@ -6,7 +6,7 @@
 /*   By: alpetukh <alpetukh@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/01 19:15:59 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/03/08 19:40:51 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/03/11 20:07:09 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -63,11 +63,11 @@ void ctrl_backslash_handler(int signum)
 	g_signal = 131;
 }
 
-void ctrl_c_handler_int(int signum)
+void ctrl_c_handler_inter(int signum)
 {
 	g_signal = 130;
 	ft_putstr_fd("\n", 1);
-	rl_replace_line("", 1);
+	rl_replace_line("", 0);
 	rl_on_new_line();
 	rl_redisplay();
 }
@@ -81,11 +81,11 @@ void	define_signals(t_buffer *buffer, t_sig_mode mode)
 {
 	if (mode == INTERACTIVE)
 	{
-		buffer->ctrl_c.sa_handler = ctrl_c_handler_int;
+		buffer->ctrl_c.sa_handler = ctrl_c_handler_inter;
 		buffer->ctrl_back_slash.sa_handler = SIG_IGN;
 	}
 	else if (mode == HEREDOC_MODE)
-		buffer->ctrl_c.sa_handler = ctrl_c_handler_int;
+		buffer->ctrl_c.sa_handler = ctrl_c_handler_inter;
 	else if (mode == EXECUTION)
 	{
 		buffer->ctrl_c.sa_handler = ctrl_c_handler_exec;
@@ -133,11 +133,12 @@ void	loop(t_buffer *buffer)
 		g_signal = 0;
 		define_signals(buffer, INTERACTIVE);
 		line = readline("minishell> ");
+		if (g_signal == 130)
+			buffer->exit_status = g_signal;
 		if (line == NULL)
 			clean_and_exit(FUNC_ERROR, buffer); // maybe should call 'exit'
 		if (*line == '\0')
 		{
-			buffer->exit_status = g_signal;
 			free(line);
 			continue ;
 		}
@@ -146,7 +147,7 @@ void	loop(t_buffer *buffer)
 		parser(&buffer->cmd_list, &buffer->lexer_list);
 		buffer->exit_status = 0;
 		executor(buffer);
-		// printf("Exit status: %d\n", buffer->exit_status);
+		printf("Exit status: %d\n", buffer->exit_status);
 		clean_and_exit(NOT_EXIT, buffer);
 		free(line);
 	}
