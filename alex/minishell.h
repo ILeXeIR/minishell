@@ -6,7 +6,7 @@
 /*   By: alpetukh <alpetukh@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/01 19:36:19 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/03/08 19:15:42 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/03/13 20:59:51 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,6 +27,8 @@
 
 # define END -10 // What is it?
 # define ALLOCFAIL -11 // What is it?
+
+extern int	g_signal;
 
 typedef enum e_bool
 {
@@ -66,7 +68,8 @@ typedef enum e_sig_mode
 {
 	INTERACTIVE,
 	EXECUTION,
-	HEREDOC_MODE
+	HEREDOC_PARENT,
+	HEREDOC_CHILD
 }	t_sig_mode;
 
 typedef struct s_quotes_part
@@ -110,6 +113,7 @@ typedef struct s_buffer
 	char				*err_msg;
 	t_lexer				**lex_ptrs; // Is it nessesary?
 	t_bool				is_pipe; // Need it for "exit" builtin
+	t_bool				is_child; // Need it to delete heredoc files only in parent
 	struct sigaction	ctrl_c;
 	struct sigaction	ctrl_back_slash;
 }	t_buffer;

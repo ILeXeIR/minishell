@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/16 16:21:13 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/03/11 19:58:13 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/03/13 21:39:02 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -46,7 +46,7 @@ int	check_infile(t_lexer *lexer)
 
 int	set_input(t_lexer *lexer_in, t_buffer *buffer, int fd_in)
 {
-	int		flag;
+	int	flag;
 
 	if (lexer_in == NULL && fd_in > 0)
 		replace_std_fd(fd_in, STDIN_FILENO, buffer);
@@ -64,7 +64,32 @@ int	set_input(t_lexer *lexer_in, t_buffer *buffer, int fd_in)
 	return (flag);
 }
 
-char	*open_tempfile(int *fd, int i, t_buffer *buffer)
+void	get_last_child_status(pid_t pid, t_buffer *buffer)
+{
+	int	status;
+
+	while (waitpid(pid, &status, 0) == -1 && errno == EINTR)
+		continue ;
+	if (WIFEXITED(status))
+		buffer->exit_status = WEXITSTATUS(status);
+	else if (WIFSIGNALED(status))
+		buffer->exit_status = 128 + WTERMSIG(status);
+}
+
+int	open_tempfile(char *filename, t_buffer *buffer)
+{
+	int	fd;
+
+	fd = open(filename, O_WRONLY | O_CREAT | O_TRUNC, 0644);
+	if (fd == -1)
+	{
+		free(filename);
+		clean_and_exit(TEMPFILE_ERROR, buffer);
+	}
+	return (fd);
+}
+
+char	*get_temp_filename(int i, t_buffer *buffer)
 {
 	char	*num;
 	char	*filename;
@@ -76,23 +101,18 @@ char	*open_tempfile(int *fd, int i, t_buffer *buffer)
 	free(num);
 	if (filename == NULL)
 		clean_and_exit(MALLOC_ERROR, buffer);
-	*fd = open(filename, O_WRONLY | O_CREAT | O_TRUNC, 0644);
-	if (*fd != -1)
-		return (filename);
-	free(filename);
-	clean_and_exit(TEMPFILE_ERROR, buffer);
-	return (NULL);
+	return (filename);
 }
 
-void	open_heredoc(t_lexer *lexer_hd, t_buffer *buffer, int i)
+void	open_heredoc(t_lexer *lexer_hd, t_buffer *buffer, char *filename)
 {
 	char	*input;
 	int		fd;
-	char	*filename;
 
 	fd = -1;
 	if (lexer_hd->next == NULL)
-		filename = open_tempfile(&fd, i, buffer);
+		fd = open_tempfile(filename, buffer);
+	free(filename);
 	input = readline("> ");
 	while (input != NULL && ft_strcmp(input, lexer_hd->word) != 0)
 	{
@@ -102,15 +122,48 @@ void	open_heredoc(t_lexer *lexer_hd, t_buffer *buffer, int i)
 		input = readline("> ");
 	}
 	if (fd != -1)
-	{
 		close(fd);
-		free(lexer_hd->word);
-		lexer_hd->word = filename;
-		lexer_hd->token_type = HEREDOC_RESOLVED;
-	}
 	if (input == NULL)
-		clean_and_exit(MALLOC_ERROR, buffer);
-	free(input);
+	{
+		ft_putstr_fd("minishell: warning: here-document ", 2);
+		ft_putstr_fd("delimited by end-of-file\n", 2);
+	}
+	else
+		free(input);
+	clean_and_exit(SUCCESS, buffer);
+}
+
+void	heredoc_fork(t_lexer *lexer_hd, t_buffer *buffer, int i)
+{
+	pid_t	pid;
+	char	*filename;
+
+	filename = get_temp_filename(i, buffer);
+	pid = fork();
+	if (pid < 0)
+	{
+		free(filename);
+		clean_and_exit(FUNC_ERROR, buffer);
+	}
+	else if (pid == 0)
+	{
+		buffer->is_child = TRUE;
+		define_signals(buffer, HEREDOC_CHILD);
+		open_heredoc(lexer_hd, buffer, filename);
+	}
+	else
+	{
+		get_last_child_status(pid, buffer);
+		if (lexer_hd->next == NULL
+			&& (buffer->exit_status == 0 || buffer->exit_status == 130))
+		{
+			free(lexer_hd->word);
+			lexer_hd->word = filename;
+			lexer_hd->token_type = HEREDOC_RESOLVED;
+		}
+		else
+			free(filename);
+	}
 }
 
 void	resolve_heredocs(t_buffer *buffer)
@@ -121,14 +174,19 @@ void	resolve_heredocs(t_buffer *buffer)
 
 	cmd = buffer->cmd_list;
 	i = 1;
-	define_signals(buffer, HEREDOC_MODE);
+	define_signals(buffer, HEREDOC_PARENT);
+	buffer->exit_status = 0;
 	while (cmd != NULL)
 	{
 		lexer_in = cmd->in_lst;
 		while (lexer_in != NULL)
 		{
 			if (lexer_in->token_type == HEREDOC)
-				open_heredoc(lexer_in, buffer, i++);
+				heredoc_fork(lexer_in, buffer, i++);
+			if (buffer->exit_status == 130)
+				return ;
+			else if (buffer->exit_status > 0)
+				clean_and_exit(buffer->exit_status, buffer);
 			lexer_in = lexer_in->next;
 		}
 		cmd = cmd->next;
@@ -277,8 +335,8 @@ pid_t	exec_command(t_lexer *lexer, t_buffer *buffer, int pipefd_in)
 		close(pipefd_in);
 	if (pid == 0)
 	{
+		buffer->is_child = TRUE;
 		execve(command, cmd_args, NULL);
-		// printf("FLAG\n");
 		buffer->err_msg = *cmd_args;
 	}
 	free(command);
@@ -292,20 +350,21 @@ void	executor(t_buffer *buffer)
 {
 	t_command	*cmd;
 	int			pipefd[2];
-	int			status;
 	pid_t		pid;
 
 	resolve_heredocs(buffer);
+	if (buffer->exit_status == 130)
+		return ;
 	define_signals(buffer, EXECUTION);
 	cmd = buffer->cmd_list;
-	if (cmd != NULL && cmd->next != 0)
-		buffer->is_pipe = TRUE;
-	else
-		buffer->is_pipe = FALSE;
+	// if (cmd != NULL && cmd->next != 0)
+	// 	buffer->is_pipe = TRUE;
+	// else
+	// 	buffer->is_pipe = FALSE;
 	pipefd[0] = 0;
-	pid = 0;
 	while (cmd != NULL)
 	{
+		pid = 0;
 		buffer->exit_status = 0;
 		buffer->exit_status = set_input(cmd->in_lst, buffer, pipefd[0]);
 		if (cmd->next != NULL)
@@ -314,35 +373,19 @@ void	executor(t_buffer *buffer)
 			pipefd[1] = 1;
 		if (buffer->exit_status == 0)
 			buffer->exit_status = set_output(cmd->out_lst, buffer, pipefd[1]);
-		else
+		else if (pipefd[1] != 1)
 			replace_std_fd(pipefd[1], STDOUT_FILENO, buffer);
 		if (buffer->exit_status == 0 && cmd->arg_lst != NULL)
 			pid = exec_command(cmd->arg_lst, buffer, pipefd[0]);
 		cmd = cmd->next;
 	}
 	if (pid > 0)
-	{
-		while (waitpid(pid, &status, 0) == -1 && errno == EINTR)
-			continue ;
-		printf("pid: %d, status: %d\n", pid, status);
-		if (WIFEXITED(status))
-		{
-			printf("Child process exited with status: %d\n", WEXITSTATUS(status));
-			buffer->exit_status = WEXITSTATUS(status);
-		}
-		else if (WIFSIGNALED(status))
-		{
-			int signal_number = WTERMSIG(status);
-			printf("Child process terminated by signal: %d\n", signal_number);
-			if (signal_number == SIGINT)
-				printf("Child process was interrupted by SIGINT\n");
-			else if (signal_number == SIGQUIT)
-				printf("Child process was interrupted by SIGQUIT\n");
-		}
-	}
+		get_last_child_status(pid, buffer);
 	while (wait(NULL) != -1)
 		continue ;
 	if (dup2(buffer->std_in, STDIN_FILENO) == -1 || \
 			dup2(buffer->std_out, STDOUT_FILENO) == -1)
 		clean_and_exit(FUNC_ERROR, buffer);
+	if (buffer->exit_status == 131)
+		ft_putstr_fd("Quit (core dumped)\n", 2);
 }
