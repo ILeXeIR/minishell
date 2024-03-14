@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/16 16:21:13 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/03/13 21:39:02 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/03/14 21:00:47 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -255,6 +255,8 @@ char	*get_command(char *cmd, t_buffer *buffer)
 	char	**paths;
 	int		i;
 
+	if (ft_strncmp(cmd, "~/", 2) == 0)
+		return (ft_strjoin(get_env_value(buffer, "HOME"), cmd + 1));
 	if (ft_strchr(cmd, '/') != NULL)
 		return (ft_strdup(cmd));
 	paths = ft_split(get_env_value(buffer, "PATH"), ':');
@@ -308,6 +310,62 @@ char	**get_args_array(t_lexer *lexer)
 	return (cmd_args);
 }
 
+pid_t	exec_fork(t_buffer *buffer, int fd, char *command, char **cmd_args)
+{
+	pid_t	pid;
+
+	pid = fork();
+	if (pid <= 0 && fd > 0)
+		close(fd);
+	if (pid == 0)
+	{
+		buffer->is_child = TRUE;
+		execve(command, cmd_args, NULL);
+		// buffer->err_msg = *cmd_args;
+	}
+	return (pid);
+}
+
+void	check_command(t_buffer *buffer, int fd, char *command, char **cmd_args)
+{
+	struct stat	file_info;
+
+	if (command == NULL || cmd_args == NULL)
+	{
+		if (command != NULL)
+			free(command);
+		if (fd > 0)
+			close(fd);
+		clean_and_exit(MALLOC_ERROR, buffer);
+	}
+	if (ft_strchr(command, '/') == NULL)
+	{
+		buffer->exit_status = 127;
+		ft_putstr_fd(*cmd_args, 2);
+		ft_putstr_fd(": command not found\n", 2);
+		return ;
+	}
+	if (stat(command, &file_info) < 0)
+	{
+		if (errno == EACCES)
+			buffer->exit_status = 126;
+		else
+			buffer->exit_status = 127;
+	}
+	else
+	{
+		if (S_ISDIR(file_info.st_mode))
+		{
+			errno = EISDIR;
+			buffer->exit_status = 126;
+		}
+		else if (access(command, X_OK) != 0)
+			buffer->exit_status = 126;
+	}
+	if (buffer->exit_status != 0)
+		print_error(NOT_EXIT, command);
+}
+
 pid_t	exec_command(t_lexer *lexer, t_buffer *buffer, int pipefd_in)
 {
 	char	*command;
@@ -318,30 +376,14 @@ pid_t	exec_command(t_lexer *lexer, t_buffer *buffer, int pipefd_in)
 	command = get_command(lexer->word, buffer);
 	if (command != NULL)
 		cmd_args = get_args_array(lexer);
-	if (command == NULL || cmd_args == NULL)
-	{
-		if (command != NULL)
-			free(command);
-		if (pipefd_in > 0)
-			close(pipefd_in);
-		clean_and_exit(MALLOC_ERROR, buffer);
-	}
-	if (access(command, F_OK) != 0)
-		buffer->exit_status = 127;
-	else if (access(command, X_OK) != 0)
-		buffer->exit_status = 126;
-	pid = fork();
-	if (pid <= 0 && pipefd_in > 0)
-		close(pipefd_in);
-	if (pid == 0)
-	{
-		buffer->is_child = TRUE;
-		execve(command, cmd_args, NULL);
-		buffer->err_msg = *cmd_args;
-	}
+	check_command(buffer, pipefd_in, command, cmd_args);
+	if (buffer->exit_status == 0)
+		pid = exec_fork(buffer, pipefd_in, command, cmd_args);
+	else
+		pid = 0;
 	free(command);
 	free(cmd_args);
-	if (pid <= 0)
+	if (pid <= 0 && buffer->exit_status == 0)
 		clean_and_exit(FUNC_ERROR, buffer);
 	return (pid);
 }
