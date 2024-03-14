@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   main.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/01 19:15:59 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/03/08 14:29:30 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/03/14 10:02:33 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -138,9 +138,9 @@ int	loop(t_buffer	*buffer)
 		add_history(line);
 		buffer->exit_status = 0;
 		lexer(line, buffer);
-		print_lex(buffer->lexer_list);
+		// print_lex(buffer->lexer_list);
 		parser(&buffer->cmd_list, &buffer->lexer_list, buffer);
-		print_cmd_lst(buffer->cmd_list);
+		// print_cmd_lst(buffer->cmd_list);
 		if (buffer->exit_status == SYNTAX_ERROR)
 			continue;
 		executor(buffer);
@@ -151,17 +151,29 @@ int	loop(t_buffer	*buffer)
 	return (0);
 }
 
+void	backup_env_vars(t_buffer	*buffer)
+{
+	t_env	*var;
+
+	buffer->backup_env_list = NULL;
+	var = get_env(buffer, "HOME");
+	add_new_env(buffer, &buffer->backup_env_list, "HOME", ft_strdup(var->value));
+}
+
 int	main(int argc, char *argv[], char *envp[])
 {
 	char		*input;
 	t_buffer	buffer;
 
+	if (argc > 2)
+		return (printf("minishell: too many arguments\n"), 0);
 	init_buffer(&buffer);
 	init_signals();
 	if (argc > 1)
 		clean_and_exit(ERROR, &buffer);
 	(void)argv;
 	clone_environment(envp, &buffer);
+	backup_env_vars(&buffer);
 	loop(&buffer);
 	return (0);
 }

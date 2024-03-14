@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   builtins.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/08 18:26:39 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/03/08 12:29:55 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/03/14 10:04:37 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -152,12 +152,42 @@ static void	change_env_pwds(t_buffer *buffer, char *old_path, char *new_path)
 // 	return (SUCCESS);
 // }
 
+
+t_env	*get_env2(t_env *env_lst, char *key)
+{
+	t_env	*env;
+
+	env = env_lst;
+	while (env != NULL)
+	{
+		// printf("hello new: %s->%s en %s cool\n", env->key, env->value, key);
+		if (ft_strcmp(env->key, key) == 0)
+			return (env);
+		env = env->next;
+	}
+	return (NULL);
+}
+
+char	*get_env_value2(t_env *env_lst, char *key)
+{
+	t_env	*env;
+
+	env = get_env2(env_lst, key);
+	if (env == NULL)
+		return ("");
+	return (env->value);
+}
+
 int	try_to_build_new_path(t_buffer *buffer, char	*env_str, char	**new_path)
 {
 	*new_path = ft_strdup(get_env_value(buffer, env_str));
+	if (**new_path == '\0' && strcmp("HOME", env_str) == 0)
+	{
+		*new_path = ft_strdup(get_env_value2(buffer->backup_env_list, "HOME"));
+	}
 	if (*new_path == NULL)
 		clean_and_exit(MALLOC_ERROR, buffer);
-	if (**new_path == '\0') // in real bash, it still looks up home directory from somewhere like /etc/passwd
+	if (**new_path == '\0')
 	{
 		printf("cd: %s not set\n", env_str);
 		free(*new_path);
@@ -165,6 +195,7 @@ int	try_to_build_new_path(t_buffer *buffer, char	*env_str, char	**new_path)
 	}
 	return (SUCCESS);
 }
+// printf("hello new: %s\n", get_env_value2(buffer->backup_env_list, "HOME"));
 
 void	b_cd(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst)
 {
@@ -172,7 +203,6 @@ void	b_cd(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst)
 	char	old_path[PATH_MAX];
 	char	cur_path[PATH_MAX];
 
-	// printf("cd arg %p\n", arg_lst);
 	if (arg_lst == NULL)
 	{
 		if (try_to_build_new_path(buffer, "HOME", &new_path) == ERROR)

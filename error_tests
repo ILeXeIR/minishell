@@ -19,7 +19,6 @@ bash: syntax error near unexpected token `|'
 ../minishell: syntax error near '(null)'
 
 
-
 rverhoev@f0r6s12:~/CORE/GITS/minishell/combined$ export $var=test
 bash: export: `=test': not a valid identifier
 
@@ -27,6 +26,7 @@ bash: export: `=test': not a valid identifier
 Keeps waiting for input:BECAUSE BUILTIN
 cat < "test/oke" | cat
 
+HANDLED
 Keeps waiting of input:
 cat < "Makefile" | grep hello
 

@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   minishell.h                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/01 19:36:19 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/03/08 15:22:50 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/03/14 09:28:57 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -99,6 +99,7 @@ typedef struct s_command
 typedef struct s_buffer
 {
 	t_env		*env_list;
+	t_env		*backup_env_list;
 	t_lexer		*lexer_list;
 	t_command	*cmd_list;
 	int			std_in;
@@ -122,7 +123,7 @@ void		b_echo(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst);
 void		b_unset(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst);
 void		b_export(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst);
 
-void	add_new_env(t_buffer *buffer, char *key, char *value);
+void	add_new_env(t_buffer *buffer, t_env **env_lst, char *key, char *value);
 t_env	*get_env(t_buffer *buffer, char *key);
 char	*get_env_value(t_buffer *buffer, char *key);
 void	set_value_dup(t_env	*env, char *value, t_buffer *buffer);

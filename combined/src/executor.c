@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   executor.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/16 16:21:13 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/03/08 13:18:13 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/03/13 10:41:30 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -326,11 +326,16 @@ void	executor(t_buffer *buffer)
 			pipe(pipefd);
 		else
 			pipefd[1] = 1;
-		if (buffer->exit_status != 0)
-			close(pipefd[1]);
+		// if (buffer->exit_status != 0)
+		// 	close(pipefd[1]);
+		// if (buffer->exit_status == 0)
+        // 	buffer->exit_status = set_output(cmd->out_lst, buffer, pipefd[1]);
+		
 		// dprintf(2, "after input set %d\n", buffer->exit_status);
 		if (buffer->exit_status == 0)
 			buffer->exit_status = set_output(cmd->out_lst, buffer, pipefd[1]);
+		else
+    		replace_std_fd(pipefd[1], STDOUT_FILENO, buffer);
 		if (buffer->exit_status == 0 && cmd->arg_lst != NULL)
 			pid = exec_command(cmd->arg_lst, cmd, buffer, pipefd[0]);
 		cmd = cmd->next;
