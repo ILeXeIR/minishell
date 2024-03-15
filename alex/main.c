@@ -6,7 +6,7 @@
 /*   By: alpetukh <alpetukh@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/01 19:15:59 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/03/13 21:22:34 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/03/15 19:15:03 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,7 +14,7 @@
 
 int	g_signal = 0;
 
-void	print_error(int code, char *err_msg)
+void	print_error(t_exit_code code, char *err_msg)
 {
 	ft_putstr_fd("minishell: ", 2);
 	if (code == ERROR)
@@ -110,6 +110,7 @@ void	init_buffer(t_buffer *buffer)
 	buffer->std_in = dup(STDIN_FILENO);
 	buffer->std_out = dup(STDOUT_FILENO);
 	buffer->exit_status = 0;
+	buffer->envp = NULL;
 	buffer->is_child = FALSE;
 	if (buffer->std_in == -1 || buffer->std_out == -1)
 		clean_and_exit(FUNC_ERROR, buffer);
@@ -150,7 +151,7 @@ void	loop(t_buffer *buffer)
 		add_history(line);
 		lexer(line, buffer);
 		parser(&buffer->cmd_list, &buffer->lexer_list);
-		// buffer->exit_status = 0;
+		buffer->exit_status = 0;
 		executor(buffer);
 		printf("Exit status: %d\n", buffer->exit_status);
 		clean_and_exit(NOT_EXIT, buffer);

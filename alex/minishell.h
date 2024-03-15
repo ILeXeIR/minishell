@@ -6,7 +6,7 @@
 /*   By: alpetukh <alpetukh@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/01 19:36:19 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/03/14 19:18:45 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/03/15 19:14:16 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -113,6 +113,7 @@ typedef struct s_buffer
 	int					exit_status; // $?
 	char				*err_msg;
 	t_lexer				**lex_ptrs; // Is it nessesary?
+	char				**envp;
 	t_bool				is_pipe; // Need it for "exit" builtin
 	t_bool				is_child; // Need it to delete heredoc files only in parent
 	struct sigaction	ctrl_c;
@@ -144,6 +145,8 @@ void	delete_env(t_buffer *buffer, char *key);
 int		get_key_value(char *str, char **key, char **value);
 
 void	executor(t_buffer *buffer);
+void	resolve_heredocs(t_buffer *buffer);
+void	get_last_child_status(pid_t pid, t_buffer *buffer);
 
 // Rik's functions
 int		lexer(char *line, t_buffer *buffer);
