@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   expander.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/21 13:26:29 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/03/07 13:52:10 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/03/17 11:26:12 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -101,17 +101,14 @@ void	expand_home(int *i, t_quotes_part	*latest_part, t_buffer *buffer)
 	start = (*i);
 	if (!(latest_part->part[*i] == '/'
 		|| latest_part->part[*i] == ':'
-		|| latest_part->part[*i] == '+'
-		|| latest_part->part[*i] == '-'
 		|| latest_part->part[*i] == '\0'
 		|| latest_part->part[*i] == ';'))
 		return;
 	if (latest_part->part[*i] == ';')
 		(*i)++;
-	if (latest_part->part[*i] != '\0')
-		if (latest_part->part[*i + 1] == '+' || latest_part->part[*i + 1] == '-')
-			return;
 	len = (*i) - start;
+	if (latest_part->part[*i - 1] == ';' && latest_part->part[*i] != '\0')
+		return;
 	expanded_str = get_env_value(buffer, "HOME");
 	if (expanded_str == NULL)
 		clean_and_exit(MALLOC_ERROR, buffer);
@@ -150,7 +147,7 @@ void	try_expander(t_quotes_part **str_part_lst, t_buffer *buffer)
 	i = 0;
 	while (latest_part->part[i] != '\0')
 	{
-		if (latest_part->part[i] == '~')
+		if (latest_part->part[i] == '~' && i == 0)
 		{
 			expand_home(&i, latest_part, buffer);
 		}

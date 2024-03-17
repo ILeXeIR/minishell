@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/01 19:15:59 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/03/14 10:02:33 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/03/17 11:32:51 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -44,10 +44,10 @@ void	clean_and_exit(t_exit_code code, t_buffer *buffer)
 {
 	if (code > 0)
 		print_error(code, buffer->err_msg);
-	if (code != NOT_EXIT)
-		free_env_list(buffer);
-	free_cmd_list(buffer);
-	free_lex_ptrs(buffer);
+	// if (code != NOT_EXIT)
+	// 	free_env_list(buffer);
+	// free_cmd_list(buffer);
+	// free_lex_ptrs(buffer);
 	buffer->lexer_list = NULL;
 	if (buffer->std_in != -1 && code != NOT_EXIT)
 		close(buffer->std_in);
@@ -157,7 +157,7 @@ void	backup_env_vars(t_buffer	*buffer)
 
 	buffer->backup_env_list = NULL;
 	var = get_env(buffer, "HOME");
-	add_new_env(buffer, &buffer->backup_env_list, "HOME", ft_strdup(var->value));
+	add_new_env(buffer, &buffer->backup_env_list, ft_strdup("HOME"), ft_strdup(var->value));
 }
 
 int	main(int argc, char *argv[], char *envp[])
