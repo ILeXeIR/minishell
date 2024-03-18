@@ -12,14 +12,16 @@
 
 #include "libft.h"
 
-char	*ft_strjoin(char const *s1, char const *s2)
+char	*ft_strjoin_v2(char const *s1, char const *s2)
 {
 	char			*strjoined;
 	unsigned int	i;
 	unsigned int	j;
 
-	if (!s1 || !s2)
+	if (!s1 && !s2)
 		return (NULL);
+	else if (!s1)
+		return (ft_strdup(s2));
 	strjoined = (char *)malloc(sizeof(char)
 			* (ft_strlen((char *)s1) + ft_strlen((char *)s2) + 1));
 	if (strjoined == NULL)
