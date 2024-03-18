@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/01 19:36:19 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/03/14 09:28:57 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/03/18 08:45:21 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,7 +24,8 @@
 # include <unistd.h>
 # include "../libft_rik/libft.h"
 // #include "helper_functions/helper_functions.h"
-#include "debug_functions/debug.h"
+# include "gnl/get_next_line.h"
+# include "debug_functions/debug.h"
 # include "heredoc/heredoc.h"
 # define END -10 // What is it?
 # define ALLOCFAIL -11 // What is it?
@@ -36,6 +37,16 @@ typedef enum e_bool
 	FALSE = 0,
 	TRUE = 1
 }	t_bool;
+
+typedef enum e_expand_code
+{
+	EXPANDED,
+	NOT_EXPANDED,
+	NOT_MATCHING,
+	MATCHING,
+	DIRECTORY_TYPE,
+	FILE_TYPE
+}	t_expand_code;
 
 typedef enum e_token_type
 {

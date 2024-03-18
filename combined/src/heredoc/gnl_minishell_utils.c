@@ -12,6 +12,15 @@
 
 #include "heredoc.h"
 
+extern char	*create_list(int fd, t_list **list);
+extern void	create_leftover(t_list **list, char *left_over_str);
+extern char	*ret_next_line(t_list **list);
+
+extern char	*ft_strchr(const char *s, int c);
+extern t_list	*ft_lstnew_strdup(void *buffer);
+extern void	ft_lstclear(t_list **lst);
+extern t_list	*lstlast0_lstback1(t_list **lst, t_list *new, int last0_back1);
+extern int		find_newline(t_list *node);
 char	*ft_strchr(const char *s, int c)
 {
 	int		i;

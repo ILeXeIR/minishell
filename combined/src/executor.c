@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/16 16:21:13 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/03/13 10:41:30 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/03/17 16:51:38 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -126,8 +126,8 @@ void	resolve_heredocs(t_buffer *buffer)
 		lexer_in = cmd->in_lst;
 		while (lexer_in != NULL)
 		{
-			if (lexer_in->token_type == HEREDOC)
-				open_heredoc(lexer_in, buffer, i++);
+			// if (lexer_in->token_type == HEREDOC)
+			// 	open_heredoc(lexer_in, buffer, i++);
 			lexer_in = lexer_in->next;
 		}
 		cmd = cmd->next;
@@ -310,7 +310,7 @@ void	executor(t_buffer *buffer)
 	int			status;
 	pid_t		pid;
 
-	resolve_heredocs(buffer);
+	// resolve_heredocs(buffer);
 	cmd = buffer->cmd_list;
 	if (cmd != NULL && cmd->next != 0)
 		buffer->is_pipe = TRUE;

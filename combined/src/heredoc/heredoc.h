@@ -32,15 +32,5 @@ typedef struct list
 
 void	open_heredoc(t_lexer *lexer_hd, t_buffer *buffer, int i);
 char	*gnl_minishell(int fd);
-char	*create_list(int fd, t_list **list);
-char	*make_next_line(t_list **list, int size);
-void	create_leftover(t_list **list, char *left_over_str);
-char	*ret_next_line(t_list **list);
-
-char	*ft_strchr(const char *s, int c);
-t_list	*ft_lstnew_strdup(void *buffer);
-void	ft_lstclear(t_list **lst);
-t_list	*lstlast0_lstback1(t_list **lst, t_list *new, int last0_back1);
-int		find_newline(t_list *node);
 
 #endif
