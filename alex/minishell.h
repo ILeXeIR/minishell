@@ -6,7 +6,7 @@
 /*   By: alpetukh <alpetukh@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/01 19:36:19 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/03/15 19:14:16 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/03/18 20:06:33 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -84,6 +84,7 @@ typedef struct s_env
 {
 	char			*key;
 	char			*value;
+	char			*string;
 	struct s_env	*next;
 }	t_env;
 
@@ -114,7 +115,7 @@ typedef struct s_buffer
 	char				*err_msg;
 	t_lexer				**lex_ptrs; // Is it nessesary?
 	char				**envp;
-	t_bool				is_pipe; // Need it for "exit" builtin
+	t_bool				is_pipe; // Need it for "exit, cd, export, unset" builtins
 	t_bool				is_child; // Need it to delete heredoc files only in parent
 	struct sigaction	ctrl_c;
 	struct sigaction	ctrl_back_slash;
@@ -134,15 +135,16 @@ void	b_echo(int new_line, char **args);
 void	b_unset(t_buffer *buffer, char **args);
 void	b_export(t_buffer *buffer, char **args);
 
-void	add_new_env(t_buffer *buffer, char *key, char *value);
+void	add_new_env(t_buffer *buffer, char *key, char *value, char *env_str);
 t_env	*get_env(t_buffer *buffer, char *key);
 char	*get_env_value(t_buffer *buffer, char *key);
 void	set_value_dup(t_env	*env, char *value, t_buffer *buffer);
-void	set_env(t_buffer *buffer, char *key, char *value);
+void	set_env(t_buffer *buffer, char *key, char *value, char *env_str);
 void	free_env_list(t_buffer *buffer);
 void	clone_environment(char *envp[], t_buffer *buffer);
 void	delete_env(t_buffer *buffer, char *key);
-int		get_key_value(char *str, char **key, char **value);
+void	get_envp_array(t_buffer *buffer);
+int		get_key_value(char *env_str, char **key, char **value);
 
 void	executor(t_buffer *buffer);
 void	resolve_heredocs(t_buffer *buffer);
