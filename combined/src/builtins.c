@@ -1,87 +1,68 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   builtins.c                                         :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2024/02/08 18:26:39 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/03/05 13:10:31 by rverhoev         ###   ########.fr       */
+/*                                                        ::::::::            */
+/*   builtins.c                                         :+:    :+:            */
+/*                                                     +:+                    */
+/*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
+/*                                                   +#+                      */
+/*   Created: 2024/02/08 18:26:39 by alpetukh      #+#    #+#                 */
+/*   Updated: 2024/03/19 20:28:08 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
-#include <linux/limits.h>
 
-int	ft_str_is_allnum(const char *str)
+int	get_exit_code(const char *str)
 {
-	int	i;
-	int	len;
+	int	res;
+	int	sign;
 
-	if (!str)
-		return (TRUE);
-	len = ft_strlen(str);
-	i = 0;
-	while (i < len)
+	sign = 1;
+	res = 0;
+	while (*str == ' ' || *str == '\t' || *str == '\n' || *str == '\v'
+		|| *str == '\f' || *str == '\r')
+		str++;
+	if (*str == '-')
+		sign = -1;
+	if (*str == '-' || *str == '+')
+		str++;
+	while ('0' <= *str && *str <= '9')
 	{
-		if (!(str[i] >= '0' && str[i] <= '9'))
-			return (FALSE);
-		i++;
+		res = res * 10 + (*str - '0');
+		str++;
 	}
-	return (TRUE);
-}
-
-void	free_cmd_lst(t_command *command_lst)
-{
-	int 		i;
-	t_command	*tmp;
-
-	i = 0;
-	while (command_lst != NULL)
-	{
-		tmp = command_lst;
-		command_lst = command_lst->next;
-		free(tmp);
-		tmp = NULL;
-	}
-}
-
-static void	b_exit_clean_up(t_buffer *buffer)
-{
-	free_cmd_lst(buffer->cmd_list);
-	free_lex_ptrs(buffer);
-	free_env_list(buffer);
-	buffer->cmd_list = NULL;
-	buffer->lexer_list = NULL;
-	if (buffer->err_msg != NULL)
-		free(buffer->err_msg);
+	if (*str != '\0')
+		return (-1);
+	res = res % 256;
+	if (sign == -1 && res > 0)
+		res = 256 - res;
+	return (res);
 }
 
 void	b_exit(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst)
 {
-	int	exit_code;
-
-	ft_putstr_fd("exit\n", 2);
-	if (arg_lst == NULL)
+	if (buffer->is_pipe == FALSE)
+		ft_putstr_fd("exit\n", 2);
+	if (arg_lst == NULL && buffer->is_pipe == FALSE)
+		clean_and_exit(SUCCESS, buffer);
+	else if (arg_lst == NULL)
+		return ;
+	buffer->exit_status = get_exit_code(arg_lst->word);
+	if (buffer->exit_status == -1)
 	{
-		b_exit_clean_up(buffer);
-		exit(0);
-	}
-	else
-		exit_code = ft_atoi(arg_lst->word);
-	if (ft_str_is_allnum(arg_lst->word) == FALSE)
-	{
-		ft_putstr_fd("b_exit: ", 2);
+		buffer->exit_status = 2;
+		ft_putstr_fd("minishell: exit: ", 2);
 		ft_putstr_fd(arg_lst->word, 2);
 		ft_putstr_fd(": numeric argument required\n", 2);
 	}
-	else if ((ft_str_is_allnum(arg_lst->word) == TRUE) && arg_lst->next != NULL)
+	else if (arg_lst->next != NULL)
 	{
-		ft_putstr_fd("b_exit: too many arguments\n", 2);
+		buffer->exit_status = 1;
+		ft_putstr_fd("minishell: exit: too many arguments\n", 2);
 		return ;
 	}
-	b_exit_clean_up(buffer);
-	exit(exit_code);
+	if (buffer->is_pipe == FALSE)
+		clean_and_exit(EXIT_BUILTIN, buffer);
 }
 
 static void	print_env_list(t_buffer *buffer, const char *format)
@@ -274,7 +255,7 @@ void	b_export(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst)
 	{
 		code = get_key_value(arg_lst->word, &key, &value);
 		if (code == SUCCESS)
-			set_env(buffer, key, value);
+			set_env(buffer, key, value, NULL);
 		else if (code == MALLOC_ERROR)
 			clean_and_exit(MALLOC_ERROR, buffer);
 		arg_lst = arg_lst->next;

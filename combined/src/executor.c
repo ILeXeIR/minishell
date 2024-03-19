@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/16 16:21:13 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/03/19 17:48:08 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/03/19 20:47:56 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -292,10 +292,8 @@ void	executor(t_buffer *buffer)
 		return ;
 	define_signals(buffer, EXECUTION);
 	cmd = buffer->cmd_list;
-	// if (cmd != NULL && cmd->next != 0)
-	// 	buffer->is_pipe = TRUE;
-	// else
-	// 	buffer->is_pipe = FALSE;
+	if (cmd != NULL && cmd->next != NULL)
+		buffer->is_pipe = TRUE;
 	pipefd[0] = 0;
 	while (cmd != NULL)
 	{

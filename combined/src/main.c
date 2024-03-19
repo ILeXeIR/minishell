@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/01 19:15:59 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/03/19 18:06:29 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/03/19 20:50:59 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -56,6 +56,8 @@ void	clean_and_exit(t_exit_code code, t_buffer *buffer)
 	buffer->err_msg = NULL; // No need to free it?
 	if (code >= 0)
 		exit(code);
+	else if (code == EXIT_BUILTIN)
+		exit(buffer->exit_status);
 }
 
 void	ctrl_c_handler(int signum)
@@ -137,12 +139,13 @@ void	loop(t_buffer *buffer)
 	while (1)
 	{
 		g_signal = 0;
+		buffer->is_pipe = FALSE;
 		define_signals(buffer, INTERACTIVE);
 		line = readline("minishell> ");
 		if (g_signal == 130)
 			buffer->exit_status = g_signal;
 		if (line == NULL)
-			clean_and_exit(FUNC_ERROR, buffer); // maybe should call 'exit'
+			b_exit(buffer, NULL, NULL);
 		else if (*line == '\0')
 		{
 			free(line);

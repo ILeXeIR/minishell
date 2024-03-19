@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f      +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/01 19:36:19 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/03/19 17:21:06 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/03/19 20:25:10 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,6 +16,7 @@
 # include <errno.h>
 # include <fcntl.h>
 # include <limits.h>
+# include <linux/limits.h>
 # include <readline/history.h>
 # include <readline/readline.h>
 # include <signal.h>
@@ -52,6 +53,7 @@ typedef enum e_token_type
 
 typedef enum e_exit_code
 {
+	EXIT_BUILTIN = -2,
 	NOT_EXIT = -1,
 	SUCCESS = 0,
 	ERROR = 1,
