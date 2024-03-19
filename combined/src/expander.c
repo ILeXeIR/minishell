@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   expander.c                                         :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2024/02/21 13:26:29 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/03/05 16:03:22 by rverhoev         ###   ########.fr       */
+/*                                                        ::::::::            */
+/*   expander.c                                         :+:    :+:            */
+/*                                                     +:+                    */
+/*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
+/*                                                   +#+                      */
+/*   Created: 2024/02/21 13:26:29 by rverhoev      #+#    #+#                 */
+/*   Updated: 2024/03/19 21:04:37 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -43,7 +43,7 @@ int	special_char_list(char check_char)
 static void	expand_errno_case(char	**expanded_str, int *i, t_buffer *buffer)
 {
 	(*i)++;
-	*expanded_str = ft_itoa(g_signal);
+	*expanded_str = ft_itoa(buffer->exit_status);
 }
 
 static void	build_expanded_part(int *i, t_quotes_part	*latest_part, t_buffer *buffer)
