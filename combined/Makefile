@@ -3,7 +3,6 @@ OBJDIR = obj/
 SRCDIR = src/
 HELPERDIR = helper_functions/
 DEBUGDIR = debug_functions/
-HEREDOCDIR = heredoc/
 
 COLOUR_GREEN=\033[0;32m
 COLOUR_END=\033[0m
@@ -14,7 +13,8 @@ SRC = $(addprefix $(SRCDIR), main.c \
 	environment.c \
 	executor.c \
 	expander.c \
-	builtins.c)
+	builtins.c \
+	heredoc.c)
 HELPERSRC = $(addprefix $(SRCDIR), $(addprefix $(HELPERDIR), \
 	general_helpers.c \
 	lexer_helper_functions.c \
@@ -23,15 +23,10 @@ HELPERSRC = $(addprefix $(SRCDIR), $(addprefix $(HELPERDIR), \
 	strpart_helpers.c))
 DEBUGSRC = $(addprefix $(SRCDIR), $(addprefix $(DEBUGDIR), \
 	debug_functions.c))
-HEREDOCSRC = $(addprefix $(SRCDIR), $(addprefix $(HEREDOCDIR), \
-	gnl_minishell_utils.c \
-	gnl_minishell.c \
-	heredoc.c))
 
 OBJ = $(addprefix $(OBJDIR), $(notdir $(SRC:.c=.o)))
 HELPEROBJ = $(addprefix $(OBJDIR), $(notdir $(HELPERSRC:.c=.o)))
 DEBUGOBJ = $(addprefix $(OBJDIR), $(notdir $(DEBUGSRC:.c=.o)))
-HEREDOCOBJ = $(addprefix $(OBJDIR), $(notdir $(HEREDOCSRC:.c=.o)))
 
 NAME = minishell
 
@@ -51,9 +46,9 @@ $(OBJDIR):
 	else mkdir $(OBJDIR); \
 	fi
 
-$(NAME): $(HELPEROBJ) $(DEBUGOBJ) $(HEREDOCOBJ) $(d) $(OBJ)
+$(NAME): $(HELPEROBJ) $(DEBUGOBJ) $(d) $(OBJ)
 	make -C $(LIBFTLIB)
-	cc $(OBJ) $(HELPEROBJ) $(HEREDOCOBJ) $(DEBUGOBJ) $(LIBFTA) -lreadline $(FLAGS) -o $(NAME)
+	cc $(OBJ) $(HELPEROBJ) $(DEBUGOBJ) $(LIBFTA) -lreadline $(FLAGS) -o $(NAME)
 
 $(OBJ): $(OBJDIR)%.o: $(SRCDIR)%.c
 		cc $(FLAGS) -c $< -o $@
@@ -61,11 +56,9 @@ $(HELPEROBJ): $(OBJDIR)%.o: $(SRCDIR)$(HELPERDIR)%.c
 		cc $(FLAGS) -c $< -o $@
 $(DEBUGOBJ): $(OBJDIR)%.o: $(SRCDIR)$(DEBUGDIR)%.c
 		cc $(FLAGS) -c $< -o $@
-$(HEREDOCOBJ): $(OBJDIR)%.o: $(SRCDIR)$(HEREDOCDIR)%.c
-		cc $(FLAGS) -c $< -o $@
 
 clean:
-	rm -f $(OBJ) $(HELPEROBJ) $(DEBUGOBJ) $(HEREDOCOBJ)
+	rm -f $(OBJ) $(HELPEROBJ) $(DEBUGOBJ)
 	if test -d $(OBJDIR); then echo $(OBJDIR) exists; fi
 
 

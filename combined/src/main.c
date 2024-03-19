@@ -6,15 +6,15 @@
 /*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/01 19:15:59 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/03/06 17:31:09 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/03/19 18:06:29 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
-int	g_signal;
+int	g_signal = 0;
 
-void	print_error(int code, char *err_msg)
+void	print_error(t_exit_code code, char *err_msg)
 {
 	ft_putstr_fd("minishell: ", 2);
 	if (code == ERROR)
@@ -58,17 +58,64 @@ void	clean_and_exit(t_exit_code code, t_buffer *buffer)
 		exit(code);
 }
 
+void	ctrl_c_handler(int signum)
+{
+	g_signal = 130;
+	printf("^C");
+}
+
+void	ctrl_backslash_handler(int signum)
+{
+	g_signal = 131;
+}
+
+void	ctrl_c_handler_inter(int signum)
+{
+	g_signal = 130;
+	ft_putstr_fd("\n", 1);
+	rl_replace_line("", 0);
+	rl_on_new_line();
+	rl_redisplay();
+}
+
+void	define_signals(t_buffer *buffer, t_sig_mode mode)
+{
+	if (mode == INTERACTIVE)
+	{
+		buffer->ctrl_c.sa_handler = ctrl_c_handler_inter;
+		buffer->ctrl_back_slash.sa_handler = SIG_IGN;
+	}
+	else if (mode == HEREDOC_PARENT)
+		buffer->ctrl_c.sa_handler = ctrl_c_handler;
+	else if (mode == HEREDOC_CHILD)
+		buffer->ctrl_c.sa_handler = SIG_DFL;
+	else if (mode == EXECUTION)
+	{
+		buffer->ctrl_c.sa_handler = ctrl_c_handler;
+		buffer->ctrl_back_slash.sa_handler = ctrl_backslash_handler;
+	}
+	if (sigaction(SIGINT, &buffer->ctrl_c, NULL) == -1)
+		clean_and_exit(FUNC_ERROR, buffer);
+	if (sigaction(SIGQUIT, &buffer->ctrl_back_slash, NULL) == -1)
+		clean_and_exit(FUNC_ERROR, buffer);
+}
+
 void	init_buffer(t_buffer *buffer)
 {
 	buffer->env_list = NULL;
 	buffer->lexer_list = NULL;
 	buffer->cmd_list = NULL;
+	buffer->lex_ptrs = NULL;
 	buffer->err_msg = NULL;
 	buffer->std_in = dup(STDIN_FILENO);
 	buffer->std_out = dup(STDOUT_FILENO);
 	buffer->exit_status = 0;
+	buffer->envp = NULL;
+	buffer->is_child = FALSE;
 	if (buffer->std_in == -1 || buffer->std_out == -1)
 		clean_and_exit(FUNC_ERROR, buffer);
+	ft_bzero(&buffer->ctrl_c, sizeof(buffer->ctrl_c));
+	ft_bzero(&buffer->ctrl_back_slash, sizeof(buffer->ctrl_back_slash));
 }
 
 void	free_array(char **array)
@@ -83,52 +130,19 @@ void	free_array(char **array)
 	free(array);
 }
 
-void ctrl_backslash_handler(int signum)
-{
-	rl_on_new_line();
-	rl_redisplay();
-}
-
-void ctrl_c_handler(int signum)
-{
-	g_signal = 130;
-	ft_putstr_fd("\n", 1);
-	rl_replace_line("", 1);
-	rl_on_new_line();
-	rl_redisplay();
-}
-
-void	init_signals()
-{
-	struct sigaction	ctrl_c;
-	struct sigaction	ctrl_back_slash;
-
-	g_signal = 0;
-	ft_memset(&ctrl_c, 0, sizeof(ctrl_c));
-	ctrl_c.sa_handler = ctrl_c_handler;
-	if (sigaction(SIGINT, &ctrl_c, NULL) == -1)
-	{
-		perror("sigaction");
-		exit(0);
-	}
-	ft_memset(&ctrl_back_slash, 0, sizeof(ctrl_back_slash));
-	ctrl_back_slash.sa_handler = ctrl_backslash_handler;
-	if (sigaction(SIGQUIT, &ctrl_back_slash, NULL) == -1)
-	{
-		perror("sigaction");
-		exit(0);
-	}
-}
-
-int	loop(t_buffer *buffer)
+void	loop(t_buffer *buffer)
 {
 	char	*line;
 
 	while (1)
 	{
-		line = readline("Minishell> ");
-		if (!line)
-			return (free(line), free_env_list(buffer), 1);
+		g_signal = 0;
+		define_signals(buffer, INTERACTIVE);
+		line = readline("minishell> ");
+		if (g_signal == 130)
+			buffer->exit_status = g_signal;
+		if (line == NULL)
+			clean_and_exit(FUNC_ERROR, buffer); // maybe should call 'exit'
 		else if (*line == '\0')
 		{
 			free(line);
@@ -139,23 +153,20 @@ int	loop(t_buffer *buffer)
 		// print_lex(buffer->lexer_list);
 		// printf("\n");
 		parser(&buffer->cmd_list, &buffer->lexer_list);
-		g_signal = 0;
+		buffer->exit_status = 0;
 		// print_cmd_lst(buffer->cmd_list);
 		executor(buffer);
-		free(line);
-		printf("Exit status: %d, signal: %d\n", buffer->exit_status, g_signal);
+		// printf("Exit status: %d\n", buffer->exit_status);
 		clean_and_exit(NOT_EXIT, buffer);
+		free(line);
 	}
-	return (0);
 }
 
 int	main(int argc, char *argv[], char *envp[])
 {
-	char		*input;
 	t_buffer	buffer;
 
 	init_buffer(&buffer);
-	init_signals();
 	if (argc > 1)
 		clean_and_exit(ERROR, &buffer);
 	(void)argv;

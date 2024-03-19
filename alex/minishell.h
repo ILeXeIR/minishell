@@ -6,7 +6,7 @@
 /*   By: alpetukh <alpetukh@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/01 19:36:19 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/03/18 20:06:33 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/03/19 17:21:19 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -113,7 +113,7 @@ typedef struct s_buffer
 	int					std_out;
 	int					exit_status; // $?
 	char				*err_msg;
-	t_lexer				**lex_ptrs; // Is it nessesary?
+	t_lexer				**lex_ptrs;
 	char				**envp;
 	t_bool				is_pipe; // Need it for "exit, cd, export, unset" builtins
 	t_bool				is_child; // Need it to delete heredoc files only in parent

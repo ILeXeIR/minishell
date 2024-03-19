@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   general_helpers.c                                  :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2024/02/16 09:53:09 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/03/03 17:24:40 by rverhoev         ###   ########.fr       */
+/*                                                        ::::::::            */
+/*   general_helpers.c                                  :+:    :+:            */
+/*                                                     +:+                    */
+/*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
+/*                                                   +#+                      */
+/*   Created: 2024/02/16 09:53:09 by rikverhoeve   #+#    #+#                 */
+/*   Updated: 2024/03/19 17:30:02 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -62,7 +62,8 @@ void	free_lex_ptrs(t_buffer *buffer)
 	i = 0;
 	while (lex_ptrs[i] != NULL)
 	{
-		if (lex_ptrs[i]->token_type == HEREDOC_RESOLVED)
+		if (buffer->is_child == FALSE \
+				&& lex_ptrs[i]->token_type == HEREDOC_RESOLVED)
 			unlink(lex_ptrs[i]->word);
 		if (lex_ptrs[i]->word != NULL)
 			free(lex_ptrs[i]->word);
