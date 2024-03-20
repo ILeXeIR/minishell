@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/16 16:21:13 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/03/20 16:47:38 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/03/20 19:06:09 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -246,14 +246,7 @@ void	check_command(t_buffer *buffer, int fd, char *command, char **cmd_args)
 		print_error(NOT_EXIT, command);
 }
 
-void	builtin_case(t_command	*cmd, t_lexer *arg_lst, t_buffer *buffer)
-{
-	// dprintf(2, "hello builtin chosen\n");
-	// g_signal = 0;
-	cmd->builtin(buffer, cmd, arg_lst->next);
-}
-
-pid_t	exec_command(t_lexer *lexer, t_command	*cmd, t_buffer *buffer, int pipefd_in)
+pid_t	exec_command(t_lexer *lexer_arg, t_command *cmd, t_buffer *buffer, int pipefd_in)
 {
 	char	*command;
 	char	**cmd_args;
@@ -261,14 +254,13 @@ pid_t	exec_command(t_lexer *lexer, t_command	*cmd, t_buffer *buffer, int pipefd_
 
 	if (cmd->builtin != NULL)
 	{
-		// dprintf(2, "builtin: %p, %p\n", (char *)buffer->cmd_list->builtin, buffer->cmd_list->builtin);
-		builtin_case(cmd, lexer, buffer);
+		cmd->builtin(buffer, lexer_arg->next);
 		return (-1);
 	}
 	cmd_args = NULL;
-	command = get_command(lexer->word, buffer);
+	command = get_command(lexer_arg->word, buffer);
 	if (command != NULL)
-		cmd_args = get_args_array(lexer);
+		cmd_args = get_args_array(lexer_arg);
 	check_command(buffer, pipefd_in, command, cmd_args);
 	if (buffer->exit_status == 0)
 		pid = exec_fork(buffer, pipefd_in, command, cmd_args);

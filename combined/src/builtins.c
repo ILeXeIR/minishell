@@ -6,13 +6,13 @@
 /*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/08 18:26:39 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/03/19 20:28:08 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/03/20 20:01:08 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
-int	get_exit_code(const char *str)
+int	atoi_exit_code(const char *str)
 {
 	int	res;
 	int	sign;
@@ -39,7 +39,7 @@ int	get_exit_code(const char *str)
 	return (res);
 }
 
-void	b_exit(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst)
+void	b_exit(t_buffer *buffer, t_lexer *arg_lst)
 {
 	if (buffer->is_pipe == FALSE)
 		ft_putstr_fd("exit\n", 2);
@@ -47,7 +47,7 @@ void	b_exit(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst)
 		clean_and_exit(SUCCESS, buffer);
 	else if (arg_lst == NULL)
 		return ;
-	buffer->exit_status = get_exit_code(arg_lst->word);
+	buffer->exit_status = atoi_exit_code(arg_lst->word);
 	if (buffer->exit_status == -1)
 	{
 		buffer->exit_status = 2;
@@ -77,21 +77,20 @@ static void	print_env_list(t_buffer *buffer, const char *format)
 	}
 }
 
-void	b_env(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst)
+void	b_env(t_buffer *buffer, t_lexer *arg_lst)
 {
+	char	**line;
+
 	(void)arg_lst;
-	print_env_list(buffer, "%s=%s\n");
+	line = buffer->envp;
+	while (*line != NULL)
+		printf("%s\n", *line++);
 }
 
-void	b_pwd(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst)
+void	b_pwd(t_buffer *buffer, t_lexer *arg_lst)
 {
 	char	cwd[PATH_MAX];
 
-	if (arg_lst != NULL)
-	{
-		printf("b_pwd: too many arguments\n");
-		return ;
-	}
 	(void)buffer;
 	(void)arg_lst;
 	if (getcwd(cwd, PATH_MAX) != NULL)
@@ -146,7 +145,7 @@ int	try_to_build_new_path(t_buffer *buffer, char	*env_str, char	**new_path)
 	return (SUCCESS);
 }
 
-void	b_cd(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst)
+void	b_cd(t_buffer *buffer, t_lexer *arg_lst)
 {
 	char	*new_path;
 	char	old_path[PATH_MAX];
@@ -188,47 +187,40 @@ void	b_cd(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst)
 	change_env_pwds(buffer, old_path, cur_path);
 }
 
-static int	check_newline_flag(char *word)
+t_bool	is_n_option(char *str)
 {
-	int	i;
-
-	i = 0;
-	if (word[i++] != '-')
-		return (1);
-	while (word[i] == 'n')
-		i++;
-	if (word[i] != '\0')
-		return (1);
-	return (0);
+	if (*str++ != '-')
+		return (FALSE);
+	while (*str == 'n')
+		str++;
+	if (*str == '\0')
+		return (TRUE);
+	return (FALSE);
 }
 
-void	b_echo(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst)
+void	b_echo(t_buffer *buffer, t_lexer *arg_lst)
 {
-	int	new_line;
+	t_bool	n_option;
 
-	new_line = 1;
-	if (arg_lst == NULL)
+	(void)buffer;
+	n_option = FALSE;
+	while (arg_lst != NULL && is_n_option(arg_lst->word) == TRUE)
 	{
-		printf("\n");
-		return ;
-	}
-	while (check_newline_flag(arg_lst->word) == 0)
-	{
-		new_line = 0;
-		arg_lst = arg_lst->next;		
-	}
-	while (arg_lst != NULL && arg_lst->word != NULL)
-	{
-		printf("%s", arg_lst->word);
-		if (arg_lst->word != NULL && arg_lst->next != NULL)
-			printf(" ");
+		n_option = TRUE;
 		arg_lst = arg_lst->next;
 	}
-	if (new_line == 1)
+	while (arg_lst != NULL)
+	{
+		printf("%s", arg_lst->word);
+		arg_lst = arg_lst->next;
+		if (arg_lst != NULL)
+			printf(" ");
+	}
+	if (n_option == FALSE)
 		printf("\n");
 }
 
-void	b_unset(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst)
+void	b_unset(t_buffer *buffer, t_lexer *arg_lst)
 {
 	while (arg_lst != NULL && arg_lst->word != NULL)
 	{
@@ -240,7 +232,7 @@ void	b_unset(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst)
 /*
 	give arg_list->next to function
 */
-void	b_export(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst)
+void	b_export(t_buffer *buffer, t_lexer *arg_lst)
 {
 	char		*key;
 	char		*value;

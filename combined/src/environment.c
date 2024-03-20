@@ -6,7 +6,7 @@
 /*   By: alpetukh <alpetukh@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/13 18:27:56 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/03/19 17:34:42 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/03/20 18:27:42 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -159,7 +159,8 @@ int	get_env_list_len(t_env *env)
 	i = 0;
 	while (env != NULL)
 	{
-		i++;
+		if (env->value != NULL)
+			i++;
 		env = env->next;
 	}
 	return (i);
@@ -169,7 +170,6 @@ void	get_envp_array(t_buffer *buffer)
 {
 	t_env	*env;
 	int		len;
-	int		i;
 
 	if (buffer->envp != NULL)
 		free(buffer->envp);
@@ -178,11 +178,11 @@ void	get_envp_array(t_buffer *buffer)
 	buffer->envp = (char **)malloc((len + 1) * sizeof(char *));
 	if (buffer->envp == NULL)
 		clean_and_exit(MALLOC_ERROR, buffer);
-	buffer->envp[len] = NULL;
-	i = 0;
+	buffer->envp[len--] = NULL;
 	while (env != NULL)
 	{
-		buffer->envp[i++] = env->string;
+		if (env->value != NULL)
+			buffer->envp[len--] = env->string;
 		env = env->next;
 	}
 }

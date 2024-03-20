@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f      +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/01 19:36:19 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/03/19 20:25:10 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/03/20 19:04:43 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -131,13 +131,13 @@ void	print_error(int code, char *err_msg);
 void	clean_and_exit(t_exit_code code, t_buffer *buffer);
 void	define_signals(t_buffer *buffer, t_sig_mode mode);
 
-void		b_exit(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst);
-void		b_env(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst);
-void		b_pwd(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst);
-void		b_cd(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst);
-void		b_echo(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst);
-void		b_unset(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst);
-void		b_export(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst);
+void	b_exit(t_buffer *buffer, t_lexer *arg_lst);
+void	b_env(t_buffer *buffer, t_lexer *arg_lst);
+void	b_pwd(t_buffer *buffer, t_lexer *arg_lst);
+void	b_cd(t_buffer *buffer, t_lexer *arg_lst);
+void	b_echo(t_buffer *buffer, t_lexer *arg_lst);
+void	b_unset(t_buffer *buffer, t_lexer *arg_lst);
+void	b_export(t_buffer *buffer, t_lexer *arg_lst);
 
 void	add_new_env(t_buffer *buffer, char *key, char *value, char *env_str);
 t_env	*get_env(t_buffer *buffer, char *key);
