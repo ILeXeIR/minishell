@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/16 16:21:13 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/03/19 20:47:56 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/03/20 16:47:38 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -259,7 +259,7 @@ pid_t	exec_command(t_lexer *lexer, t_command	*cmd, t_buffer *buffer, int pipefd_
 	char	**cmd_args;
 	pid_t	pid;
 
-	if (buffer->cmd_list->builtin != NULL)
+	if (cmd->builtin != NULL)
 	{
 		// dprintf(2, "builtin: %p, %p\n", (char *)buffer->cmd_list->builtin, buffer->cmd_list->builtin);
 		builtin_case(cmd, lexer, buffer);
