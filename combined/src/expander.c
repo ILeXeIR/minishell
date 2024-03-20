@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/21 13:26:29 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/03/18 17:13:33 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/03/20 14:54:38 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -164,41 +164,6 @@ void	exec_ls(char *path, t_fds *fd)
 	execve("/bin/ls", args, NULL);
 }
 
-void	read_ls_out(t_fds *fd, t_quotes_part	**ls_lst, pid_t	p)
-{
-	close(fd->fd_out);
-	printf("___________\n");
-
-	while (1)
-	{
-		char *tmp_str = get_next_line(fd->fd_in, 0);
-		int j = 0;
-		if (tmp_str != NULL)
-		{
-			while (tmp_str[j] != '\n')
-			{
-				j++;
-			}
-			tmp_str[j] = '\0';
-		}
-		if (tmp_str == NULL)
-			break;
-		strpart_lstadd_back(ls_lst, strpart_lstnew(tmp_str, 0));
-	}
-	close(fd->fd_in);
-	int status;
-	waitpid(p, &status, 0);
-	t_quotes_part	*node;
-
-	node = *ls_lst;
-	while (node != NULL)
-	{
-		printf("%s\n", node->part);
-		node = node->next;
-	}
-	printf("___________\n");
-}
-
 typedef	struct s_asterix_pattern
 {
 	char	*match_pre_asterix;
@@ -206,30 +171,42 @@ typedef	struct s_asterix_pattern
 	int		type;
 } t_asterix_pattern;
 
-
-void	determine_current_pattern(int 	*i, char *wildcard_str, t_asterix_pattern *pattern)
+void	determine_current_pattern(char *wildcard_str, t_asterix_pattern *pattern, t_buffer *buffer)
 {
-	int		start;
-	int		len;
+	int	start;
+	int	len;
+	int	i;
 
-	start = *i;
-	pattern->type = FILE_TYPE;
-	while (wildcard_str[*i] != '*' && wildcard_str[*i] != '\0')
-		(*i)++;
-	len = *i - start;
-	pattern->match_pre_asterix = ft_substr(wildcard_str, start, len);
-	while (wildcard_str[*i] == '*')
-		(*i)++;
-	start = *i;
-	while (wildcard_str[*i] != '\0' && wildcard_str[*i] != '\'')
-		(*i)++;
-	len = *i - start;
-	if (wildcard_str[*i] == '\'')
+	i = 0;
+	if (wildcard_str[i] == '\'')
 	{
-		pattern->type = DIRECTORY_TYPE;
-		(*i)++;
+		pattern->type = ABSOLUTE_DIRECTORY_PATTERN;
+		return ;
+	}
+	pattern->type = ONLY_CURRENT_DIRECTORY_PATTERN;
+	while (wildcard_str[i] != '*' && wildcard_str[i] != '\0')
+		(i)++;
+	len = i - 0;
+	pattern->match_pre_asterix = ft_substr(wildcard_str, 0, len);
+	if (!pattern->match_pre_asterix && len != 0)
+		clean_and_exit(MALLOC_ERROR, buffer);
+	while (wildcard_str[i] == '*')
+		(i)++;
+	start = i;
+	while (wildcard_str[i] != '\0' && wildcard_str[i] != '\'')
+		(i)++;
+	len = i - start;
+	if (wildcard_str[i] == '\'')
+	{
+		pattern->type = MULTI_DIRECTORY_PATTERN;
+		(i)++;
 	}
 	pattern->match_post_asterix = ft_substr(wildcard_str, start, len);
+	if (!pattern->match_post_asterix && len != 0)
+	{
+		free(pattern->match_pre_asterix);
+		clean_and_exit(MALLOC_ERROR, buffer);
+	}
 }
 
 int	scan_post_asterix(int	start, t_quotes_part	*ls_current, t_asterix_pattern	*pattern)
@@ -265,72 +242,105 @@ int	scan_pre_asterix(int	start, t_quotes_part	*ls_current, t_asterix_pattern	*pa
 	return (MATCHING);
 }
 
-int	check_for_matching(t_quotes_part	*ls_current, t_asterix_pattern	*pattern)
+/**
+ * read content of current directory and store it in linkedlist
+ * 
+*/
+void	read_current_directory_into_list(t_quotes_part	**content_list, t_buffer *buffer)
+{
+	char			*current_dir_of_process;
+	struct dirent	*dir_data;
+	DIR				*dir_stream;
+
+	current_dir_of_process = (char *)malloc(sizeof(char) * PATH_MAX);
+	if (!current_dir_of_process)
+		clean_and_exit(MALLOC_ERROR, buffer);
+	getcwd(current_dir_of_process, PATH_MAX);
+	if (!current_dir_of_process)
+		clean_and_exit(FUNC_ERROR, buffer);
+	dir_stream = opendir(current_dir_of_process);
+	dir_data = readdir(dir_stream);
+	while (dir_data)
+	{
+		strpart_lstadd_back(content_list, strpart_lstnew(dir_data->d_name, 0));
+		dir_data = readdir(dir_stream);
+	}
+	closedir(dir_stream);
+}
+
+t_expand_code	check_for_matching(t_quotes_part	*current_ls_node, t_asterix_pattern	*pattern)
 {
 	int	i;
 
 	i = 0;
-	// printf("\npre: %s\t", pattern->match_pre_asterix);
-	// printf("part %s \t", ls_current->part);
-	if (scan_pre_asterix(0, ls_current, pattern) != MATCHING)
+	// printf("\npre: %p\t", pattern->match_pre_asterix);
+	// printf("part %p \t", ls_current->part);
+	if (scan_pre_asterix(0, current_ls_node, pattern) != MATCHING)
 		return (NOT_MATCHING);
-	while (ls_current->part[i] != '\0')
+	while (current_ls_node->part[i] != '\0')
 	{
-		// printf("post: %s\t", pattern->match_post_asterix);
-		if (scan_post_asterix(i, ls_current, pattern) == MATCHING)
+		// printf("post: %p\t", pattern->match_post_asterix);
+		if (scan_post_asterix(i, current_ls_node, pattern) == MATCHING)
 			return (MATCHING);
 		i++;
 	}
 	return (NOT_MATCHING);
 }
 
-int	store_matching_list(t_quotes_part	**ls_lst, t_asterix_pattern	*pattern, t_buffer *buffer, char *wildcard_index_str, char *base_path)
+
+void	store_matching_list_in_str(t_quotes_part	*latest_part, t_asterix_pattern	 *pattern
+						, t_quotes_part		**content_list, t_buffer *buffer)
 {
-	t_quotes_part	*ls_current;
+	t_quotes_part	*current_ls_node;
+	char 			*expanded_str;
+	char			*temp_str;
 
-	ls_current = *ls_lst;
-	while (ls_current != NULL)
+	current_ls_node = *content_list;
+	expanded_str = NULL;
+	while (current_ls_node != NULL)
 	{
-		if (check_for_matching(ls_current, pattern) == MATCHING)
+		if (check_for_matching(current_ls_node, pattern) == MATCHING)
 		{
-			printf("%s\t", ls_current->part);
-			if (ls_current->type == DIRECTORY_TYPE)
+			if (expanded_str == NULL)
+				expanded_str = ft_strdup(current_ls_node->part);
+			else
 			{
-				printf("directory recursive:");
-				char *new_ls_path;
-
-				new_ls_path = ft_strjoin_v2(base_path, ls_current->part);
-				expand_wildcard(wildcard_index_str, buffer, new_ls_path);
+				temp_str = ft_strdup(expanded_str);
+				free(expanded_str);
+				expanded_str = ft_strjoin_v2(temp_str, " ");
+				free(temp_str);
+				temp_str = ft_strdup(expanded_str);
+				free(expanded_str);
+				expanded_str = ft_strjoin_v2(temp_str, current_ls_node->part);
+				free(temp_str);
 			}
 		}
-		ls_current = ls_current->next;
+		printf("\nnew expanded: %s\n\n", expanded_str);
+		// printf("part = %s\n", current_ls_node->part);
+		current_ls_node = current_ls_node->next;
 	}
-	return (0);
+	if (expanded_str != NULL)
+	{
+		// free(latest_part->part);
+		latest_part->part = expanded_str;
+	}
 }
 
-void	expand_wildcard(char	*wildcard_str, t_buffer *buffer, char *base_path)
+
+void	expand_wildcard(t_quotes_part	*latest_part, char	*wildcard_str, t_buffer *buffer)
 {
-	int				fd_arr_pipe[2];
-	t_fds			fd;
-	t_quotes_part	*ls_lst;
-
-	ls_lst = NULL;
-	pipe(fd_arr_pipe);
-	fd.fd_in = fd_arr_pipe[0];
-	fd.fd_out = fd_arr_pipe[1];
-	pid_t	p;
-	int		i;
-
-	i = 0;
-	p = fork();
-	if (p == 0)
-		exec_ls(base_path, &fd);
-	else
-		read_ls_out(&fd, &ls_lst, p);
 	t_asterix_pattern	pattern;
-	determine_current_pattern(&i, wildcard_str, &pattern);
-	store_matching_list(&ls_lst, &pattern, buffer, &wildcard_str[i], base_path);
-	// printf("hello\n");
+	t_quotes_part		*content_list;
+
+	content_list = NULL;
+	determine_current_pattern(wildcard_str, &pattern, buffer);
+	free(wildcard_str);
+	if (pattern.type != ONLY_CURRENT_DIRECTORY_PATTERN)
+		return ;
+	read_current_directory_into_list(&content_list, buffer);
+	store_matching_list_in_str(latest_part, &pattern, &content_list, buffer);
+
+	printf("\nnew expanded: %s\n\n", latest_part->part);
 	// if (pattern.match_pre_asterix != NULL)
 	// 	printf("%s\n", pattern.match_pre_asterix);
 	// if (pattern.match_pre_asterix != NULL)
@@ -346,12 +356,12 @@ void	scan_and_try_wildcard(t_quotes_part	*latest_part, t_buffer *buffer)
 	asterix_or_dir_found = 0;
 	while (latest_part->part[i] != '\0')
 	{
-		if (latest_part->part[i] == '*' || latest_part->part[i] == '/')
+		if (latest_part->part[i] == '*')
 			asterix_or_dir_found = 1;
 		i++;
 	}
 	if (asterix_or_dir_found)
-		expand_wildcard(ft_strdup(latest_part->part), buffer, NULL);
+		expand_wildcard(latest_part, ft_strdup(latest_part->part), buffer);
 }
 
 void	try_expander(t_quotes_part **str_part_lst, t_buffer *buffer)
@@ -367,7 +377,7 @@ void	try_expander(t_quotes_part **str_part_lst, t_buffer *buffer)
 	if (latest_part->type == SINGLE_QUOTE)
 		return ;
 	i = 0;
-	// scan_and_try_wildcard(latest_part, buffer);
+	scan_and_try_wildcard(latest_part, buffer);
 	while (latest_part->part[i] != '\0')
 	{
 		if (latest_part->part[i] == '~' && i == 0)

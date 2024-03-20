@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   minishell.h                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/01 19:36:19 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/03/18 08:45:21 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/03/20 13:42:36 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -27,6 +27,15 @@
 # include "gnl/get_next_line.h"
 # include "debug_functions/debug.h"
 # include "heredoc/heredoc.h"
+#include <sys/types.h>
+#include <dirent.h>
+#include <unistd.h>
+#include <stdio.h>
+#include <linux/limits.h>
+#include <stdlib.h>
+#include <string.h>
+#include <errno.h>
+#include <sys/stat.h>
 # define END -10 // What is it?
 # define ALLOCFAIL -11 // What is it?
 # define SYNTAX_ERROR 2
@@ -44,8 +53,9 @@ typedef enum e_expand_code
 	NOT_EXPANDED,
 	NOT_MATCHING,
 	MATCHING,
-	DIRECTORY_TYPE,
-	FILE_TYPE
+	ONLY_CURRENT_DIRECTORY_PATTERN,
+	MULTI_DIRECTORY_PATTERN,
+	ABSOLUTE_DIRECTORY_PATTERN
 }	t_expand_code;
 
 typedef enum e_token_type

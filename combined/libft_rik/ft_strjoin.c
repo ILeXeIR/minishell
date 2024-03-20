@@ -12,6 +12,11 @@
 
 #include "libft.h"
 
+
+/**
+ * if s1 is NULL, builds new copy of s2 and returns it
+ * otherwise if both exists, s2 concatenates on s1
+*/
 char	*ft_strjoin_v2(char const *s1, char const *s2)
 {
 	char			*strjoined;
