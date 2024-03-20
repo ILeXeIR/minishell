@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   expander.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/21 13:26:29 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/03/20 14:54:38 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/03/20 20:58:44 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -242,9 +242,96 @@ int	scan_pre_asterix(int	start, t_quotes_part	*ls_current, t_asterix_pattern	*pa
 	return (MATCHING);
 }
 
+int	linked_list_size(t_quotes_part	*node)
+{
+	int	size;
+
+	if (node == NULL)
+		return (0);
+	size = 1;
+	// printf("_______________\n");
+	while (node != NULL)
+	{
+		// printf("%p, %s\n", node, node->part);
+		node = node->next;
+		size++;
+	}
+	// printf("_______________\n");
+	return (size);
+}
+
+t_quotes_part	*swap(t_quotes_part *p1, t_quotes_part *p2)
+{
+	t_quotes_part	*tmp;
+
+	tmp = p2->next;
+	p2->next = p1;
+	p1->next = tmp;
+	return (p2);
+}
+
+#define A_IS_SMALLER 0
+#define A_IS_BIGGER 1
+
+int	alpha_compare(unsigned char value_A, unsigned char value_B)
+{
+	if ((value_A >= 'A' && value_A <= 'Z') && (value_B >= 'a' && value_B <= 'z'))
+	{
+		value_A += 32;
+		if (value_A == value_B)
+			return (A_IS_SMALLER);
+	}
+	else if ((value_A >= 'a' && value_A <= 'z') && (value_B >= 'A' && value_B <= 'Z'))
+	{
+		value_B += 32;
+		if (value_A == value_B)
+			return (A_IS_BIGGER);
+	}
+	if (value_A > value_B)
+		return (A_IS_BIGGER);
+	else
+		return (A_IS_SMALLER);
+}
+
+/**
+ * Bubble sort:
+ * moves head_placeholder along the list (size - 2) amount of times
+ * swap if neccecary
+ * reset head_placehodler to actual list head and repeat process
+*/
+void sort_linked_list_alphabetical(t_quotes_part	**content_list)
+{
+	t_quotes_part	**head_placeholder;
+	const int		size = linked_list_size(*content_list);
+	int				i;
+	int				j;
+
+	i = 0;
+	while (i < size - 1)
+	{
+		head_placeholder = content_list;
+		j = 0;
+		while (j < size - 2)
+		{
+			if (alpha_compare((*head_placeholder)->part[0],
+				(*head_placeholder)->next->part[0]) == A_IS_BIGGER)
+			{
+				t_quotes_part *p1 = *head_placeholder;
+				t_quotes_part *p2 = p1->next;
+				*head_placeholder = swap(p1, p2);
+			}
+			j++;
+			head_placeholder = &(*head_placeholder)->next;
+		}
+		i++;
+	}
+}
+// printf("p1 = %p, %s\n", p1, p1->part);
+// printf("p2 = %p, %s\n", p2, p2->part);
+
 /**
  * read content of current directory and store it in linkedlist
- * 
+ * sort list in alphabetical order
 */
 void	read_current_directory_into_list(t_quotes_part	**content_list, t_buffer *buffer)
 {
@@ -262,13 +349,15 @@ void	read_current_directory_into_list(t_quotes_part	**content_list, t_buffer *bu
 	dir_data = readdir(dir_stream);
 	while (dir_data)
 	{
-		strpart_lstadd_back(content_list, strpart_lstnew(dir_data->d_name, 0));
+		if (ft_strcmp(dir_data->d_name, "..") != 0 && ft_strcmp(dir_data->d_name, ".") != 0)
+			strpart_lstadd_back(content_list, strpart_lstnew(ft_strdup(dir_data->d_name), 0));
 		dir_data = readdir(dir_stream);
 	}
+	sort_linked_list_alphabetical(content_list);
 	closedir(dir_stream);
 }
 
-t_expand_code	check_for_matching(t_quotes_part	*current_ls_node, t_asterix_pattern	*pattern)
+t_wildcard_code	check_for_matching(t_quotes_part	*current_ls_node, t_asterix_pattern	*pattern)
 {
 	int	i;
 
@@ -287,81 +376,86 @@ t_expand_code	check_for_matching(t_quotes_part	*current_ls_node, t_asterix_patte
 	return (NOT_MATCHING);
 }
 
-
-void	store_matching_list_in_str(t_quotes_part	*latest_part, t_asterix_pattern	 *pattern
-						, t_quotes_part		**content_list, t_buffer *buffer)
+t_wildcard_code	store_matching_list_in_str(t_asterix_pattern	 *pattern
+				, t_quotes_part		**content_list, t_buffer *buffer)
 {
 	t_quotes_part	*current_ls_node;
 	char 			*expanded_str;
 	char			*temp_str;
+	t_wildcard_code	matching_status;
 
+	matching_status = NOT_MATCHING;
 	current_ls_node = *content_list;
 	expanded_str = NULL;
 	while (current_ls_node != NULL)
 	{
 		if (check_for_matching(current_ls_node, pattern) == MATCHING)
 		{
-			if (expanded_str == NULL)
-				expanded_str = ft_strdup(current_ls_node->part);
-			else
-			{
-				temp_str = ft_strdup(expanded_str);
-				free(expanded_str);
-				expanded_str = ft_strjoin_v2(temp_str, " ");
-				free(temp_str);
-				temp_str = ft_strdup(expanded_str);
-				free(expanded_str);
-				expanded_str = ft_strjoin_v2(temp_str, current_ls_node->part);
-				free(temp_str);
-			}
+			// if (expanded_str == NULL)
+			// 	expanded_str = ft_strdup(current_ls_node->part);
+			// else
+			// {
+			// 	temp_str = ft_strdup(expanded_str);
+			// 	free(expanded_str);
+			// 	expanded_str = ft_strjoin_v2(temp_str, " ");
+			// 	free(temp_str);
+			// 	temp_str = ft_strdup(expanded_str);
+			// 	free(expanded_str);
+			// 	expanded_str = ft_strjoin_v2(temp_str, current_ls_node->part);
+			// 	free(temp_str);
+			// }
+			// printf("%s\n", current_ls_node->part);
+			lex_lstadd_back(&buffer->lexer_list, lex_lstnew(ft_strdup(current_ls_node->part), WORD));
+			matching_status = MATCHING;
 		}
-		printf("\nnew expanded: %s\n\n", expanded_str);
-		// printf("part = %s\n", current_ls_node->part);
 		current_ls_node = current_ls_node->next;
 	}
-	if (expanded_str != NULL)
-	{
-		// free(latest_part->part);
-		latest_part->part = expanded_str;
-	}
+	// if (expanded_str != NULL)
+	// {
+	// 	free(latest_part->part);
+	// 	latest_part->part = expanded_str;
+	// }
+	return (matching_status);
 }
 
-
-void	expand_wildcard(t_quotes_part	*latest_part, char	*wildcard_str, t_buffer *buffer)
+t_wildcard_code	expand_wildcard(char	*wildcard_str, t_buffer *buffer)
 {
 	t_asterix_pattern	pattern;
 	t_quotes_part		*content_list;
 
 	content_list = NULL;
 	determine_current_pattern(wildcard_str, &pattern, buffer);
-	free(wildcard_str);
 	if (pattern.type != ONLY_CURRENT_DIRECTORY_PATTERN)
-		return ;
+		return (NOT_MATCHING);
 	read_current_directory_into_list(&content_list, buffer);
-	store_matching_list_in_str(latest_part, &pattern, &content_list, buffer);
-
-	printf("\nnew expanded: %s\n\n", latest_part->part);
+	if (store_matching_list_in_str(&pattern, &content_list, buffer) == MATCHING)
+		return (MATCHING);
+	else
+		return (NOT_MATCHING);
+	// printf("\nnew expanded: %s\n\n", latest_part->part);
 	// if (pattern.match_pre_asterix != NULL)
 	// 	printf("%s\n", pattern.match_pre_asterix);
 	// if (pattern.match_pre_asterix != NULL)
 	// 	printf("%s\n", pattern.match_post_asterix);
 }
 
-void	scan_and_try_wildcard(t_quotes_part	*latest_part, t_buffer *buffer)
+t_wildcard_code	scan_and_try_wildcard(char *total_expanded_str, t_buffer *buffer)
 {
 	int	i;
 	int	asterix_or_dir_found;
 
 	i = 0;
 	asterix_or_dir_found = 0;
-	while (latest_part->part[i] != '\0')
+	while (total_expanded_str[i] != '\0')
 	{
-		if (latest_part->part[i] == '*')
+		if (total_expanded_str[i] == '*')
 			asterix_or_dir_found = 1;
 		i++;
 	}
 	if (asterix_or_dir_found)
-		expand_wildcard(latest_part, ft_strdup(latest_part->part), buffer);
+		return (expand_wildcard(total_expanded_str, buffer));
+	else
+		return (NOT_MATCHING);
 }
 
 void	try_expander(t_quotes_part **str_part_lst, t_buffer *buffer)
@@ -377,17 +471,14 @@ void	try_expander(t_quotes_part **str_part_lst, t_buffer *buffer)
 	if (latest_part->type == SINGLE_QUOTE)
 		return ;
 	i = 0;
-	scan_and_try_wildcard(latest_part, buffer);
 	while (latest_part->part[i] != '\0')
 	{
 		if (latest_part->part[i] == '~' && i == 0)
 		{
-			// printf("hello\n");
 			expand_home(&i, latest_part, buffer);
 		}
 		else if (latest_part->part[i] == '$' && check_char_after_dollar(latest_part->part[i + 1]) == 0)
 		{
-			// printf("hello\n");
 			build_expanded_part(&i, latest_part, buffer);
  		}
 		else

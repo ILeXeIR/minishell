@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   minishell.h                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/01 19:36:19 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/03/20 13:42:36 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/03/20 20:52:14 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -50,13 +50,17 @@ typedef enum e_bool
 typedef enum e_expand_code
 {
 	EXPANDED,
-	NOT_EXPANDED,
+	NOT_EXPANDED
+}	t_expand_code;
+
+typedef enum e_wildcard_code
+{
 	NOT_MATCHING,
 	MATCHING,
 	ONLY_CURRENT_DIRECTORY_PATTERN,
 	MULTI_DIRECTORY_PATTERN,
 	ABSOLUTE_DIRECTORY_PATTERN
-}	t_expand_code;
+}	t_wildcard_code;
 
 typedef enum e_token_type
 {
@@ -157,12 +161,12 @@ int		get_key_value(char *str, char **key, char **value);
 void	executor(t_buffer *buffer);
 
 // Rik's functions
-int		lexer(char *line, t_buffer *buffer);
-
-char	*join_strparts(t_quotes_part *str_part_lst, t_buffer *buffer);
-int		strpart_strlen(t_quotes_part *cur_str_part);
-int		try_noquotes_str(char *line, int *i, t_quotes_part **str_part_lst);
-int		try_quotes_str(char *line, int *i, t_quotes_part **str_part_lst);
+int				lexer(char *line, t_buffer *buffer);
+t_wildcard_code	scan_and_try_wildcard(char *total_expanded_str, t_buffer *buffer);
+char			*join_strparts(t_quotes_part *str_part_lst, t_buffer *buffer);
+int				strpart_strlen(t_quotes_part *cur_str_part);
+int				try_noquotes_str(char *line, int *i, t_quotes_part **str_part_lst);
+int				try_quotes_str(char *line, int *i, t_quotes_part **str_part_lst);
 
 t_lexer	**save_lex_ptrs(t_lexer *lexer);
 t_lexer	*lex_lstnew(char *word, int token);

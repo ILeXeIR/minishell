@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   lexer.c                                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/08 15:13:48 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/03/18 10:51:31 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/03/20 20:55:04 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -47,8 +47,10 @@ static void	try_word(int *start, char *line, int	*i, t_buffer *buffer)
 		total_str = join_strparts(str_part_lst, buffer);
 		if (!total_str)
 			return ;
-		lex_lstadd_back(&buffer->lexer_list, lex_lstnew(total_str, WORD));
+		if (scan_and_try_wildcard(total_str, buffer) != MATCHING)
+			lex_lstadd_back(&buffer->lexer_list, lex_lstnew(ft_strdup(total_str), WORD));
 		clear_part_lst(str_part_lst);
+		free(total_str);
 	}
 	while (line[*i] == ' ')
 		(*i)++;
