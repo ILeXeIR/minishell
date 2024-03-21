@@ -15,7 +15,8 @@ SRC = $(addprefix $(SRCDIR), main.c \
 	environment.c \
 	executor.c \
 	expander.c \
-	builtins.c)
+	builtins.c \
+	wildcard.c)
 HELPERSRC = $(addprefix $(SRCDIR), $(addprefix $(HELPERDIR), \
 	general_helpers.c \
 	lexer_helper_functions.c \
