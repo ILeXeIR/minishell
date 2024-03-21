@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   executor.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/16 16:21:13 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/03/17 16:51:38 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/03/21 15:44:13 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -46,7 +46,7 @@ int	check_infile(t_lexer *lexer)
 
 int	set_input(t_lexer *lexer_in, t_buffer *buffer, int fd_in)
 {
-	int		flag;
+	int	flag;
 
 	if (lexer_in == NULL && fd_in > 0)
 		replace_std_fd(fd_in, STDIN_FILENO, buffer);
@@ -64,74 +64,16 @@ int	set_input(t_lexer *lexer_in, t_buffer *buffer, int fd_in)
 	return (flag);
 }
 
-// char	*open_tempfile(int *fd, int i, t_buffer *buffer)
-// {
-// 	char	*num;
-// 	char	*filename;
-
-// 	num = ft_itoa(i);
-// 	if (num == NULL)
-// 		clean_and_exit(MALLOC_ERROR, buffer);
-// 	filename = ft_strjoin(".heredoc_", num);
-// 	free(num);
-// 	if (filename == NULL)
-// 		clean_and_exit(MALLOC_ERROR, buffer);
-// 	*fd = open(filename, O_WRONLY | O_CREAT | O_TRUNC, 0644);
-// 	if (*fd != -1)
-// 		return (filename);
-// 	free(filename);
-// 	clean_and_exit(TEMPFILE_ERROR, buffer);
-// 	return (NULL);
-// }
-
-// void	open_heredoc(t_lexer *lexer_hd, t_buffer *buffer, int i)
-// {
-// 	char	*input;
-// 	int		fd;
-// 	char	*filename;
-
-// 	fd = -1;
-// 	if (lexer_hd->next == NULL)
-// 		filename = open_tempfile(&fd, i, buffer);
-// 	input = readline("> ");
-// 	while (input != NULL && ft_strcmp(input, lexer_hd->word) != 0)
-// 	{
-// 		if (fd != -1)
-// 			ft_putendl_fd(input, fd);
-// 		free(input);
-// 		input = readline("> ");
-// 	}
-// 	if (fd != -1)
-// 	{
-// 		close(fd);
-// 		free(lexer_hd->word);
-// 		lexer_hd->word = filename;
-// 		lexer_hd->token_type = HEREDOC_RESOLVED;
-// 	}
-// 	if (input == NULL)
-// 		clean_and_exit(MALLOC_ERROR, buffer);
-// 	free(input);
-// }
-
-void	resolve_heredocs(t_buffer *buffer)
+void	get_last_child_status(pid_t pid, t_buffer *buffer)
 {
-	t_command	*cmd;
-	t_lexer		*lexer_in;
-	int			i;
+	int	status;
 
-	cmd = buffer->cmd_list;
-	i = 1;
-	while (cmd != NULL)
-	{
-		lexer_in = cmd->in_lst;
-		while (lexer_in != NULL)
-		{
-			// if (lexer_in->token_type == HEREDOC)
-			// 	open_heredoc(lexer_in, buffer, i++);
-			lexer_in = lexer_in->next;
-		}
-		cmd = cmd->next;
-	}
+	while (waitpid(pid, &status, 0) == -1 && errno == EINTR)
+		continue ;
+	if (WIFEXITED(status))
+		buffer->exit_status = WEXITSTATUS(status);
+	else if (WIFSIGNALED(status))
+		buffer->exit_status = 128 + WTERMSIG(status);
 }
 
 int	open_outfile(t_lexer *lexer, t_buffer *buffer)
@@ -249,56 +191,84 @@ char	**get_args_array(t_lexer *lexer)
 	return (cmd_args);
 }
 
-void	builtin_case(t_command	*cmd, t_lexer *arg_lst, t_buffer *buffer)
+pid_t	exec_fork(t_buffer *buffer, int fd, char *command, char **cmd_args)
 {
-	// dprintf(2, "hello builtin chosen\n");
-	// g_signal = 0;
-	cmd->builtin(buffer, cmd, arg_lst->next);
+	pid_t	pid;
+
+	pid = fork();
+	if (pid <= 0 && fd > 0)
+		close(fd);
+	if (pid == 0)
+	{
+		buffer->is_child = TRUE;
+		execve(command, cmd_args, buffer->envp);
+	}
+	return (pid);
 }
 
-pid_t	exec_command(t_lexer *lexer, t_command	*cmd, t_buffer *buffer, int pipefd_in)
+void	check_command(t_buffer *buffer, int fd, char *command, char **cmd_args)
+{
+	struct stat	file_info;
+
+	if (command == NULL || cmd_args == NULL)
+	{
+		if (command != NULL)
+			free(command);
+		if (fd > 0)
+			close(fd);
+		clean_and_exit(MALLOC_ERROR, buffer);
+	}
+	if (ft_strchr(command, '/') == NULL)
+	{
+		buffer->exit_status = 127;
+		ft_putstr_fd(*cmd_args, 2);
+		ft_putstr_fd(": command not found\n", 2);
+		return ;
+	}
+	if (stat(command, &file_info) < 0)
+	{
+		if (errno == EACCES)
+			buffer->exit_status = 126;
+		else
+			buffer->exit_status = 127;
+	}
+	else
+	{
+		if (S_ISDIR(file_info.st_mode))
+		{
+			errno = EISDIR;
+			buffer->exit_status = 126;
+		}
+		else if (access(command, X_OK) != 0)
+			buffer->exit_status = 126;
+	}
+	if (buffer->exit_status != 0)
+		print_error(NOT_EXIT, command);
+}
+
+pid_t	exec_command(t_lexer *lexer_arg, t_command *cmd, t_buffer *buffer, int pipefd_in)
 {
 	char	*command;
 	char	**cmd_args;
 	pid_t	pid;
 
-	// dprintf(2, "exec current cmd %s\n", cmd->arg_lst->word);
-	if (buffer->cmd_list->builtin != NULL)
+	if (cmd->builtin != NULL)
 	{
-		// dprintf(2, "builtin: %p, %p\n", (char *)buffer->cmd_list->builtin, buffer->cmd_list->builtin);
-		builtin_case(cmd, lexer, buffer);
+		cmd->builtin(buffer, lexer_arg->next);
 		return (-1);
 	}
 	cmd_args = NULL;
-	command = get_command(lexer->word, buffer);
+	command = get_command(lexer_arg->word, buffer);
 	if (command != NULL)
-		cmd_args = get_args_array(lexer);
-	if (command == NULL || cmd_args == NULL)
-	{
-		if (command != NULL)
-			free(command);
-		if (pipefd_in > 0)
-			close(pipefd_in);
-		clean_and_exit(MALLOC_ERROR, buffer);
-	}
-	if (access(command, F_OK) != 0)
-		buffer->exit_status = 127;
-	else if (access(command, X_OK) != 0)
-		buffer->exit_status = 126;
-	// dprintf(2, "exec current access from %s: %d\n", command, buffer->exit_status);
-	pid = fork();
-	if (pid <= 0 && pipefd_in > 0)
-	{
-		close(pipefd_in);
-	}
-	if (pid == 0)
-	{
-		execve(command, cmd_args, NULL);
-		buffer->err_msg = *cmd_args;
-	}
+		cmd_args = get_args_array(lexer_arg);
+	check_command(buffer, pipefd_in, command, cmd_args);
+	if (buffer->exit_status == 0)
+		pid = exec_fork(buffer, pipefd_in, command, cmd_args);
+	else
+		pid = 0;
 	free(command);
 	free(cmd_args);
-	if (pid <= 0)
+	if (pid <= 0 && buffer->exit_status == 0)
 		clean_and_exit(FUNC_ERROR, buffer);
 	return (pid);
 }
@@ -307,19 +277,19 @@ void	executor(t_buffer *buffer)
 {
 	t_command	*cmd;
 	int			pipefd[2];
-	int			status;
 	pid_t		pid;
 
-	// resolve_heredocs(buffer);
+	resolve_heredocs(buffer);
+	if (buffer->exit_status == 130)
+		return ;
+	define_signals(buffer, EXECUTION);
 	cmd = buffer->cmd_list;
-	if (cmd != NULL && cmd->next != 0)
+	if (cmd != NULL && cmd->next != NULL)
 		buffer->is_pipe = TRUE;
-	else
-		buffer->is_pipe = FALSE;
 	pipefd[0] = 0;
-	pid = 0;
 	while (cmd != NULL)
 	{
+		pid = 0;
 		buffer->exit_status = 0;
 		buffer->exit_status = set_input(cmd->in_lst, buffer, pipefd[0]);
 		if (cmd->next != NULL)
@@ -334,22 +304,19 @@ void	executor(t_buffer *buffer)
 		// dprintf(2, "after input set %d\n", buffer->exit_status);
 		if (buffer->exit_status == 0)
 			buffer->exit_status = set_output(cmd->out_lst, buffer, pipefd[1]);
-		else
-    		replace_std_fd(pipefd[1], STDOUT_FILENO, buffer);
+		else if (pipefd[1] != 1)
+			replace_std_fd(pipefd[1], STDOUT_FILENO, buffer);
 		if (buffer->exit_status == 0 && cmd->arg_lst != NULL)
 			pid = exec_command(cmd->arg_lst, cmd, buffer, pipefd[0]);
 		cmd = cmd->next;
 	}
 	if (pid > 0)
-	{
-		waitpid(pid, &status, 0);
-		if (WIFEXITED(status))
-			buffer->exit_status = WEXITSTATUS(status);
-		// dprintf(2, "child exit status %d\n", buffer->exit_status);
-	}
-	while (wait(NULL) != -1)
-		continue ;
+		get_last_child_status(pid, buffer);
 	if (dup2(buffer->std_in, STDIN_FILENO) == -1 || \
 			dup2(buffer->std_out, STDOUT_FILENO) == -1)
 		clean_and_exit(FUNC_ERROR, buffer);
+	while (wait(NULL) != -1)
+		continue ;
+	if (buffer->exit_status == 131)
+		ft_putstr_fd("Quit (core dumped)\n", 2);
 }

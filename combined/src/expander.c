@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/21 13:26:29 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/03/21 14:38:36 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/03/21 15:34:55 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -45,7 +45,7 @@ int	special_char_list(char check_char)
 static void	expand_errno_case(char	**expanded_str, int *i, t_buffer *buffer)
 {
 	(*i)++;
-	*expanded_str = ft_itoa(g_signal);
+	*expanded_str = ft_itoa(buffer->exit_status);
 }
 
 

@@ -6,7 +6,7 @@
 /*   By: alpetukh <alpetukh@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/01 19:36:19 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/02/29 17:05:53 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/03/19 17:21:19 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,14 +18,18 @@
 # include <limits.h>
 # include <readline/history.h>
 # include <readline/readline.h>
+# include <signal.h>
 # include <stdio.h>
 # include <stdlib.h>
+# include <sys/stat.h>
 # include <sys/wait.h>
 # include <unistd.h>
 # include "libft/libft.h"
 
 # define END -10 // What is it?
 # define ALLOCFAIL -11 // What is it?
+
+extern int	g_signal;
 
 typedef enum e_bool
 {
@@ -61,6 +65,14 @@ typedef enum e_strpart_type
 	DOUBLE_QUOTE = '\"'
 }	t_strpart_type;
 
+typedef enum e_sig_mode
+{
+	INTERACTIVE,
+	EXECUTION,
+	HEREDOC_PARENT,
+	HEREDOC_CHILD
+}	t_sig_mode;
+
 typedef struct s_quotes_part
 {
 	t_strpart_type			type;
@@ -72,6 +84,7 @@ typedef struct s_env
 {
 	char			*key;
 	char			*value;
+	char			*string;
 	struct s_env	*next;
 }	t_env;
 
@@ -93,21 +106,26 @@ typedef struct s_command
 
 typedef struct s_buffer
 {
-	t_env		*env_list;
-	t_lexer		*lexer_list;
-	t_command	*cmd_list;
-	int			std_in;
-	int			std_out;
-	int			exit_status; // $?
-	char		*err_msg;
-	t_lexer		**lex_ptrs; // Is it nessesary?
-	t_bool		is_pipe; // Need it for "exit" builtin
+	t_env				*env_list;
+	t_lexer				*lexer_list;
+	t_command			*cmd_list;
+	int					std_in;
+	int					std_out;
+	int					exit_status; // $?
+	char				*err_msg;
+	t_lexer				**lex_ptrs;
+	char				**envp;
+	t_bool				is_pipe; // Need it for "exit, cd, export, unset" builtins
+	t_bool				is_child; // Need it to delete heredoc files only in parent
+	struct sigaction	ctrl_c;
+	struct sigaction	ctrl_back_slash;
 }	t_buffer;
 
 void	init_buffer(t_buffer *buffer);
 void	free_array(char **array);
 void	print_error(int code, char *err_msg);
 void	clean_and_exit(t_exit_code code, t_buffer *buffer);
+void	define_signals(t_buffer *buffer, t_sig_mode mode);
 
 void	b_exit(char *input);
 void	b_env(t_buffer *buffer);
@@ -117,17 +135,20 @@ void	b_echo(int new_line, char **args);
 void	b_unset(t_buffer *buffer, char **args);
 void	b_export(t_buffer *buffer, char **args);
 
-void	add_new_env(t_buffer *buffer, char *key, char *value);
+void	add_new_env(t_buffer *buffer, char *key, char *value, char *env_str);
 t_env	*get_env(t_buffer *buffer, char *key);
 char	*get_env_value(t_buffer *buffer, char *key);
 void	set_value_dup(t_env	*env, char *value, t_buffer *buffer);
-void	set_env(t_buffer *buffer, char *key, char *value);
+void	set_env(t_buffer *buffer, char *key, char *value, char *env_str);
 void	free_env_list(t_buffer *buffer);
 void	clone_environment(char *envp[], t_buffer *buffer);
 void	delete_env(t_buffer *buffer, char *key);
-int		get_key_value(char *str, char **key, char **value);
+void	get_envp_array(t_buffer *buffer);
+int		get_key_value(char *env_str, char **key, char **value);
 
 void	executor(t_buffer *buffer);
+void	resolve_heredocs(t_buffer *buffer);
+void	get_last_child_status(pid_t pid, t_buffer *buffer);
 
 // Rik's functions
 int		lexer(char *line, t_buffer *buffer);

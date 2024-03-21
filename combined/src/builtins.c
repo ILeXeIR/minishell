@@ -3,86 +3,66 @@
 /*                                                        :::      ::::::::   */
 /*   builtins.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/08 18:26:39 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/03/14 10:04:37 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/03/21 15:35:54 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
-#include <linux/limits.h>
 
-int	ft_str_is_allnum(const char *str)
+int	atoi_exit_code(const char *str)
 {
-	int	i;
-	int	len;
+	int	res;
+	int	sign;
 
-	if (!str)
-		return (TRUE);
-	len = ft_strlen(str);
-	i = 0;
-	while (i < len)
+	sign = 1;
+	res = 0;
+	while (*str == ' ' || *str == '\t' || *str == '\n' || *str == '\v'
+		|| *str == '\f' || *str == '\r')
+		str++;
+	if (*str == '-')
+		sign = -1;
+	if (*str == '-' || *str == '+')
+		str++;
+	while ('0' <= *str && *str <= '9')
 	{
-		if (!(str[i] >= '0' && str[i] <= '9'))
-			return (FALSE);
-		i++;
+		res = res * 10 + (*str - '0');
+		str++;
 	}
-	return (TRUE);
+	if (*str != '\0')
+		return (-1);
+	res = res % 256;
+	if (sign == -1 && res > 0)
+		res = 256 - res;
+	return (res);
 }
 
-void	free_cmd_lst(t_command *command_lst)
+void	b_exit(t_buffer *buffer, t_lexer *arg_lst)
 {
-	int 		i;
-	t_command	*tmp;
-
-	i = 0;
-	while (command_lst != NULL)
+	if (buffer->is_pipe == FALSE)
+		ft_putstr_fd("exit\n", 2);
+	if (arg_lst == NULL && buffer->is_pipe == FALSE)
+		clean_and_exit(SUCCESS, buffer);
+	else if (arg_lst == NULL)
+		return ;
+	buffer->exit_status = atoi_exit_code(arg_lst->word);
+	if (buffer->exit_status == -1)
 	{
-		tmp = command_lst;
-		command_lst = command_lst->next;
-		free(tmp);
-		tmp = NULL;
-	}
-}
-
-static void	b_exit_clean_up(t_buffer *buffer)
-{
-	free_cmd_lst(buffer->cmd_list);
-	free_lex_ptrs(buffer);
-	free_env_list(buffer);
-	buffer->cmd_list = NULL;
-	buffer->lexer_list = NULL;
-	if (buffer->err_msg != NULL)
-		free(buffer->err_msg);
-}
-
-void	b_exit(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst)
-{
-	int	exit_code;
-
-	ft_putstr_fd("exit\n", 2);
-	if (arg_lst == NULL)
-	{
-		b_exit_clean_up(buffer);
-		exit(0);
-	}
-	else
-		exit_code = ft_atoi(arg_lst->word);
-	if (ft_str_is_allnum(arg_lst->word) == FALSE)
-	{
-		ft_putstr_fd("b_exit: ", 2);
+		buffer->exit_status = 2;
+		ft_putstr_fd("minishell: exit: ", 2);
 		ft_putstr_fd(arg_lst->word, 2);
 		ft_putstr_fd(": numeric argument required\n", 2);
 	}
-	else if ((ft_str_is_allnum(arg_lst->word) == TRUE) && arg_lst->next != NULL)
+	else if (arg_lst->next != NULL)
 	{
-		ft_putstr_fd("b_exit: too many arguments\n", 2);
+		buffer->exit_status = 1;
+		ft_putstr_fd("minishell: exit: too many arguments\n", 2);
 		return ;
 	}
-	// clean_and_exit(exit_code, buffer);
-	b_exit_clean_up(buffer);
-	exit(exit_code);
+	if (buffer->is_pipe == FALSE)
+		clean_and_exit(EXIT_BUILTIN, buffer);
 }
 
 static void	print_env_list(t_buffer *buffer, const char *format)
@@ -97,13 +77,17 @@ static void	print_env_list(t_buffer *buffer, const char *format)
 	}
 }
 
-void	b_env(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst)
+void	b_env(t_buffer *buffer, t_lexer *arg_lst)
 {
+	char	**line;
+
 	(void)arg_lst;
-	print_env_list(buffer, "%s=%s\n");
+	line = buffer->envp;
+	while (*line != NULL)
+		printf("%s\n", *line++);
 }
 
-void	b_pwd(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst)
+void	b_pwd(t_buffer *buffer, t_lexer *arg_lst)
 {
 	char	cwd[PATH_MAX];
 
@@ -197,7 +181,7 @@ int	try_to_build_new_path(t_buffer *buffer, char	*env_str, char	**new_path)
 }
 // printf("hello new: %s\n", get_env_value2(buffer->backup_env_list, "HOME"));
 
-void	b_cd(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst)
+void	b_cd(t_buffer *buffer, t_lexer *arg_lst)
 {
 	char	*new_path;
 	char	old_path[PATH_MAX];
@@ -238,47 +222,40 @@ void	b_cd(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst)
 	change_env_pwds(buffer, old_path, cur_path);
 }
 
-static int	check_newline_flag(char *word)
+t_bool	is_n_option(char *str)
 {
-	int	i;
-
-	i = 0;
-	if (word[i++] != '-')
-		return (1);
-	while (word[i] == 'n')
-		i++;
-	if (word[i] != '\0')
-		return (1);
-	return (0);
+	if (*str++ != '-')
+		return (FALSE);
+	while (*str == 'n')
+		str++;
+	if (*str == '\0')
+		return (TRUE);
+	return (FALSE);
 }
 
-void	b_echo(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst)
+void	b_echo(t_buffer *buffer, t_lexer *arg_lst)
 {
-	int	new_line;
+	t_bool	n_option;
 
-	new_line = 1;
-	if (arg_lst == NULL)
+	(void)buffer;
+	n_option = FALSE;
+	while (arg_lst != NULL && is_n_option(arg_lst->word) == TRUE)
 	{
-		printf("\n");
-		return ;
-	}
-	while (check_newline_flag(arg_lst->word) == 0)
-	{
-		new_line = 0;
-		arg_lst = arg_lst->next;		
-	}
-	while (arg_lst != NULL && arg_lst->word != NULL)
-	{
-		printf("%s", arg_lst->word);
-		if (arg_lst->word != NULL && arg_lst->next != NULL)
-			printf(" ");
+		n_option = TRUE;
 		arg_lst = arg_lst->next;
 	}
-	if (new_line == 1)
+	while (arg_lst != NULL)
+	{
+		printf("%s", arg_lst->word);
+		arg_lst = arg_lst->next;
+		if (arg_lst != NULL)
+			printf(" ");
+	}
+	if (n_option == FALSE)
 		printf("\n");
 }
 
-void	b_unset(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst)
+void	b_unset(t_buffer *buffer, t_lexer *arg_lst)
 {
 	while (arg_lst != NULL && arg_lst->word != NULL)
 	{
@@ -290,7 +267,7 @@ void	b_unset(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst)
 /*
 	give arg_list->next to function
 */
-void	b_export(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst)
+void	b_export(t_buffer *buffer, t_lexer *arg_lst)
 {
 	char		*key;
 	char		*value;
@@ -305,7 +282,7 @@ void	b_export(t_buffer *buffer, t_command	*cmd, t_lexer *arg_lst)
 	{
 		code = get_key_value(arg_lst->word, &key, &value);
 		if (code == SUCCESS)
-			set_env(buffer, key, value);
+			set_env(buffer, key, value, NULL);
 		else if (code == MALLOC_ERROR)
 			clean_and_exit(MALLOC_ERROR, buffer);
 		arg_lst = arg_lst->next;

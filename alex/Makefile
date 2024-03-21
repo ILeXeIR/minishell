@@ -9,7 +9,7 @@ LIBS	:= $(LIBFT_FULL) -lreadline
 SOURCES =	main.c builtins.c environment.c executor.c \
 			general_helpers.c lexer_helper_functions.c lexer.c \
 			lexer_word_parsing.c strpart_helpers.c expander.c \
-			parser.c parser_helper_functions.c
+			parser.c parser_helper_functions.c heredoc.c
 
 OBJECTS = $(SOURCES:.c=.o)
 
