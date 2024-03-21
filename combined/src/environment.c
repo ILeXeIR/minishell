@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   environment.c                                      :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2024/02/13 18:27:56 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/03/21 15:30:45 by rverhoev         ###   ########.fr       */
+/*                                                        ::::::::            */
+/*   environment.c                                      :+:    :+:            */
+/*                                                     +:+                    */
+/*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
+/*                                                   +#+                      */
+/*   Created: 2024/02/13 18:27:56 by alpetukh      #+#    #+#                 */
+/*   Updated: 2024/03/21 19:29:32 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -136,7 +136,7 @@ void	free_env_list(t_buffer *buffer)
 		free(buffer->envp);
 }
 
-void	delete_env(t_buffer *buffer, char *key)
+t_bool	delete_env(t_buffer *buffer, char *key)
 {
 	t_env	*env;
 	t_env	*prev_env;
@@ -151,11 +151,12 @@ void	delete_env(t_buffer *buffer, char *key)
 			else
 				prev_env->next = env->next;
 			free_env(env);
-			return ;
+			return (TRUE);
 		}
 		prev_env = env;
 		env = env->next;
 	}
+	return (FALSE);
 }
 
 int	get_env_list_len(t_env *env)

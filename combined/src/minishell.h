@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/01 19:36:19 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/03/21 18:20:59 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/03/21 19:29:46 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -167,9 +167,10 @@ void	set_value_dup(t_env	*env, char *value, t_buffer *buffer);
 void	set_env(t_buffer *buffer, char *key, char *value, char *env_str);
 void	free_env_list(t_buffer *buffer);
 void	clone_environment(char *envp[], t_buffer *buffer);
-void	delete_env(t_buffer *buffer, char *key);
+t_bool	delete_env(t_buffer *buffer, char *key);
 void	get_envp_array(t_buffer *buffer);
 int		get_key_value(char *env_str, char **key, char **value);
+void	get_envp_array(t_buffer *buffer);
 
 void	executor(t_buffer *buffer);
 void	resolve_heredocs(t_buffer *buffer);

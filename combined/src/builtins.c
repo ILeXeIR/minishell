@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/08 18:26:39 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/03/21 18:22:16 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/03/21 19:31:08 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -252,11 +252,16 @@ void	b_echo(t_buffer *buffer, t_lexer *arg_lst)
 
 void	b_unset(t_buffer *buffer, t_lexer *arg_lst)
 {
+	int	res;
+
+	res = 0;
 	while (arg_lst != NULL && arg_lst->word != NULL)
 	{
-		delete_env(buffer, arg_lst->word);
+		res += delete_env(buffer, arg_lst->word);
 		arg_lst = arg_lst->next;
 	}
+	if (res > 0)
+		get_envp_array(buffer);
 }
 
 /*
