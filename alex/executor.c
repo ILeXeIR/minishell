@@ -6,11 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/16 16:21:13 by alpetukh      #+#    #+#                 */
-<<<<<<< HEAD
-/*   Updated: 2024/03/07 19:40:58 by alpetukh      ########   odam.nl         */
-=======
-/*   Updated: 2024/03/15 19:13:15 by alpetukh      ########   odam.nl         */
->>>>>>> master
+/*   Updated: 2024/03/21 18:10:29 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -262,35 +258,11 @@ pid_t	exec_command(t_lexer *lexer, t_buffer *buffer, int pipefd_in)
 	command = get_command(lexer->word, buffer);
 	if (command != NULL)
 		cmd_args = get_args_array(lexer);
-<<<<<<< HEAD
-	if (command == NULL || cmd_args == NULL)
-	{
-		if (command != NULL)
-			free(command);
-		if (pipefd_in > 0)
-			close(pipefd_in);
-		clean_and_exit(MALLOC_ERROR, buffer);
-	}
-	if (access(command, F_OK) != 0)
-		buffer->exit_status = 127;
-	else if (access(command, X_OK) != 0)
-		buffer->exit_status = 126;
-	pid = fork();
-	if (pid <= 0 && pipefd_in > 0)
-		close(pipefd_in);
-	if (pid == 0)
-	{
-		execve(command, cmd_args, NULL);
-		// printf("FLAG\n");
-		buffer->err_msg = *cmd_args;
-	}
-=======
 	check_command(buffer, pipefd_in, command, cmd_args);
 	if (buffer->exit_status == 0)
 		pid = exec_fork(buffer, pipefd_in, command, cmd_args);
 	else
 		pid = 0;
->>>>>>> master
 	free(command);
 	free(cmd_args);
 	if (pid <= 0 && buffer->exit_status == 0)
@@ -332,31 +304,7 @@ void	executor(t_buffer *buffer)
 		cmd = cmd->next;
 	}
 	if (pid > 0)
-<<<<<<< HEAD
-	{
-		while (waitpid(pid, &status, 0) == -1 && errno == EINTR)
-			continue ;
-		printf("pid: %d, status: %d\n", pid, status);
-		if (WIFEXITED(status))
-		{
-			printf("Child process exited with status: %d\n", WEXITSTATUS(status));
-			buffer->exit_status = WEXITSTATUS(status);
-		}
-		else if (WIFSIGNALED(status))
-		{
-			int signal_number = WTERMSIG(status);
-			printf("Child process terminated by signal: %d\n", signal_number);
-			if (signal_number == SIGINT)
-				printf("Child process was interrupted by SIGINT\n");
-			else if (signal_number == SIGQUIT)
-				printf("Child process was interrupted by SIGQUIT\n");
-		}
-	}
-	while (wait(NULL) != -1)
-		continue ;
-=======
 		get_last_child_status(pid, buffer);
->>>>>>> master
 	if (dup2(buffer->std_in, STDIN_FILENO) == -1 || \
 			dup2(buffer->std_out, STDOUT_FILENO) == -1)
 		clean_and_exit(FUNC_ERROR, buffer);

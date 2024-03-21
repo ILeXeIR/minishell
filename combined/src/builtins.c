@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   builtins.c                                         :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2024/02/08 18:26:39 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/03/21 15:35:54 by rverhoev         ###   ########.fr       */
+/*                                                        ::::::::            */
+/*   builtins.c                                         :+:    :+:            */
+/*                                                     +:+                    */
+/*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
+/*                                                   +#+                      */
+/*   Created: 2024/02/08 18:26:39 by alpetukh      #+#    #+#                 */
+/*   Updated: 2024/03/21 18:22:16 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -91,11 +91,6 @@ void	b_pwd(t_buffer *buffer, t_lexer *arg_lst)
 {
 	char	cwd[PATH_MAX];
 
-	// if (arg_lst != NULL)
-	// {
-	// 	printf("b_pwd: too many arguments\n");
-	// 	return ;
-	// }
 	(void)buffer;
 	(void)arg_lst;
 	if (getcwd(cwd, PATH_MAX) != NULL)

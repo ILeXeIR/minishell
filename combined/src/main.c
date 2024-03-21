@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   main.c                                             :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2024/02/01 19:15:59 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/03/21 16:45:23 by rverhoev         ###   ########.fr       */
+/*                                                        ::::::::            */
+/*   main.c                                             :+:    :+:            */
+/*                                                     +:+                    */
+/*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
+/*                                                   +#+                      */
+/*   Created: 2024/02/01 19:15:59 by alpetukh      #+#    #+#                 */
+/*   Updated: 2024/03/21 18:57:42 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -44,10 +44,10 @@ void	clean_and_exit(t_exit_code code, t_buffer *buffer)
 {
 	if (code > 0)
 		print_error(code, buffer->err_msg);
-	// if (code != NOT_EXIT)
-	// 	free_env_list(buffer);
-	// free_cmd_list(buffer);
-	// free_lex_ptrs(buffer);
+	if (code != NOT_EXIT)
+		free_env_list(buffer);
+	free_cmd_list(buffer);
+	free_lex_ptrs(buffer);
 	buffer->lexer_list = NULL;
 	if (buffer->std_in != -1 && code != NOT_EXIT)
 		close(buffer->std_in);
@@ -60,50 +60,6 @@ void	clean_and_exit(t_exit_code code, t_buffer *buffer)
 		exit(buffer->exit_status);
 }
 
-void	ctrl_c_handler(int signum)
-{
-	(void)signum;
-	g_signal = 130;
-	printf("^C");
-}
-
-void	ctrl_backslash_handler(int signum)
-{
-	(void)signum;
-	g_signal = 131;
-}
-
-void	ctrl_c_handler_inter(int signum)
-{
-	(void)signum;
-	g_signal = 130;
-	ft_putstr_fd("\n", 1);
-	rl_replace_line("", 0);
-	rl_on_new_line();
-	rl_redisplay();
-}
-
-void	define_signals(t_buffer *buffer, t_sig_mode mode)
-{
-	if (mode == INTERACTIVE)
-	{
-		buffer->ctrl_c.sa_handler = ctrl_c_handler_inter;
-		buffer->ctrl_back_slash.sa_handler = SIG_IGN;
-	}
-	else if (mode == HEREDOC_PARENT)
-		buffer->ctrl_c.sa_handler = ctrl_c_handler;
-	else if (mode == HEREDOC_CHILD)
-		buffer->ctrl_c.sa_handler = SIG_DFL;
-	else if (mode == EXECUTION)
-	{
-		buffer->ctrl_c.sa_handler = ctrl_c_handler;
-		buffer->ctrl_back_slash.sa_handler = ctrl_backslash_handler;
-	}
-	if (sigaction(SIGINT, &buffer->ctrl_c, NULL) == -1)
-		clean_and_exit(FUNC_ERROR, buffer);
-	if (sigaction(SIGQUIT, &buffer->ctrl_back_slash, NULL) == -1)
-		clean_and_exit(FUNC_ERROR, buffer);
-}
 
 void	init_buffer(t_buffer *buffer)
 {
@@ -135,7 +91,7 @@ void	free_array(char **array)
 	free(array);
 }
 
-void	 loop(t_buffer *buffer)
+void	loop(t_buffer *buffer)
 {
 	char	*line;
 
@@ -152,18 +108,16 @@ void	 loop(t_buffer *buffer)
 		else if (*line == '\0')
 		{
 			free(line);
-			continue;
+			continue ;
 		}
 		add_history(line);
-		buffer->exit_status = 0;
 		lexer(line, buffer);
 		// print_lex(buffer->lexer_list);
 		parser(&buffer->cmd_list, &buffer->lexer_list, buffer);
 		buffer->exit_status = 0;
 		// print_cmd_lst(buffer->cmd_list);
-		if (buffer->exit_status == SYNTAX_ERROR)
-			continue;
-		executor(buffer);
+		if (buffer->exit_status != SYNTAX_ERROR)
+			executor(buffer);
 		// printf("Exit status: %d\n", buffer->exit_status);
 		clean_and_exit(NOT_EXIT, buffer);
 		free(line);
@@ -184,12 +138,10 @@ int	main(int argc, char *argv[], char *envp[])
 {
 	t_buffer	buffer;
 
-	if (argc > 2)
-		return (printf("minishell: too many arguments\n"), 0);
-	init_buffer(&buffer);
-	if (argc > 1)
-		clean_and_exit(ERROR, &buffer);
 	(void)argv;
+	if (argc > 1)
+		return (printf("minishell: too many arguments\n"), 1);
+	init_buffer(&buffer);
 	clone_environment(envp, &buffer);
 	backup_env_vars(&buffer);
 	loop(&buffer);
