@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/03/21 14:38:41 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/03/21 14:38:52 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/03/21 16:06:37 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -237,7 +237,6 @@ t_wildcard_code	store_matching_list_in_str(t_asterix_pattern	 *pattern
 {
 	t_quotes_part	*current_ls_node;
 	char 			*expanded_str;
-	char			*temp_str;
 	t_wildcard_code	matching_status;
 
 	matching_status = NOT_MATCHING;

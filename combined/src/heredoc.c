@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        ::::::::            */
-/*   heredoc.c                                          :+:    :+:            */
-/*                                                     +:+                    */
-/*   By: alpetukh <alpetukh@student.codam.nl>         +#+                     */
-/*                                                   +#+                      */
-/*   Created: 2024/03/15 16:15:49 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/03/15 16:15:55 by alpetukh      ########   odam.nl         */
+/*                                                        :::      ::::::::   */
+/*   heredoc.c                                          :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2024/03/15 16:15:49 by alpetukh          #+#    #+#             */
+/*   Updated: 2024/03/21 16:03:24 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,7 +33,7 @@ char	*get_temp_filename(int i, t_buffer *buffer)
 	num = ft_itoa(i);
 	if (num == NULL)
 		clean_and_exit(MALLOC_ERROR, buffer);
-	filename = ft_strjoin(".heredoc_", num);
+	filename = ft_strjoin_v2(".heredoc_", num);
 	free(num);
 	if (filename == NULL)
 		clean_and_exit(MALLOC_ERROR, buffer);

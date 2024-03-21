@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/01 19:15:59 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/03/21 15:33:57 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/03/21 16:45:23 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -62,17 +62,20 @@ void	clean_and_exit(t_exit_code code, t_buffer *buffer)
 
 void	ctrl_c_handler(int signum)
 {
+	(void)signum;
 	g_signal = 130;
 	printf("^C");
 }
 
 void	ctrl_backslash_handler(int signum)
 {
+	(void)signum;
 	g_signal = 131;
 }
 
 void	ctrl_c_handler_inter(int signum)
 {
+	(void)signum;
 	g_signal = 130;
 	ft_putstr_fd("\n", 1);
 	rl_replace_line("", 0);
@@ -132,7 +135,7 @@ void	free_array(char **array)
 	free(array);
 }
 
-void	loop(t_buffer *buffer)
+void	 loop(t_buffer *buffer)
 {
 	char	*line;
 
@@ -145,7 +148,7 @@ void	loop(t_buffer *buffer)
 		if (g_signal == 130)
 			buffer->exit_status = g_signal;
 		if (line == NULL)
-			b_exit(buffer, NULL, NULL);
+			b_exit(buffer, NULL);
 		else if (*line == '\0')
 		{
 			free(line);
@@ -173,7 +176,8 @@ void	backup_env_vars(t_buffer	*buffer)
 
 	buffer->backup_env_list = NULL;
 	var = get_env(buffer, "HOME");
-	add_new_env(buffer, &buffer->backup_env_list, ft_strdup("HOME"), ft_strdup(var->value));
+	// printf("%s\n", var->value);
+	add_new_env(buffer, ft_strdup("HOME"), ft_strdup(var->value), var->string);
 }
 
 int	main(int argc, char *argv[], char *envp[])

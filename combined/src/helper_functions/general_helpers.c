@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/16 09:53:09 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/03/21 15:36:07 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/03/21 15:58:07 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,6 +17,7 @@ void	error_message(int error_type, t_token_type type)
 	(void)error_type;
 	char	*message;
 
+	message = NULL;
 	if (type == IN)
 		message = ft_strdup("<");
 	else if (type == OUT)
@@ -33,8 +34,11 @@ void	error_message(int error_type, t_token_type type)
 		message = ft_strdup("'");
 	else if (type == DOUBLE_QUOTE)
 		message = ft_strdup("\"");
-	printf("minishell: syntax error near '%s'\n", message);
-	free(message);
+	if (message != NULL)
+	{
+		printf("minishell: syntax error near '%s'\n", message);
+		free(message);
+	}
 }
 
 int	cmd_lex_size(t_lexer	*lex_node)

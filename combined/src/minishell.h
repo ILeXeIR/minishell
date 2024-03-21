@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/01 19:36:19 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/03/21 15:34:20 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/03/21 16:06:09 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,10 +26,8 @@
 # include <sys/wait.h>
 # include <unistd.h>
 # include "../libft_rik/libft.h"
-// #include "helper_functions/helper_functions.h"
 # include "gnl/get_next_line.h"
 # include "debug_functions/debug.h"
-# include "heredoc/heredoc.h"
 #include <sys/types.h>
 #include <dirent.h>
 #include <unistd.h>
@@ -147,8 +145,6 @@ typedef struct s_buffer
 	int					exit_status; // $?
 	char				*err_msg;
 	t_lexer				**lex_ptrs; // Is it nessesary?
-	int					std_in;
-	int					std_out;
 	char				**envp;
 	t_bool				is_pipe; // Need it for "exit, cd, export, unset" builtins
 	t_bool				is_child; // Need it to delete heredoc files only in parent

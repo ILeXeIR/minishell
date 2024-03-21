@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/10 16:01:42 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/03/21 15:34:33 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/03/21 16:02:44 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -79,6 +79,7 @@ static int	try_word_token(t_command	**current_cmd, t_lexer	**lex_current, t_buff
 	static int	i;
 	t_lexer		*tmp;
 
+	(void)buffer;
 	if (*lex_current == NULL)
 		return (EXIT);
 	if ((*lex_current)->token_type == WORD)

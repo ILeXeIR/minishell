@@ -1,7 +1,7 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   ft_strjoin.c                                     :+:         :+:    :+:  */
+/*   ft_strjoin_v2.c                                     :+:         :+:    :+:  */
 /*                                                    +:+ +:+         +:+     */
 /*   By: rverhoev <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
@@ -51,7 +51,7 @@ char	*ft_strjoin_v2(char const *s1, char const *s2)
 //	char str1[] = "test";
 //	char str2[] = "123";
 //	char *str3;
-//	str3 = ft_strjoin(str1, str2);
+//	str3 = ft_strjoin_v2(str1, str2);
 //	printf("%s", str3);
 //	free(str3);
 //}
