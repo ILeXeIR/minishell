@@ -6,7 +6,7 @@
 /*   By: alpetukh <alpetukh@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/08 18:26:39 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/02/16 19:59:51 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/03/21 19:41:46 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -124,7 +124,7 @@ void	b_export(t_buffer *buffer, char **args)
 	{
 		code = get_key_value(*args++, &key, &value);
 		if (code == SUCCESS)
-			set_env(buffer, key, value);
+			set_env(buffer, key, value, NULL);
 		else if (code == MALLOC_ERROR)
 			clean_and_exit(MALLOC_ERROR, buffer);
 	}

@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/13 18:27:56 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/03/21 19:29:32 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/03/22 17:20:37 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -48,9 +48,14 @@ void	add_new_env(t_buffer *buffer, char *key, char *value, char *env_str)
 	new_env->value = value;
 	new_env->next = buffer->env_list;
 	buffer->env_list = new_env;
-	new_env->string = ft_strdup(env_str);
-	if (new_env->string == NULL)
-		clean_and_exit(MALLOC_ERROR, buffer);
+	if (value == NULL)
+		new_env->string = NULL;
+	else
+	{
+		new_env->string = ft_strdup(env_str);
+		if (new_env->string == NULL)
+			clean_and_exit(MALLOC_ERROR, buffer);
+	}
 }
 
 t_env	*get_env(t_buffer *buffer, char *key)
@@ -67,6 +72,7 @@ t_env	*get_env(t_buffer *buffer, char *key)
 	return (NULL);
 }
 
+// Should be changed
 char	*get_env_value(t_buffer *buffer, char *key)
 {
 	t_env	*env;
@@ -77,6 +83,7 @@ char	*get_env_value(t_buffer *buffer, char *key)
 	return (env->value);
 }
 
+// Should be changed
 void	set_value_dup(t_env	*env, char *value, t_buffer *buffer)
 {
 	char	*new_value;
@@ -87,15 +94,37 @@ void	set_value_dup(t_env	*env, char *value, t_buffer *buffer)
 	env->value = new_value;
 }
 
-void	set_env(t_buffer *buffer, char *key, char *value, char *env_str)
+int	get_envp_index(char **envp, char *str)
+{
+	int	i;
+
+	i = 0;
+	while (envp[i] != NULL)
+	{
+		if (ft_strcmp(envp[i], str) == 0)
+			return (i);
+		i++;
+	}
+	return (-1);
+}
+
+int	set_env(t_buffer *buffer, char *key, char *value, char *env_str)
 {
 	t_env	*env;
+	int		i;
 
 	env = get_env(buffer, key);
 	if (env == NULL)
+	{
 		add_new_env(buffer, key, value, env_str);
+		if (value != NULL)
+			return (1);
+	}
+	else if (value == NULL)
+		free(key);
 	else
 	{
+		i = get_envp_index(buffer->envp, env->string);
 		free(env->value);
 		free(env->string);
 		free(key);
@@ -103,7 +132,9 @@ void	set_env(t_buffer *buffer, char *key, char *value, char *env_str)
 		env->string = ft_strdup(env_str);
 		if (env->string == NULL)
 			clean_and_exit(MALLOC_ERROR, buffer);
+		buffer->envp[i] = env->string;
 	}
+	return (0);
 }
 
 void	free_env(t_env *env)
@@ -198,17 +229,14 @@ void	clone_environment(char *envp[], t_buffer *buffer)
 {
 	char		*key;
 	char		*value;
-	t_exit_code	code;
 
 	while (*envp != NULL)
 	{
 		key = NULL;
 		value = NULL;
-		code = get_key_value(*envp, &key, &value);
-		if (code == MALLOC_ERROR)
+		if (get_key_value(*envp, &key, &value) == MALLOC_ERROR)
 			clean_and_exit(MALLOC_ERROR, buffer);
-		else if (code == SUCCESS)
-			add_new_env(buffer, key, value, *envp);
+		add_new_env(buffer, key, value, *envp);
 		envp++;
 	}
 	get_envp_array(buffer);

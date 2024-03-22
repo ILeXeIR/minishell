@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/08 18:26:39 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/03/21 19:31:08 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/03/22 17:38:51 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -63,18 +63,6 @@ void	b_exit(t_buffer *buffer, t_lexer *arg_lst)
 	}
 	if (buffer->is_pipe == FALSE)
 		clean_and_exit(EXIT_BUILTIN, buffer);
-}
-
-static void	print_env_list(t_buffer *buffer, const char *format)
-{
-	t_env	*env;
-
-	env = buffer->env_list;
-	while (env != NULL)
-	{
-		printf(format, env->key, env->value);
-		env = env->next;
-	}
 }
 
 void	b_env(t_buffer *buffer, t_lexer *arg_lst)
@@ -254,6 +242,8 @@ void	b_unset(t_buffer *buffer, t_lexer *arg_lst)
 {
 	int	res;
 
+	if (buffer->is_pipe == TRUE)
+		return ;
 	res = 0;
 	while (arg_lst != NULL && arg_lst->word != NULL)
 	{
@@ -264,27 +254,70 @@ void	b_unset(t_buffer *buffer, t_lexer *arg_lst)
 		get_envp_array(buffer);
 }
 
-/*
-	give arg_list->next to function
-*/
-void	b_export(t_buffer *buffer, t_lexer *arg_lst)
+t_bool	check_export_key(char *str)
 {
-	char		*key;
-	char		*value;
-	t_exit_code	code;
-
-	if (arg_lst == NULL || arg_lst->word == NULL)
+	if (ft_isalpha(*str) == 0 && *str != '_')
+		return (FALSE);
+	str++;
+	while (*str != '=' && *str != '\0')
 	{
-		print_env_list(buffer, "declare -x %s=\"%s\"\n");
-		return ;
+		if (ft_isalnum(*str) == 0 && *str != '_')
+			return (FALSE);
+		str++;
 	}
-	while (arg_lst != NULL)
+	return (TRUE);
+}
+
+static void	b_export_print(t_buffer *buffer)
+{
+	t_env	*env;
+
+	env = buffer->env_list;
+	while (env != NULL)
 	{
-		code = get_key_value(arg_lst->word, &key, &value);
-		if (code == SUCCESS)
-			set_env(buffer, key, value, NULL);
-		else if (code == MALLOC_ERROR)
-			clean_and_exit(MALLOC_ERROR, buffer);
-		arg_lst = arg_lst->next;
+		if (env->value != NULL)
+			printf("declare -x %s=\"%s\"\n", env->key, env->value);
+		else
+			printf("declare -x %s\n", env->key);
+		env = env->next;
 	}
 }
+
+void	b_export(t_buffer *buffer, t_lexer *arg_lst)
+{
+	char	*key;
+	char	*value;
+	int		new_envs;
+
+	if (arg_lst == NULL)
+	{
+		b_export_print(buffer);
+		return ;
+	}
+	new_envs = 0;
+	while (arg_lst != NULL)
+	{
+		if (check_export_key(arg_lst->word) == FALSE)
+		{
+			buffer->exit_status = 2;
+			ft_putstr_fd("minishell: export: `", 2);
+			ft_putstr_fd(arg_lst->word, 2);
+			ft_putstr_fd("': not a valid identifier\n", 2);
+		}
+		else if (buffer->is_pipe == FALSE)
+		{
+			key = NULL;
+			value = NULL;
+			if (get_key_value(arg_lst->word, &key, &value) == MALLOC_ERROR)
+				clean_and_exit(MALLOC_ERROR, buffer);
+			new_envs += set_env(buffer, key, value, arg_lst->word);
+		}
+		arg_lst = arg_lst->next;
+	}
+	if (new_envs > 0)
+		get_envp_array(buffer);
+}
+
+// change envp 
+// change set_env(), should return a value
+// don't change if no = after key
