@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        ::::::::            */
-/*   minishell.h                                        :+:    :+:            */
-/*                                                     +:+                    */
-/*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
-/*                                                   +#+                      */
-/*   Created: 2024/02/01 19:36:19 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/03/21 18:20:59 by alpetukh      ########   odam.nl         */
+/*                                                        :::      ::::::::   */
+/*   minishell.h                                        :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2024/02/01 19:36:19 by alpetukh          #+#    #+#             */
+/*   Updated: 2024/03/24 14:19:00 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -181,7 +181,7 @@ t_wildcard_code	scan_and_try_wildcard(char *total_expanded_str, t_buffer *buffer
 char			*join_strparts(t_quotes_part *str_part_lst, t_buffer *buffer);
 int				strpart_strlen(t_quotes_part *cur_str_part);
 int				try_noquotes_str(char *line, int *i, t_quotes_part **str_part_lst);
-int				try_quotes_str(char *line, int *i, t_quotes_part **str_part_lst);
+int				try_quotes_str(t_buffer *buffer, char *line, int *i, t_quotes_part **str_part_lst);
 
 t_lexer	**save_lex_ptrs(t_lexer *lexer);
 t_lexer	*lex_lstnew(char *word, int token);

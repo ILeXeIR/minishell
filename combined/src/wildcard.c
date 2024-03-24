@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   wildcard.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/03/21 14:38:41 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/03/21 16:06:37 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/03/24 14:19:18 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -236,12 +236,12 @@ t_wildcard_code	store_matching_list_in_str(t_asterix_pattern	 *pattern
 				, t_quotes_part		**content_list, t_buffer *buffer)
 {
 	t_quotes_part	*current_ls_node;
-	char 			*expanded_str;
+	// char 			*expanded_str;
 	t_wildcard_code	matching_status;
 
 	matching_status = NOT_MATCHING;
 	current_ls_node = *content_list;
-	expanded_str = NULL;
+	// expanded_str = NULL;
 	while (current_ls_node != NULL)
 	{
 		if (check_for_matching(current_ls_node, pattern) == MATCHING)

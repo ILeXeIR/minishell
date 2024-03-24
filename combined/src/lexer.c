@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        ::::::::            */
-/*   lexer.c                                            :+:    :+:            */
-/*                                                     +:+                    */
-/*   By: rikverhoeven <rikverhoeven@student.42.f      +#+                     */
-/*                                                   +#+                      */
-/*   Created: 2024/02/08 15:13:48 by rverhoev      #+#    #+#                 */
-/*   Updated: 2024/03/21 18:42:33 by alpetukh      ########   odam.nl         */
+/*                                                        :::      ::::::::   */
+/*   lexer.c                                            :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2024/02/08 15:13:48 by rverhoev          #+#    #+#             */
+/*   Updated: 2024/03/24 14:18:56 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -35,7 +35,7 @@ static void	try_word(int *start, char *line, int	*i, t_buffer *buffer)
 	while (line[*i] != '\0')
 	{
 		if (line[*i] == SINGLE_QUOTE || line[*i] == DOUBLE_QUOTE)
-			try_quotes_str(line, i, &str_part_lst);
+			try_quotes_str(buffer, line, i, &str_part_lst);
 		else
 			try_noquotes_str(line, i, &str_part_lst);
 		try_expander(&str_part_lst, buffer);
