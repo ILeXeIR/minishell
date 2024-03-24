@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   general_helpers.c                                  :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/16 09:53:09 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/03/21 15:58:07 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/03/24 14:07:23 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -30,9 +30,9 @@ void	error_message(int error_type, t_token_type type)
 		message = ft_strdup(">>");
 	else if (type == NEW_LINE)
 		message = ft_strdup("newline");
-	else if (type == SINGLE_QUOTE)
+	else if (type == (t_token_type)SINGLE_QUOTE)
 		message = ft_strdup("'");
-	else if (type == DOUBLE_QUOTE)
+	else if (type == (t_token_type)DOUBLE_QUOTE)
 		message = ft_strdup("\"");
 	if (message != NULL)
 	{
