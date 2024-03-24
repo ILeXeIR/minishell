@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/03/21 14:38:41 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/03/24 14:19:18 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/03/24 17:06:14 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -64,7 +64,6 @@ int	scan_post_asterix(int	start, t_quotes_part	*ls_current, t_asterix_pattern	*p
 	if (pattern->match_post_asterix != NULL)
 	{
 		i = 0;
-		// printf("scan; %s----%s \t", &ls_current->part[start + i], &pattern->match_post_asterix[i]);
 		while (ls_current->part[start + i] == pattern->match_post_asterix[i] && ls_current->part[start + i] != '\0')
 			i++;
 		if (pattern->match_post_asterix[i] == '\0' && ls_current->part[start + i] == '\0')
@@ -73,6 +72,7 @@ int	scan_post_asterix(int	start, t_quotes_part	*ls_current, t_asterix_pattern	*p
 	}
 	return (MATCHING);
 }
+// printf("scan; %s----%s \t", &ls_current->part[start + i], &pattern->match_post_asterix[i]);
 
 int	scan_pre_asterix(int	start, t_quotes_part	*ls_current, t_asterix_pattern	*pattern)
 {
@@ -205,7 +205,14 @@ void	read_current_directory_into_list(t_quotes_part	**content_list, t_buffer *bu
 	while (dir_data)
 	{
 		if (check_for_hidden_content(dir_data->d_name) != 1)
-			strpart_lstadd_back(content_list, strpart_lstnew(ft_strdup(dir_data->d_name), 0));
+		{
+			char	*new_str;
+
+			new_str = ft_strdup(dir_data->d_name);
+			if (!new_str)
+				clean_and_exit(MALLOC_ERROR, buffer);
+			strpart_lstadd_back(content_list, strpart_lstnew(new_str, 0, buffer));
+		}
 		dir_data = readdir(dir_stream);
 	}
 	sort_linked_list_alphabetical(content_list);
@@ -236,17 +243,15 @@ t_wildcard_code	store_matching_list_in_str(t_asterix_pattern	 *pattern
 				, t_quotes_part		**content_list, t_buffer *buffer)
 {
 	t_quotes_part	*current_ls_node;
-	// char 			*expanded_str;
 	t_wildcard_code	matching_status;
 
 	matching_status = NOT_MATCHING;
 	current_ls_node = *content_list;
-	// expanded_str = NULL;
 	while (current_ls_node != NULL)
 	{
 		if (check_for_matching(current_ls_node, pattern) == MATCHING)
 		{
-			lex_lstadd_back(&buffer->lexer_list, lex_lstnew(ft_strdup(current_ls_node->part), WORD));
+			lex_lstadd_back(&buffer->lexer_list, lex_lstnew(ft_strdup(current_ls_node->part), WORD, buffer));
 			matching_status = MATCHING;
 		}
 		current_ls_node = current_ls_node->next;
@@ -297,12 +302,12 @@ t_wildcard_code	expand_wildcard(char	*wildcard_str, t_buffer *buffer)
 		return (clean_up_wildcard(&pattern, &content_list), MATCHING);
 	else
 		return (clean_up_wildcard(&pattern, &content_list), NOT_MATCHING);
-	// printf("\nnew expanded: %s\n\n", latest_part->part);
-	// if (pattern.match_pre_asterix != NULL)
-	// 	printf("%s\n", pattern.match_pre_asterix);
-	// if (pattern.match_pre_asterix != NULL)
-	// 	printf("%s\n", pattern.match_post_asterix);
 }
+// printf("\nnew expanded: %s\n\n", latest_part->part);
+// if (pattern.match_pre_asterix != NULL)
+// 	printf("%s\n", pattern.match_pre_asterix);
+// if (pattern.match_pre_asterix != NULL)
+// 	printf("%s\n", pattern.match_post_asterix);
 
 t_wildcard_code	scan_and_try_wildcard(char *total_expanded_str, t_buffer *buffer)
 {

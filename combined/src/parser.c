@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   parser.c                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/10 16:01:42 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/03/21 16:02:44 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/03/24 14:45:28 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -121,7 +121,7 @@ static int	try_pipe_token(t_command	**current_cmd, t_lexer	**lex_current, t_buff
 			buffer->exit_status = SYNTAX_ERROR;
 			return (error_message(SYNTAX_ERROR, (*lex_current)->token_type), SYNTAX_ERROR);
 		}
-		(*current_cmd)->next = cmd_lstnew(NULL, 0);
+		(*current_cmd)->next = cmd_lstnew(NULL, 0, buffer);
 		(*lex_current) = (*lex_current)->next;
 		(*current_cmd) = (*current_cmd)->next;
 	}
@@ -140,7 +140,7 @@ void	parser(t_command **command_lst, t_lexer	**lex_lst, t_buffer *buffer)
 	int			status;
 
 	status = SUCCESS;
-	*command_lst = cmd_lstnew(NULL, 0);
+	*command_lst = cmd_lstnew(NULL, 0, buffer);
 	current_cmd = *command_lst;
 	lex_current = *lex_lst;
 	while (lex_current != NULL)

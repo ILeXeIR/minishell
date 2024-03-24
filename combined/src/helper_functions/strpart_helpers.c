@@ -3,22 +3,22 @@
 /*                                                        :::      ::::::::   */
 /*   strpart_helpers.c                                  :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/16 14:01:33 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/03/05 10:29:21 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/03/24 14:47:37 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../minishell.h"
 
-t_quotes_part	*strpart_lstnew(char *str, int quote_type)
+t_quotes_part	*strpart_lstnew(char *str, int quote_type, t_buffer *buffer)
 {
 	t_quotes_part	*rtn;
 
 	rtn = (t_quotes_part *)malloc(sizeof(t_quotes_part));
 	if (!rtn)
-		return (NULL);
+		clean_and_exit(MALLOC_ERROR, buffer);
 	rtn->part = str;
 	rtn->type = quote_type;
 	rtn->next = NULL;

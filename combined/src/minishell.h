@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/01 19:36:19 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/03/24 14:19:00 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/03/24 14:45:51 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -180,11 +180,11 @@ int				lexer(char *line, t_buffer *buffer);
 t_wildcard_code	scan_and_try_wildcard(char *total_expanded_str, t_buffer *buffer);
 char			*join_strparts(t_quotes_part *str_part_lst, t_buffer *buffer);
 int				strpart_strlen(t_quotes_part *cur_str_part);
-int				try_noquotes_str(char *line, int *i, t_quotes_part **str_part_lst);
-int				try_quotes_str(t_buffer *buffer, char *line, int *i, t_quotes_part **str_part_lst);
+int				try_noquotes_str(char *line, int *i, t_quotes_part **str_part_lst, t_buffer *buffer);
+int				try_quotes_str(char *line, int *i, t_quotes_part **str_part_lst, t_buffer *buffer);
 
-t_lexer	**save_lex_ptrs(t_lexer *lexer);
-t_lexer	*lex_lstnew(char *word, int token);
+t_lexer	**save_lex_ptrs(t_lexer *lexer, t_buffer *buffer);
+t_lexer	*lex_lstnew(char *word, int token, t_buffer *buffer);
 void	lex_lstadd_back(t_lexer **lst, t_lexer *new);
 t_lexer	*lex_lstlast(t_lexer *lst);
 
@@ -195,13 +195,13 @@ void	error_message(int error_type, t_token_type type);
 
 void			strpart_lstadd_back(t_quotes_part **lst, t_quotes_part *new);
 t_quotes_part	*strpart_lstlast(t_quotes_part *lst);
-t_quotes_part	*strpart_lstnew(char *str, int quote_type);
+t_quotes_part	*strpart_lstnew(char *str, int quote_type, t_buffer *buffer);
 
 void	try_expander(t_quotes_part **str_part_lst, t_buffer *buffer);
 
 void	parser(t_command **command_lst, t_lexer **lex_lst, t_buffer *buffer);
 
 void		lexnode_to_redir_lst(t_lexer **redir_lst, t_lexer **lex_current);
-t_command	*cmd_lstnew(char **args, int token);
+t_command	*cmd_lstnew(char **args, int token, t_buffer *buffer);
 
 #endif

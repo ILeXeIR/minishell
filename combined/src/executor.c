@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   executor.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/16 16:21:13 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/03/21 15:44:13 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/03/24 17:07:00 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -296,12 +296,6 @@ void	executor(t_buffer *buffer)
 			pipe(pipefd);
 		else
 			pipefd[1] = 1;
-		// if (buffer->exit_status != 0)
-		// 	close(pipefd[1]);
-		// if (buffer->exit_status == 0)
-        // 	buffer->exit_status = set_output(cmd->out_lst, buffer, pipefd[1]);
-		
-		// dprintf(2, "after input set %d\n", buffer->exit_status);
 		if (buffer->exit_status == 0)
 			buffer->exit_status = set_output(cmd->out_lst, buffer, pipefd[1]);
 		else if (pipefd[1] != 1)

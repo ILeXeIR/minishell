@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   lexer_helper_functions.c                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/10 12:15:34 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/03/03 17:24:40 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/03/24 15:05:27 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,20 +34,20 @@ void	lex_lstadd_back(t_lexer **lst, t_lexer *new)
 		lex_lstlast(*lst)->next = new;
 }
 
-t_lexer	*lex_lstnew(char *word, int token)
+t_lexer	*lex_lstnew(char *word, int token, t_buffer *buffer)
 {
 	t_lexer	*rtn;
 
 	rtn = (t_lexer *)malloc(sizeof(t_lexer));
 	if (!rtn)
-		return (NULL);
+		clean_and_exit(MALLOC_ERROR, buffer);
 	rtn->word = word;
 	rtn->token_type = token;
 	rtn->next = NULL;
 	return (rtn);
 }
 
-t_lexer	**save_lex_ptrs(t_lexer *lexer)
+t_lexer	**save_lex_ptrs(t_lexer *lexer, t_buffer *buffer)
 {
 	int			i;
 	int			size;
@@ -57,7 +57,7 @@ t_lexer	**save_lex_ptrs(t_lexer *lexer)
 	size = lex_size(lexer);
 	lex_ptrs = malloc(sizeof(t_lexer *) * (size + 2));
 	if (!lex_ptrs)
-		return (NULL);
+		clean_and_exit(MALLOC_ERROR, buffer);
 	cur_lex = lexer;
 	i = 0;
 	while (i <= size)

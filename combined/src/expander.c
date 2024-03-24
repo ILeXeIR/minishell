@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   expander.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/21 13:26:29 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/03/21 15:34:55 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/03/24 15:59:18 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,17 +17,33 @@
 
 extern int	g_signal;
 
+typedef struct s_insert_expand_tools
+{
+	int len;
+	int start;
+	int *i_ptr;
+} t_insert_expand_tools;
+
 int		check_char_after_dollar(char chr);
 
-static void	insert_expanded_str(char	*expanded_str, t_quotes_part	*latest_part, int len, int start, int i)
+static void	insert_expanded_str(char	*expanded_str, t_quotes_part	*latest_part, t_insert_expand_tools	*tools, t_buffer *buffer)
 {
 	char	*new_str;
+	int		len;
+	int		i;
 
-	new_str = malloc(sizeof(char) * ((ft_strlen(expanded_str)) + ft_strlen(latest_part->part) + EXTRA_SIZE_FOR_TERMINATOR - len));
-	ft_strlcpy(new_str, &latest_part->part[0], start);
+	len = ((ft_strlen(expanded_str)) + ft_strlen(latest_part->part) + EXTRA_SIZE_FOR_TERMINATOR - tools->len);
+	new_str = malloc(sizeof(char) * len);
+	if (!new_str)
+		clean_and_exit(MALLOC_ERROR, buffer);
+	i = 0;
+	while (i < len)
+		new_str[i++] = '\0';
+	ft_strlcpy(new_str, &latest_part->part[0], tools->start);
 	ft_strcat(new_str, expanded_str);
-	ft_strcat(new_str, &latest_part->part[i]);
+	ft_strcat(new_str, &latest_part->part[*tools->i_ptr]);
 	free(latest_part->part);
+	free(expanded_str);
 	latest_part->part = new_str;
 }
 // printf("expanded str %s %s %d\n", expanded_str, new_str, len);
@@ -46,64 +62,62 @@ static void	expand_errno_case(char	**expanded_str, int *i, t_buffer *buffer)
 {
 	(*i)++;
 	*expanded_str = ft_itoa(buffer->exit_status);
+	if (!*expanded_str)
+		clean_and_exit(MALLOC_ERROR, buffer);
 }
-
 
 static t_expand_code	build_expanded_part(int *i, t_quotes_part	*latest_part, t_buffer *buffer)
 {
-	int		start;
-	int		len;
-	char	*expanded_str;
-	char	*compare_key;
+	char					*expanded_str;
+	char					*compare_key;
+	t_insert_expand_tools	tools;
 
+	tools.i_ptr = i;
 	(*i)++;
-	start = (*i);
+	tools.start = (*i);
 	if (latest_part->part[(*i)] == '?')
 	{
-		len = 1;
+		tools.len = 1;
 		expand_errno_case(&expanded_str, i, buffer);
-		insert_expanded_str(expanded_str, latest_part, len, start, *i);
+		insert_expanded_str(expanded_str, latest_part, &tools, buffer);
 		return (EXPANDED);
 	}
 	else
 		while (special_char_list(latest_part->part[(*i)]) == 0 && latest_part->part[(*i)] != ' ' && latest_part->part[(*i)] != '\0')
 			(*i)++;
-	len = (*i) - start;
-	compare_key = ft_substr(latest_part->part, start, len);
-	expanded_str = get_env_value(buffer, compare_key);
-	free(compare_key);
-	compare_key = NULL;
+	{
+		tools.len = (*i) - tools.start;
+		compare_key = ft_substr(latest_part->part, tools.start, tools.len);
+		if (!compare_key)
+			clean_and_exit(MALLOC_ERROR, buffer);
+		expanded_str = ft_strdup(get_env_value(buffer, compare_key));
+		if (!expanded_str)
+			clean_and_exit(MALLOC_ERROR, buffer);
+		free(compare_key);
+		compare_key = NULL;
+	}
 	if (expanded_str[0] != '\0')
-		insert_expanded_str(expanded_str, latest_part, len, start, *i);
+		insert_expanded_str(expanded_str, latest_part, &tools, buffer);
 	else
 	{
-		ft_strcpy(&latest_part->part[start - 1], &latest_part->part[*i]);
-		*i = start - 1;
+		// is expanded_str still malloced?
+		ft_strcpy(&latest_part->part[tools.start - 1], &latest_part->part[*i]);
+		*i = tools.start - 1;
 		return (NOT_EXPANDED);
 	}
-	// if (latest_part->part[(*i)] == '\0')
-	// 	return ;
 	return (EXPANDED);
-
-	// (*i)++;
-	// start = (*i);
-	// //loop again in case of ' ' in env var.
-	// while (special_char_list(latest_part->part[(*i)]) == 0 && latest_part->part[(*i)] != ' ' && latest_part->part[(*i)] != '\0')
-	// 	(*i)++;
-	// len = (*i) - start;
-	// strpart_lstadd_back(&latest_part, strpart_lstnew(ft_substr(latest_part->part, start, len), NOQUOTES));
 }
 // printf("compare str %s, i %d, len %d, start %d\n", compare_key, *i, len, start);
 // printf("start %s\n", &latest_part->part[(*i)]);
 
 void	expand_home(int *i, t_quotes_part	*latest_part, t_buffer *buffer)
 {
-	char	*expanded_str;
-	int		start;
-	int		len;
+	char					*expanded_str;
+	t_insert_expand_tools	tools;
 
+	tools.i_ptr = i;
 	(*i)++;
-	start = (*i);
+	tools.start = (*i);
 	if (!(latest_part->part[*i] == '/'
 		|| latest_part->part[*i] == ':'
 		|| latest_part->part[*i] == '\0'
@@ -112,7 +126,7 @@ void	expand_home(int *i, t_quotes_part	*latest_part, t_buffer *buffer)
 		return ;
 	if (latest_part->part[*i] == ';')
 		(*i)++;
-	len = (*i) - start;
+	tools.len = (*i) - tools.start;
 	if (latest_part->part[*i] == '$' && check_char_after_dollar(latest_part->part[*i + 1]) == 0)
 	{
 		if (build_expanded_part(i, latest_part, buffer) == NOT_EXPANDED)
@@ -125,12 +139,12 @@ void	expand_home(int *i, t_quotes_part	*latest_part, t_buffer *buffer)
 	expanded_str = get_env_value(buffer, "HOME");
 	if (expanded_str == NULL)
 		clean_and_exit(MALLOC_ERROR, buffer);
-	if (*expanded_str == '\0') // in real bash, it still looks up home directory from somewhere like /etc/passwd
+	if (*expanded_str == '\0')
 	{
 		printf("cd: HOME not set\n");
 		return ;
 	}
-	insert_expanded_str(expanded_str, latest_part, len, start, *i);
+	insert_expanded_str(expanded_str, latest_part, &tools, buffer);
 }
 
 int		check_char_after_dollar(char chr)
@@ -170,6 +184,5 @@ void	try_expander(t_quotes_part **str_part_lst, t_buffer *buffer)
  		}
 		else
 			i++;
-		// latest_part = strpart_lstlast(*str_part_lst);
 	}
 }

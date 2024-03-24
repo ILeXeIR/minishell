@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/18 12:31:08 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/03/24 14:18:48 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/03/24 14:41:25 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,7 +16,7 @@
 /*
 	how to handle quotes?
 */
-int	try_quotes_str(t_buffer *buffer, char *line, int	*i, t_quotes_part	**str_part_lst)
+int	try_quotes_str(char *line, int	*i, t_quotes_part	**str_part_lst, t_buffer *buffer)
 {
 	int		begin_quote;
 	int		start;
@@ -33,7 +33,7 @@ int	try_quotes_str(t_buffer *buffer, char *line, int	*i, t_quotes_part	**str_par
 			new_str = ft_substr(line, (start - 1), (*i) - (start - 1));
 			if (!new_str)
 				clean_and_exit(MALLOC_ERROR, buffer);
-			strpart_lstadd_back(str_part_lst, strpart_lstnew(new_str, NOQUOTES));
+			strpart_lstadd_back(str_part_lst, strpart_lstnew(new_str, NOQUOTES, buffer));
 			return (SUCCESS);
 		}
 		(*i)++;
@@ -42,11 +42,14 @@ int	try_quotes_str(t_buffer *buffer, char *line, int	*i, t_quotes_part	**str_par
 	(*i)++;
 	if (len == 0)
 		return (SUCCESS);
-	strpart_lstadd_back(str_part_lst, strpart_lstnew(ft_substr(line, start, len), begin_quote));
+	new_str = ft_substr(line, start, len);
+	if (!new_str)
+		clean_and_exit(MALLOC_ERROR, buffer);
+	strpart_lstadd_back(str_part_lst, strpart_lstnew(new_str, begin_quote, buffer));
 	return (SUCCESS);
 }
 
-int	try_noquotes_str(char *line, int *i, t_quotes_part **str_part_lst)
+int	try_noquotes_str(char *line, int *i, t_quotes_part **str_part_lst, t_buffer *buffer)
 {
 	int		start;
 	int		len;
@@ -62,7 +65,7 @@ int	try_noquotes_str(char *line, int *i, t_quotes_part **str_part_lst)
 		new_str = ft_substr(line, start, len);
 		// if (!new_str)
 		// 	clean_and_exit(MALLOC_ERROR, buffer);
-		strpart_lstadd_back(str_part_lst, strpart_lstnew(new_str, NOQUOTES));
+		strpart_lstadd_back(str_part_lst, strpart_lstnew(new_str, NOQUOTES, buffer));
 	}
 	return (SUCCESS);
 }
