@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        ::::::::            */
-/*   lexer.c                                            :+:    :+:            */
-/*                                                     +:+                    */
-/*   By: rikverhoeven <rikverhoeven@student.42.f      +#+                     */
-/*                                                   +#+                      */
-/*   Created: 2024/02/08 15:13:48 by rverhoev      #+#    #+#                 */
-/*   Updated: 2024/03/21 18:42:33 by alpetukh      ########   odam.nl         */
+/*                                                        :::      ::::::::   */
+/*   lexer.c                                            :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2024/02/08 15:13:48 by rverhoev          #+#    #+#             */
+/*   Updated: 2024/03/24 17:23:42 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -66,6 +66,16 @@ static void	try_tokens(char *line, int	*i, t_buffer *buffer)
 	else if (ft_strncmp(&line[*i], ">>", 2) == 0)
 	{
 		lex_lstadd_back(&buffer->lexer_list, lex_lstnew(NULL, APPEND));
+		*i += 2;
+	}
+	else if (ft_strncmp(&line[*i], "&&", 2) == 0)
+	{
+		lex_lstadd_back(&buffer->lexer_list, lex_lstnew(NULL, AND));
+		*i += 2;
+	}
+	else if (ft_strncmp(&line[*i], "||", 2) == 0)
+	{
+		lex_lstadd_back(&buffer->lexer_list, lex_lstnew(NULL, OR));
 		*i += 2;
 	}
 	else if (line[*i] == '<')

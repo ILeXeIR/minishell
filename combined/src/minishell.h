@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        ::::::::            */
-/*   minishell.h                                        :+:    :+:            */
-/*                                                     +:+                    */
-/*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
-/*                                                   +#+                      */
-/*   Created: 2024/02/01 19:36:19 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/03/21 18:20:59 by alpetukh      ########   odam.nl         */
+/*                                                        :::      ::::::::   */
+/*   minishell.h                                        :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2024/02/01 19:36:19 by alpetukh          #+#    #+#             */
+/*   Updated: 2024/03/24 17:23:42 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -66,7 +66,9 @@ typedef enum e_token_type
 	PIPE = 2,
 	APPEND = 3,
 	OUT = 4,
-	HEREDOC_RESOLVED = 5,
+	AND = 5,
+	OR = 6,
+	HEREDOC_RESOLVED = 7,
 	WORD = 99,
 	NEW_LINE = 10
 }	t_token_type;
