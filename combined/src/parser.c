@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   parser.c                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/10 16:01:42 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/03/21 16:02:44 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/03/25 16:09:00 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -105,11 +105,17 @@ static int	try_word_token(t_command	**current_cmd, t_lexer	**lex_current, t_buff
 // (*current_cmd)->arguments[i] = (*lex_current)->word;
 // i = &(*current_cmd)->arg_index;
 
-static int	try_pipe_token(t_command	**current_cmd, t_lexer	**lex_current, t_buffer *buffer)
+/**
+ * checks current token to see if it is either a PIPE or one of the 2 logic tokens; AND, OR
+ * checks syntax error
+ * sets 'logic type' of current command
+ * builds new cmd
+*/
+static int	try_pipe_or_logic_token(t_command	**current_cmd, t_lexer	**lex_current, t_buffer *buffer)
 {
 	if ((*lex_current) == NULL)
 		return (EXIT);
-	if ((*lex_current)->token_type == PIPE)
+	if ((*lex_current)->token_type == PIPE || (*lex_current)->token_type == AND || (*lex_current)->token_type == OR)
 	{
 		if ((*lex_current)->next == NULL)
 		{
@@ -121,9 +127,10 @@ static int	try_pipe_token(t_command	**current_cmd, t_lexer	**lex_current, t_buff
 			buffer->exit_status = SYNTAX_ERROR;
 			return (error_message(SYNTAX_ERROR, (*lex_current)->token_type), SYNTAX_ERROR);
 		}
-		(*current_cmd)->next = cmd_lstnew(NULL, 0);
-		(*lex_current) = (*lex_current)->next;
+		(*current_cmd)->next = cmd_lstnew(NULL, NONE);
+		(*current_cmd)->logic_type = (*lex_current)->token_type;
 		(*current_cmd) = (*current_cmd)->next;
+		(*lex_current) = (*lex_current)->next;
 	}
 	return (SUCCESS);
 }
@@ -140,7 +147,7 @@ void	parser(t_command **command_lst, t_lexer	**lex_lst, t_buffer *buffer)
 	int			status;
 
 	status = SUCCESS;
-	*command_lst = cmd_lstnew(NULL, 0);
+	*command_lst = cmd_lstnew(NULL, NONE);
 	current_cmd = *command_lst;
 	lex_current = *lex_lst;
 	while (lex_current != NULL)
@@ -151,7 +158,7 @@ void	parser(t_command **command_lst, t_lexer	**lex_lst, t_buffer *buffer)
 		status = try_word_token(&current_cmd, &lex_current, buffer);
 		if (status != SUCCESS)
 			return;
-		status = try_pipe_token(&current_cmd, &lex_current, buffer);
+		status = try_pipe_or_logic_token(&current_cmd, &lex_current, buffer);
 		if (status != SUCCESS)
 			return;
 	}

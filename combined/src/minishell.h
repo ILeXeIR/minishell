@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/01 19:36:19 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/03/24 17:23:42 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/03/25 15:42:05 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -59,16 +59,21 @@ typedef enum e_wildcard_code
 	ABSOLUTE_DIRECTORY_PATTERN
 }	t_wildcard_code;
 
+typedef enum e_logic_token_type
+{
+	NONE = 7,
+	PIPE = 4,
+	AND = 5,
+	OR = 6
+} t_logic_token_type;
+
 typedef enum e_token_type
 {
 	IN = 0,
 	HEREDOC = 1,
-	PIPE = 2,
-	APPEND = 3,
-	OUT = 4,
-	AND = 5,
-	OR = 6,
-	HEREDOC_RESOLVED = 7,
+	APPEND = 2,
+	OUT = 3,
+	HEREDOC_RESOLVED = 8,
 	WORD = 99,
 	NEW_LINE = 10
 }	t_token_type;
@@ -117,7 +122,7 @@ typedef struct s_env
 typedef struct s_lexer
 {
 	char			*word;
-	t_token_type	token_type;
+	int				token_type;
 	struct s_lexer	*next;
 }	t_lexer;
 
@@ -126,6 +131,7 @@ typedef struct s_command
 	t_lexer				*arg_lst; // command itself and all arguments
 	t_lexer				*in_lst; // for < and <<
 	t_lexer				*out_lst; // for > and >>
+	int					logic_type;
 	struct s_command	*next;
 	void				(*builtin)();
 }	t_command;
@@ -193,7 +199,7 @@ t_lexer	*lex_lstlast(t_lexer *lst);
 void	free_lex_ptrs(t_buffer *buffer);
 int		lex_size(t_lexer *lex_node);
 int		cmd_lex_size(t_lexer *lex_node);
-void	error_message(int error_type, t_token_type type);
+void	error_message(int error_type, int type);
 
 void			strpart_lstadd_back(t_quotes_part **lst, t_quotes_part *new);
 t_quotes_part	*strpart_lstlast(t_quotes_part *lst);

@@ -3,16 +3,16 @@
 /*                                                        :::      ::::::::   */
 /*   general_helpers.c                                  :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/16 09:53:09 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/03/21 15:58:07 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/03/25 16:11:15 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../minishell.h"
 
-void	error_message(int error_type, t_token_type type)
+void	error_message(int error_type, int type)
 {
 	(void)error_type;
 	char	*message;
@@ -24,6 +24,10 @@ void	error_message(int error_type, t_token_type type)
 		message = ft_strdup(">");
 	else if (type == HEREDOC)
 		message = ft_strdup("<<");
+	else if (type == AND)
+		message = ft_strdup("&&");
+	else if (type == OR)
+		message = ft_strdup("||");
 	else if (type == PIPE)
 		message = ft_strdup("|");
 	else if (type == APPEND)

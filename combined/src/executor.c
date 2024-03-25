@@ -296,12 +296,6 @@ void	executor(t_buffer *buffer)
 			pipe(pipefd);
 		else
 			pipefd[1] = 1;
-		// if (buffer->exit_status != 0)
-		// 	close(pipefd[1]);
-		// if (buffer->exit_status == 0)
-        // 	buffer->exit_status = set_output(cmd->out_lst, buffer, pipefd[1]);
-		
-		// dprintf(2, "after input set %d\n", buffer->exit_status);
 		if (buffer->exit_status == 0)
 			buffer->exit_status = set_output(cmd->out_lst, buffer, pipefd[1]);
 		else if (pipefd[1] != 1)

@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/08 15:13:48 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/03/24 17:23:42 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/03/25 16:07:48 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -39,7 +39,7 @@ static void	try_word(int *start, char *line, int	*i, t_buffer *buffer)
 		else
 			try_noquotes_str(line, i, &str_part_lst);
 		try_expander(&str_part_lst, buffer);
-		if (ft_strchr(" <>|", line[*i]) != NULL)
+		if (ft_strchr(" <>|&", line[*i]) != NULL)
 			break ;
 	}
 	if (*i > *start)
@@ -58,6 +58,7 @@ static void	try_word(int *start, char *line, int	*i, t_buffer *buffer)
 
 static void	try_tokens(char *line, int	*i, t_buffer *buffer)
 {
+	// printf("\n line point: %s\n", &line[*i]);
 	if (ft_strncmp(&line[*i], "<<", 2) == 0)
 	{
 		lex_lstadd_back(&buffer->lexer_list, lex_lstnew(NULL, HEREDOC));
@@ -71,10 +72,12 @@ static void	try_tokens(char *line, int	*i, t_buffer *buffer)
 	else if (ft_strncmp(&line[*i], "&&", 2) == 0)
 	{
 		lex_lstadd_back(&buffer->lexer_list, lex_lstnew(NULL, AND));
+		// printf("yes\n");
 		*i += 2;
 	}
 	else if (ft_strncmp(&line[*i], "||", 2) == 0)
 	{
+		// printf("yes 2\n");
 		lex_lstadd_back(&buffer->lexer_list, lex_lstnew(NULL, OR));
 		*i += 2;
 	}
@@ -111,6 +114,7 @@ int	lexer(char *line, t_buffer *buffer)
 	while (i <= len)
 	{
 		start = i;
+		try_tokens(line, &i, buffer);
 		try_word(&start, line, &i, buffer);
 		try_tokens(line, &i, buffer);
 		if (i == start)
