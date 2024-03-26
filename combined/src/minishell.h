@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/01 19:36:19 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/03/22 17:21:19 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/03/26 18:51:56 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -136,6 +136,7 @@ typedef struct s_buffer
 	t_command			*cmd_list;
 	int					std_in;
 	int					std_out;
+	int					pipefd_in;
 	int					exit_status; // $?
 	char				*err_msg;
 	t_lexer				**lex_ptrs; // Is it nessesary?

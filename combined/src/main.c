@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/01 19:15:59 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/03/21 18:57:42 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/03/26 19:30:44 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -53,6 +53,8 @@ void	clean_and_exit(t_exit_code code, t_buffer *buffer)
 		close(buffer->std_in);
 	if (buffer->std_out != -1 && code != NOT_EXIT)
 		close(buffer->std_out);
+	if (buffer->pipefd_in > 0)
+		close(buffer->pipefd_in);
 	buffer->err_msg = NULL; // No need to free it?
 	if (code >= 0)
 		exit(code);
@@ -70,6 +72,7 @@ void	init_buffer(t_buffer *buffer)
 	buffer->err_msg = NULL;
 	buffer->std_in = dup(STDIN_FILENO);
 	buffer->std_out = dup(STDOUT_FILENO);
+	buffer->pipefd_in = 0;
 	buffer->exit_status = 0;
 	buffer->envp = NULL;
 	buffer->is_child = FALSE;
@@ -114,10 +117,12 @@ void	loop(t_buffer *buffer)
 		lexer(line, buffer);
 		// print_lex(buffer->lexer_list);
 		parser(&buffer->cmd_list, &buffer->lexer_list, buffer);
-		buffer->exit_status = 0;
 		// print_cmd_lst(buffer->cmd_list);
 		if (buffer->exit_status != SYNTAX_ERROR)
+		{
+			buffer->exit_status = 0;
 			executor(buffer);
+		}
 		// printf("Exit status: %d\n", buffer->exit_status);
 		clean_and_exit(NOT_EXIT, buffer);
 		free(line);
@@ -131,7 +136,7 @@ void	backup_env_vars(t_buffer	*buffer)
 	buffer->backup_env_list = NULL;
 	var = get_env(buffer, "HOME");
 	// printf("%s\n", var->value);
-	add_new_env(buffer, ft_strdup("HOME"), ft_strdup(var->value), var->string);
+	add_new_env(buffer, ft_strdup("HOME"), ft_strdup(var->value), ft_strdup(var->string));
 }
 
 int	main(int argc, char *argv[], char *envp[])

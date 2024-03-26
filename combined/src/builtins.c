@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/08 18:26:39 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/03/22 17:38:51 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/03/26 20:22:58 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -158,6 +158,7 @@ int	try_to_build_new_path(t_buffer *buffer, char	*env_str, char	**new_path)
 	{
 		printf("cd: %s not set\n", env_str);
 		free(*new_path);
+		buffer->exit_status = 1;
 		return (ERROR);
 	}
 	return (SUCCESS);
@@ -177,9 +178,12 @@ void	b_cd(t_buffer *buffer, t_lexer *arg_lst)
 	}
 	else if (arg_lst->next != NULL)
 	{
-		printf("b_cd: too many arguments\n");
+		buffer->exit_status = 1;
+		ft_putstr_fd("minishell: cd: too many arguments\n", 2);
 		return ;
 	}
+	else if (*arg_lst->word == '\0')
+		new_path = ft_strdup(".");
 	else if (*arg_lst->word == '~')
 	{
 		if (try_to_build_new_path(buffer, "HOME", &new_path) == ERROR)
@@ -317,7 +321,3 @@ void	b_export(t_buffer *buffer, t_lexer *arg_lst)
 	if (new_envs > 0)
 		get_envp_array(buffer);
 }
-
-// change envp 
-// change set_env(), should return a value
-// don't change if no = after key
