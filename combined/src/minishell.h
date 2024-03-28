@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/01 19:36:19 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/03/26 18:51:56 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/03/28 11:21:26 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -162,8 +162,8 @@ void	b_unset(t_buffer *buffer, t_lexer *arg_lst);
 void	b_export(t_buffer *buffer, t_lexer *arg_lst);
 
 void	add_new_env(t_buffer *buffer, char *key, char *value, char *env_str);
-t_env	*get_env(t_buffer *buffer, char *key);
-char	*get_env_value(t_buffer *buffer, char *key);
+t_env	*get_env(t_env *env_lst, char *key);
+char	*get_env_value(t_env *env_lst, char *key, char *default_str);
 void	set_value_dup(t_env	*env, char *value, t_buffer *buffer);
 int		set_env(t_buffer *buffer, char *key, char *value, char *env_str);
 void	free_env_list(t_buffer *buffer);
@@ -172,6 +172,7 @@ t_bool	delete_env(t_buffer *buffer, char *key);
 void	get_envp_array(t_buffer *buffer);
 int		get_key_value(char *env_str, char **key, char **value);
 void	get_envp_array(t_buffer *buffer);
+char	*get_home_path(t_buffer *buffer);
 
 void	executor(t_buffer *buffer);
 void	resolve_heredocs(t_buffer *buffer);

@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/01 19:15:59 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/03/26 19:30:44 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/03/27 18:12:35 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -66,6 +66,7 @@ void	clean_and_exit(t_exit_code code, t_buffer *buffer)
 void	init_buffer(t_buffer *buffer)
 {
 	buffer->env_list = NULL;
+	buffer->backup_env_list = NULL;
 	buffer->lexer_list = NULL;
 	buffer->cmd_list = NULL;
 	buffer->lex_ptrs = NULL;
@@ -129,16 +130,6 @@ void	loop(t_buffer *buffer)
 	}
 }
 
-void	backup_env_vars(t_buffer	*buffer)
-{
-	t_env	*var;
-
-	buffer->backup_env_list = NULL;
-	var = get_env(buffer, "HOME");
-	// printf("%s\n", var->value);
-	add_new_env(buffer, ft_strdup("HOME"), ft_strdup(var->value), ft_strdup(var->string));
-}
-
 int	main(int argc, char *argv[], char *envp[])
 {
 	t_buffer	buffer;
@@ -148,7 +139,6 @@ int	main(int argc, char *argv[], char *envp[])
 		return (printf("minishell: too many arguments\n"), 1);
 	init_buffer(&buffer);
 	clone_environment(envp, &buffer);
-	backup_env_vars(&buffer);
 	loop(&buffer);
 	return (0);
 }
