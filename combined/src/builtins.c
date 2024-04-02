@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/08 18:26:39 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/03/28 13:36:07 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/04/02 21:14:29 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -84,29 +84,10 @@ void	b_pwd(t_buffer *buffer, t_lexer *arg_lst)
 	if (getcwd(cwd, PATH_MAX) != NULL)
 		printf("%s\n", cwd);
 	else
-		perror("pwd");
-}
-
-// Need to check it
-static void	change_env_pwds(t_buffer *buffer, char *old_path, char *new_path)
-{
-	t_env	*oldpwd;
-	t_env	*pwd;
-
-	oldpwd = get_env(buffer->env_list, "OLDPWD");
-	pwd = get_env(buffer->env_list, "PWD");
-	if (oldpwd != NULL)
 	{
-		free(oldpwd->value);
-		if (pwd != NULL)
-			oldpwd->value = pwd->value;
-		else
-			set_value_dup(oldpwd, old_path, buffer);
+		perror("pwd");
+		buffer->exit_status = 1;
 	}
-	else if (pwd != NULL)
-		free(pwd->value);
-	if (pwd != NULL)
-		set_value_dup(pwd, new_path, buffer);
 }
 
 int	get_path_to_oldpwd(t_buffer *buffer, char **new_path)
@@ -118,8 +99,6 @@ int	get_path_to_oldpwd(t_buffer *buffer, char **new_path)
 		buffer->exit_status = 1;
 		return (ERROR);
 	}
-	printf("%s\n", *new_path);
-	*new_path = ft_strdup(*new_path);
 	return (SUCCESS);
 }
 
@@ -149,45 +128,77 @@ int	check_dir_path(t_buffer *buffer, char *path)
 	return (ERROR);
 }
 
-// Don't need to allocate memory for new_path, but need to change empty with '.'
+static void	change_env_pwds(t_buffer *buffer, char *old_path, char *new_path)
+{
+	t_env	*oldpwd;
+	t_env	*pwd;
+
+	oldpwd = get_env(buffer->env_list, "OLDPWD");
+	pwd = get_env(buffer->env_list, "PWD");
+	if (oldpwd != NULL)
+	{
+		free_env_value(oldpwd);
+		if (pwd != NULL)
+			set_env_value_dup(oldpwd, pwd->value, buffer);
+		else
+			set_env_value_dup(oldpwd, old_path, buffer);
+	}
+	if (pwd != NULL)
+		free_env_value(pwd);
+	if (pwd != NULL)
+		set_env_value_dup(pwd, new_path, buffer);
+	if (oldpwd != NULL || pwd != NULL)
+		get_envp_array(buffer);
+}
+
+char	*get_new_path(t_buffer *buffer, t_lexer *arg_lst)
+{
+	char	*new_path;
+
+	if (arg_lst == NULL)
+		new_path = get_home_path(buffer);
+	else if (arg_lst->next != NULL)
+	{
+		buffer->exit_status = 1;
+		ft_putstr_fd("minishell: cd: too many arguments\n", 2);
+		return (NULL);
+	}
+	else if (ft_strcmp(arg_lst->word, "-") == 0)
+	{
+		if (get_path_to_oldpwd(buffer, &new_path) == ERROR)
+			return (NULL);
+	}
+	else
+		new_path = arg_lst->word;
+	if (*new_path == '\0')
+		return (".");
+	return (new_path);
+}
+
+void	b_cd_error(t_buffer *buffer)
+{
+	buffer->exit_status = 1;
+	perror("cd");
+}
+
 void	b_cd(t_buffer *buffer, t_lexer *arg_lst)
 {
 	char	*new_path;
 	char	old_path[PATH_MAX];
 	char	cur_path[PATH_MAX];
 
-	new_path = NULL;
-	if (arg_lst == NULL)
-		new_path = ft_strdup(get_home_path(buffer));
-	else if (arg_lst->next != NULL)
-	{
-		buffer->exit_status = 1;
-		ft_putstr_fd("minishell: cd: too many arguments\n", 2);
-		return ;
-	}
-	else if (*arg_lst->word == '\0')
-		new_path = ft_strdup(".");
-	else if (ft_strcmp(arg_lst->word, "-") == 0)
-	{
-		if (get_path_to_oldpwd(buffer, &new_path) == ERROR)
-			return ;
-	}
-	else
-		new_path = ft_strdup(arg_lst->word);
-	if (new_path == NULL)
-		clean_and_exit(MALLOC_ERROR, buffer);
-	if (check_dir_path(buffer, new_path) == ERROR || buffer->is_pipe == TRUE)
+	new_path = get_new_path(buffer, arg_lst);
+	if (new_path == NULL || check_dir_path(buffer, new_path) == ERROR
+		|| buffer->is_pipe == TRUE)
 		return ;
 	if (getcwd(old_path, PATH_MAX) == NULL)
-		clean_and_exit(FUNC_ERROR, buffer);
+		ft_strcpy(old_path, "");
 	if (chdir(new_path) == -1)
-	{
-		buffer->exit_status = 1;
-		perror("cd"); // Need to change to custom error printing
-	}
-	free(new_path);
+		return (b_cd_error(buffer));
+	if (arg_lst != NULL && ft_strcmp(arg_lst->word, "-") == 0)
+		printf("%s\n", new_path);
 	if (getcwd(cur_path, PATH_MAX) == NULL)
-		clean_and_exit(FUNC_ERROR, buffer);
+		return (b_cd_error(buffer));
 	change_env_pwds(buffer, old_path, cur_path);
 }
 

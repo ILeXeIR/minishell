@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/13 18:27:56 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/03/28 11:21:06 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/04/02 18:44:57 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -90,15 +90,24 @@ char	*get_env_value(t_env *env_lst, char *key, char *default_str)
 	return (env->value);
 }
 
-// Should be changed
-void	set_value_dup(t_env	*env, char *value, t_buffer *buffer)
+void	set_env_value_dup(t_env	*env, char *value, t_buffer *buffer)
 {
-	char	*new_value;
+	size_t	len_key;
+	size_t	len_value;
 
-	new_value = ft_strdup(value);
-	if (new_value == NULL)
+	if (value == NULL)
+		return ;
+	env->value = ft_strdup(value);
+	if (env->value == NULL)
 		clean_and_exit(MALLOC_ERROR, buffer);
-	env->value = new_value;
+	len_key = ft_strlen(env->key);
+	len_value = ft_strlen(env->value);
+	env->string = (char *)malloc(len_key + len_value + 2);
+	if (env->string == NULL)
+		clean_and_exit(MALLOC_ERROR, buffer);
+	ft_strlcpy(env->string, env->key, len_key + 1);
+	env->string[len_key] = '=';
+	ft_strlcpy(env->string + len_key + 1, env->value, len_value + 1);
 }
 
 int	get_envp_index(char **envp, char *str)
@@ -159,6 +168,16 @@ void	free_env(t_env *env)
 	if (env->string != NULL)
 		free(env->string);
 	free(env);
+}
+
+void	free_env_value(t_env *env)
+{
+	if (env->value != NULL)
+		free(env->value);
+	if (env->string != NULL)
+		free(env->string);
+	env->value = NULL;
+	env->string = NULL;
 }
 
 void	free_env_list(t_buffer *buffer)
