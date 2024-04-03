@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f      +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/08 15:13:48 by rverhoev      #+#    #+#                 */
-/*   Updated: 2024/03/21 18:42:33 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/04/03 18:02:32 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -35,9 +35,9 @@ static void	try_word(int *start, char *line, int	*i, t_buffer *buffer)
 	while (line[*i] != '\0')
 	{
 		if (line[*i] == SINGLE_QUOTE || line[*i] == DOUBLE_QUOTE)
-			try_quotes_str(line, i, &str_part_lst);
+			buffer->exit_status = try_quotes_str(line, i, &str_part_lst);
 		else
-			try_noquotes_str(line, i, &str_part_lst);
+			buffer->exit_status = try_noquotes_str(line, i, &str_part_lst);
 		try_expander(&str_part_lst, buffer);
 		if (ft_strchr(" <>|", line[*i]) != NULL)
 			break ;

@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/16 16:21:13 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/03/27 19:28:09 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/04/03 19:36:54 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -140,7 +140,7 @@ char	*get_command(char *cmd, t_buffer *buffer)
 	char	**paths;
 	int		i;
 
-	if (ft_strchr(cmd, '/') != NULL)
+	if (ft_strchr(cmd, '/') != NULL || *cmd == '\0')
 		return (ft_strdup(cmd));
 	paths = ft_split(get_env_value(buffer->env_list, "PATH", ""), ':');
 	if (paths == NULL)

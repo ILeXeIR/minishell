@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/08 18:26:39 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/04/02 21:14:29 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/04/03 19:17:16 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -43,10 +43,13 @@ void	b_exit(t_buffer *buffer, t_lexer *arg_lst)
 {
 	if (buffer->is_pipe == FALSE)
 		ft_putstr_fd("exit\n", 2);
-	if (arg_lst == NULL && buffer->is_pipe == FALSE)
-		clean_and_exit(SUCCESS, buffer);
-	else if (arg_lst == NULL)
+	if (arg_lst == NULL)
+	{
+		buffer->exit_status = buffer->exit_status_saved;
+		if (buffer->is_pipe == FALSE)
+			clean_and_exit(EXIT_BUILTIN, buffer);
 		return ;
+	}
 	buffer->exit_status = atoi_exit_code(arg_lst->word);
 	if (buffer->exit_status == -1)
 	{
@@ -296,7 +299,7 @@ void	b_export(t_buffer *buffer, t_lexer *arg_lst)
 	{
 		if (check_export_key(arg_lst->word) == FALSE)
 		{
-			buffer->exit_status = 2;
+			buffer->exit_status = 1;
 			ft_putstr_fd("minishell: export: `", 2);
 			ft_putstr_fd(arg_lst->word, 2);
 			ft_putstr_fd("': not a valid identifier\n", 2);

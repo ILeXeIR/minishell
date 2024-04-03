@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/01 19:36:19 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/04/02 18:47:52 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/04/03 19:12:53 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -138,11 +138,12 @@ typedef struct s_buffer
 	int					std_out;
 	int					pipefd_in;
 	int					exit_status; // $?
+	int					exit_status_saved;
 	char				*err_msg;
 	t_lexer				**lex_ptrs; // Is it nessesary?
 	char				**envp;
-	t_bool				is_pipe; // Need it for "exit, cd, export, unset" builtins
-	t_bool				is_child; // Need it to delete heredoc files only in parent
+	int					is_pipe; // Need it for "exit, cd, export, unset" builtins
+	int					is_child; // Need it to delete heredoc files only in parent
 	struct sigaction	ctrl_c;
 	struct sigaction	ctrl_back_slash;
 }	t_buffer;

@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/01 19:15:59 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/03/27 18:12:35 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/04/03 19:16:36 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -75,6 +75,7 @@ void	init_buffer(t_buffer *buffer)
 	buffer->std_out = dup(STDOUT_FILENO);
 	buffer->pipefd_in = 0;
 	buffer->exit_status = 0;
+	buffer->exit_status_saved = 0;
 	buffer->envp = NULL;
 	buffer->is_child = FALSE;
 	if (buffer->std_in == -1 || buffer->std_out == -1)
@@ -106,7 +107,7 @@ void	loop(t_buffer *buffer)
 		define_signals(buffer, INTERACTIVE);
 		line = readline("minishell> ");
 		if (g_signal == 130)
-			buffer->exit_status = g_signal;
+			buffer->exit_status_saved = g_signal;
 		if (line == NULL)
 			b_exit(buffer, NULL);
 		else if (*line == '\0')
@@ -115,15 +116,14 @@ void	loop(t_buffer *buffer)
 			continue ;
 		}
 		add_history(line);
+		buffer->exit_status = 0;
 		lexer(line, buffer);
 		// print_lex(buffer->lexer_list);
 		parser(&buffer->cmd_list, &buffer->lexer_list, buffer);
 		// print_cmd_lst(buffer->cmd_list);
 		if (buffer->exit_status != SYNTAX_ERROR)
-		{
-			buffer->exit_status = 0;
 			executor(buffer);
-		}
+		buffer->exit_status_saved = buffer->exit_status;
 		// printf("Exit status: %d\n", buffer->exit_status);
 		clean_and_exit(NOT_EXIT, buffer);
 		free(line);
