@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        ::::::::            */
-/*   main.c                                             :+:    :+:            */
-/*                                                     +:+                    */
-/*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
-/*                                                   +#+                      */
-/*   Created: 2024/02/01 19:15:59 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/03/21 18:57:42 by alpetukh      ########   odam.nl         */
+/*                                                        :::      ::::::::   */
+/*   main.c                                             :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2024/02/01 19:15:59 by alpetukh          #+#    #+#             */
+/*   Updated: 2024/04/04 17:11:06 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -59,7 +59,6 @@ void	clean_and_exit(t_exit_code code, t_buffer *buffer)
 	else if (code == EXIT_BUILTIN)
 		exit(buffer->exit_status);
 }
-
 
 void	init_buffer(t_buffer *buffer)
 {

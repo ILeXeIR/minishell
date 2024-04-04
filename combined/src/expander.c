@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   expander.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/21 13:26:29 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/03/24 15:59:18 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/04 17:26:16 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -110,6 +110,32 @@ static t_expand_code	build_expanded_part(int *i, t_quotes_part	*latest_part, t_b
 // printf("compare str %s, i %d, len %d, start %d\n", compare_key, *i, len, start);
 // printf("start %s\n", &latest_part->part[(*i)]);
 
+typedef enum e_expand_parse_code
+{
+	DONT_EXPAND,
+	DO_EXPAND
+} t_expand_parse_code;
+
+/**
+ * shift i in case of ';'. In order to exclude it in expander
+ * don't actually have to handle this
+ * in case of syntax error????
+*/
+static int	check_after_home_char(int *i, t_quotes_part	*latest_part)
+{
+	if (!(latest_part->part[*i] == '/'
+		|| latest_part->part[*i] == ':'
+		|| latest_part->part[*i] == '\0'
+		|| latest_part->part[*i] == '$'
+		|| latest_part->part[*i] == ';'))
+		return (DONT_EXPAND);
+	if (latest_part->part[*i] == ';')
+		(*i)++;
+	// if (latest_part->part[*i] == ';')
+	// 	return (SYNTAX_ERROR);
+	return (DO_EXPAND);
+}
+
 void	expand_home(int *i, t_quotes_part	*latest_part, t_buffer *buffer)
 {
 	char					*expanded_str;
@@ -118,24 +144,16 @@ void	expand_home(int *i, t_quotes_part	*latest_part, t_buffer *buffer)
 	tools.i_ptr = i;
 	(*i)++;
 	tools.start = (*i);
-	if (!(latest_part->part[*i] == '/'
-		|| latest_part->part[*i] == ':'
-		|| latest_part->part[*i] == '\0'
-		|| latest_part->part[*i] == '$'
-		|| latest_part->part[*i] == ';'))
+	if (check_after_home_char(i, latest_part) == DONT_EXPAND)
 		return ;
-	if (latest_part->part[*i] == ';')
-		(*i)++;
 	tools.len = (*i) - tools.start;
-	if (latest_part->part[*i] == '$' && check_char_after_dollar(latest_part->part[*i + 1]) == 0)
+	if (latest_part->part[*i] == '$')
 	{
+		if (check_char_after_dollar(latest_part->part[*i + 1]) == DONT_EXPAND)
+			return;
 		if (build_expanded_part(i, latest_part, buffer) == NOT_EXPANDED)
 			return;
 	}
-	else if (latest_part->part[*i] == '$' && check_char_after_dollar(latest_part->part[*i + 1]) != 0)
-		return ;
-	if (latest_part->part[*i - 1] == ';' && latest_part->part[*i] != '\0')
-		return ;
 	expanded_str = get_env_value(buffer, "HOME");
 	if (expanded_str == NULL)
 		clean_and_exit(MALLOC_ERROR, buffer);
@@ -155,8 +173,8 @@ int		check_char_after_dollar(char chr)
 		|| chr == '[' || chr == ']'
 		|| chr == '+' || chr == '='
 		|| chr == '`')
-		return (1);
-	return (0);
+		return (DONT_EXPAND);
+	return (DO_EXPAND);
 }
 
 void	try_expander(t_quotes_part **str_part_lst, t_buffer *buffer)
@@ -174,11 +192,11 @@ void	try_expander(t_quotes_part **str_part_lst, t_buffer *buffer)
 	i = 0;
 	while (latest_part->part[i] != '\0')
 	{
-		if (latest_part->part[i] == '~' && i == 0)
+		if (latest_part->part[i] == '~' && i == 0 && latest_part->type == NOQUOTES)
 		{
 			expand_home(&i, latest_part, buffer);
 		}
-		else if (latest_part->part[i] == '$' && check_char_after_dollar(latest_part->part[i + 1]) == 0)
+		else if (latest_part->part[i] == '$' && check_char_after_dollar(latest_part->part[i + 1]) == DO_EXPAND)
 		{
 			build_expanded_part(&i, latest_part, buffer);
  		}

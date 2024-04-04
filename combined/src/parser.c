@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   parser.c                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/10 16:01:42 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/03/24 14:45:28 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/04 15:28:17 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -116,7 +116,8 @@ static int	try_pipe_token(t_command	**current_cmd, t_lexer	**lex_current, t_buff
 			buffer->exit_status = SYNTAX_ERROR;
 			return (error_message(SYNTAX_ERROR, NEW_LINE), SYNTAX_ERROR);
 		}
-		else if ((*current_cmd)->arg_lst == NULL || (*lex_current)->next->token_type != WORD)
+		else if ((*current_cmd)->arg_lst == NULL || ((*lex_current)->next->token_type != WORD
+			&& (*lex_current)->next->token_type != IN))
 		{
 			buffer->exit_status = SYNTAX_ERROR;
 			return (error_message(SYNTAX_ERROR, (*lex_current)->token_type), SYNTAX_ERROR);
@@ -130,7 +131,6 @@ static int	try_pipe_token(t_command	**current_cmd, t_lexer	**lex_current, t_buff
 
 /*
 	returns when it reaches end of lex nodes or when syntax error occurs.
-
 	buffer->exit_status is set whenever syntaxerror, (and func/malloc error?)
 */
 void	parser(t_command **command_lst, t_lexer	**lex_lst, t_buffer *buffer)
