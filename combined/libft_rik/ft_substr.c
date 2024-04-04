@@ -17,8 +17,9 @@ char	*ft_substr(char const *s, unsigned int start, size_t len)
 	char	*substr;
 	size_t	i;
 	size_t	j;
-	if (len == 0)
-		return (NULL);
+	
+	// if (len == 0)
+	// 	return (NULL);
 	if (start > ft_strlen(s))
 	{
 		substr = (char *)malloc(sizeof(char) * 1);
