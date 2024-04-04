@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/08 18:26:39 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/04/04 15:20:17 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/04 17:31:14 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -43,10 +43,13 @@ void	b_exit(t_buffer *buffer, t_lexer *arg_lst)
 {
 	if (buffer->is_pipe == FALSE)
 		ft_putstr_fd("exit\n", 2);
-	if (arg_lst == NULL && buffer->is_pipe == FALSE)
-		clean_and_exit(SUCCESS, buffer);
-	else if (arg_lst == NULL)
+	if (arg_lst == NULL)
+	{
+		buffer->exit_status = buffer->exit_status_saved;
+		if (buffer->is_pipe == FALSE)
+			clean_and_exit(EXIT_BUILTIN, buffer);
 		return ;
+	}
 	buffer->exit_status = atoi_exit_code(arg_lst->word);
 	if (buffer->exit_status == -1)
 	{
@@ -63,18 +66,6 @@ void	b_exit(t_buffer *buffer, t_lexer *arg_lst)
 	}
 	if (buffer->is_pipe == FALSE)
 		clean_and_exit(EXIT_BUILTIN, buffer);
-}
-
-static void	print_env_list(t_buffer *buffer, const char *format)
-{
-	t_env	*env;
-
-	env = buffer->env_list;
-	while (env != NULL)
-	{
-		printf(format, env->key, env->value);
-		env = env->next;
-	}
 }
 
 void	b_env(t_buffer *buffer, t_lexer *arg_lst)
@@ -96,7 +87,48 @@ void	b_pwd(t_buffer *buffer, t_lexer *arg_lst)
 	if (getcwd(cwd, PATH_MAX) != NULL)
 		printf("%s\n", cwd);
 	else
+	{
 		perror("pwd");
+		buffer->exit_status = 1;
+	}
+}
+
+int	get_path_to_oldpwd(t_buffer *buffer, char **new_path)
+{
+	*new_path = get_env_value(buffer->env_list, "OLDPWD", NULL);
+	if (*new_path == NULL)
+	{
+		ft_putstr_fd("minishell: cd: OLDPWD not set\n", 2);
+		buffer->exit_status = 1;
+		return (ERROR);
+	}
+	return (SUCCESS);
+}
+
+int	check_dir_path(t_buffer *buffer, char *path)
+{
+	struct stat	file_info;
+
+	if (stat(path, &file_info) != 0)
+	{
+		ft_putstr_fd("minishell: cd: ", 2);
+		perror(path);
+	}
+	else if (!S_ISDIR(file_info.st_mode))
+	{
+		ft_putstr_fd("minishell: cd: ", 2);
+		ft_putstr_fd(path, 2);
+		ft_putstr_fd(": Not a directory\n", 2);
+	}
+	else if (access(path, X_OK) == 0)
+		return (SUCCESS);
+	else
+	{
+		ft_putstr_fd("minishell: cd: ", 2);
+		perror(path);
+	}
+	buffer->exit_status = 1;
+	return (ERROR);
 }
 
 static void	change_env_pwds(t_buffer *buffer, char *old_path, char *new_path)
@@ -104,77 +136,53 @@ static void	change_env_pwds(t_buffer *buffer, char *old_path, char *new_path)
 	t_env	*oldpwd;
 	t_env	*pwd;
 
-	oldpwd = get_env(buffer, "OLDPWD");
-	pwd = get_env(buffer, "PWD");
+	oldpwd = get_env(buffer->env_list, "OLDPWD");
+	pwd = get_env(buffer->env_list, "PWD");
 	if (oldpwd != NULL)
 	{
-		free(oldpwd->value);
+		free_env_value(oldpwd);
 		if (pwd != NULL)
-			oldpwd->value = pwd->value;
+			set_env_value_dup(oldpwd, pwd->value, buffer);
 		else
-			set_value_dup(oldpwd, old_path, buffer);
+			set_env_value_dup(oldpwd, old_path, buffer);
 	}
-	else if (pwd != NULL)
-		free(pwd->value);
 	if (pwd != NULL)
-		set_value_dup(pwd, new_path, buffer);
+		free_env_value(pwd);
+	if (pwd != NULL)
+		set_env_value_dup(pwd, new_path, buffer);
+	if (oldpwd != NULL || pwd != NULL)
+		get_envp_array(buffer);
 }
 
-// int	try_new_path_from_env()
-// {
-// 	if (**new_path == '\0')
-// 	{
-// 		free(*new_path);
-// 		return (ERROR);
-// 	}
-
-// 	return (SUCCESS);
-// }
-
-
-t_env	*get_env2(t_env *env_lst, char *key)
+char	*get_new_path(t_buffer *buffer, t_lexer *arg_lst)
 {
-	t_env	*env;
+	char	*new_path;
 
-	env = env_lst;
-	while (env != NULL)
+	if (arg_lst == NULL)
+		new_path = get_home_path(buffer);
+	else if (arg_lst->next != NULL)
 	{
-		// printf("hello new: %s->%s en %s cool\n", env->key, env->value, key);
-		if (ft_strcmp(env->key, key) == 0)
-			return (env);
-		env = env->next;
+		buffer->exit_status = 1;
+		ft_putstr_fd("minishell: cd: too many arguments\n", 2);
+		return (NULL);
 	}
-	return (NULL);
+	else if (ft_strcmp(arg_lst->word, "-") == 0)
+	{
+		if (get_path_to_oldpwd(buffer, &new_path) == ERROR)
+			return (NULL);
+	}
+	else
+		new_path = arg_lst->word;
+	if (*new_path == '\0')
+		return (".");
+	return (new_path);
 }
 
-char	*get_env_value2(t_env *env_lst, char *key)
+void	b_cd_error(t_buffer *buffer)
 {
-	t_env	*env;
-
-	env = get_env2(env_lst, key);
-	if (env == NULL)
-		return ("");
-	return (env->value);
+	buffer->exit_status = 1;
+	perror("cd");
 }
-
-int	try_to_build_new_path(t_buffer *buffer, char	*env_str, char	**new_path)
-{
-	*new_path = ft_strdup(get_env_value(buffer, env_str));
-	if (**new_path == '\0' && strcmp("HOME", env_str) == 0)
-	{
-		*new_path = ft_strdup(get_env_value2(buffer->backup_env_list, "HOME"));
-	}
-	if (*new_path == NULL)
-		clean_and_exit(MALLOC_ERROR, buffer);
-	if (**new_path == '\0')
-	{
-		printf("cd: %s not set\n", env_str);
-		free(*new_path);
-		return (ERROR);
-	}
-	return (SUCCESS);
-}
-// printf("hello new: %s\n", get_env_value2(buffer->backup_env_list, "HOME"));
 
 void	b_cd(t_buffer *buffer, t_lexer *arg_lst)
 {
@@ -182,38 +190,18 @@ void	b_cd(t_buffer *buffer, t_lexer *arg_lst)
 	char	old_path[PATH_MAX];
 	char	cur_path[PATH_MAX];
 
-	if (arg_lst == NULL)
-	{
-		if (try_to_build_new_path(buffer, "HOME", &new_path) == ERROR)
-			return ;
-	}
-	else if (arg_lst->next != NULL)
-	{
-		printf("b_cd: too many arguments\n");
+	new_path = get_new_path(buffer, arg_lst);
+	if (new_path == NULL || check_dir_path(buffer, new_path) == ERROR
+		|| buffer->is_pipe == TRUE)
 		return ;
-	}
-	else if (*arg_lst->word == '~')
-	{
-		if (try_to_build_new_path(buffer, "HOME", &new_path) == ERROR)
-			return ;
-	}
-	else if (*arg_lst->word == '-')
-	{
-		if (try_to_build_new_path(buffer, "OLDPWD", &new_path) == ERROR)
-			return ;
-		printf("%s\n", new_path);
-	}
-	else
-		new_path = ft_strdup(arg_lst->word);
-	if (new_path == NULL)
-		clean_and_exit(MALLOC_ERROR, buffer);
 	if (getcwd(old_path, PATH_MAX) == NULL)
-		clean_and_exit(FUNC_ERROR, buffer);
+		ft_strcpy(old_path, "");
 	if (chdir(new_path) == -1)
-		perror("cd"); // Need to change to custom error printing
-	free(new_path);
+		return (b_cd_error(buffer));
+	if (arg_lst != NULL && ft_strcmp(arg_lst->word, "-") == 0)
+		printf("%s\n", new_path);
 	if (getcwd(cur_path, PATH_MAX) == NULL)
-		clean_and_exit(FUNC_ERROR, buffer);
+		return (b_cd_error(buffer));
 	change_env_pwds(buffer, old_path, cur_path);
 }
 
@@ -252,34 +240,80 @@ void	b_echo(t_buffer *buffer, t_lexer *arg_lst)
 
 void	b_unset(t_buffer *buffer, t_lexer *arg_lst)
 {
+	int	res;
+
+	if (buffer->is_pipe == TRUE)
+		return ;
+	res = 0;
 	while (arg_lst != NULL && arg_lst->word != NULL)
 	{
-		delete_env(buffer, arg_lst->word);
+		res += delete_env(buffer, arg_lst->word);
 		arg_lst = arg_lst->next;
+	}
+	if (res > 0)
+		get_envp_array(buffer);
+}
+
+t_bool	check_export_key(char *str)
+{
+	if (ft_isalpha(*str) == 0 && *str != '_')
+		return (FALSE);
+	str++;
+	while (*str != '=' && *str != '\0')
+	{
+		if (ft_isalnum(*str) == 0 && *str != '_')
+			return (FALSE);
+		str++;
+	}
+	return (TRUE);
+}
+
+static void	b_export_print(t_buffer *buffer)
+{
+	t_env	*env;
+
+	env = buffer->env_list;
+	while (env != NULL)
+	{
+		if (env->value != NULL)
+			printf("declare -x %s=\"%s\"\n", env->key, env->value);
+		else
+			printf("declare -x %s\n", env->key);
+		env = env->next;
 	}
 }
 
-/*
-	give arg_list->next to function
-*/
 void	b_export(t_buffer *buffer, t_lexer *arg_lst)
 {
-	char		*key;
-	char		*value;
-	t_exit_code	code;
+	char	*key;
+	char	*value;
+	int		new_envs;
 
-	if (arg_lst == NULL || arg_lst->word == NULL)
+	if (arg_lst == NULL)
 	{
-		print_env_list(buffer, "declare -x %s=\"%s\"\n");
+		b_export_print(buffer);
 		return ;
 	}
+	new_envs = 0;
 	while (arg_lst != NULL)
 	{
-		code = get_key_value(arg_lst->word, &key, &value);
-		if (code == SUCCESS)
-			set_env(buffer, key, value, NULL);
-		else if (code == MALLOC_ERROR)
-			clean_and_exit(MALLOC_ERROR, buffer);
+		if (check_export_key(arg_lst->word) == FALSE)
+		{
+			buffer->exit_status = 1;
+			ft_putstr_fd("minishell: export: `", 2);
+			ft_putstr_fd(arg_lst->word, 2);
+			ft_putstr_fd("': not a valid identifier\n", 2);
+		}
+		else if (buffer->is_pipe == FALSE)
+		{
+			key = NULL;
+			value = NULL;
+			if (get_key_value(arg_lst->word, &key, &value) == MALLOC_ERROR)
+				clean_and_exit(MALLOC_ERROR, buffer);
+			new_envs += set_env(buffer, key, value, arg_lst->word);
+		}
 		arg_lst = arg_lst->next;
 	}
+	if (new_envs > 0)
+		get_envp_array(buffer);
 }

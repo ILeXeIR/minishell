@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/21 13:26:29 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/04 17:26:16 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/04 17:42:48 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -90,7 +90,7 @@ static t_expand_code	build_expanded_part(int *i, t_quotes_part	*latest_part, t_b
 		compare_key = ft_substr(latest_part->part, tools.start, tools.len);
 		if (!compare_key)
 			clean_and_exit(MALLOC_ERROR, buffer);
-		expanded_str = ft_strdup(get_env_value(buffer, compare_key));
+		expanded_str = ft_strdup(get_env_value(buffer->env_list, compare_key, NULL));
 		if (!expanded_str)
 			clean_and_exit(MALLOC_ERROR, buffer);
 		free(compare_key);
@@ -154,7 +154,7 @@ void	expand_home(int *i, t_quotes_part	*latest_part, t_buffer *buffer)
 		if (build_expanded_part(i, latest_part, buffer) == NOT_EXPANDED)
 			return;
 	}
-	expanded_str = get_env_value(buffer, "HOME");
+	expanded_str = ft_strdup(get_home_path(buffer));
 	if (expanded_str == NULL)
 		clean_and_exit(MALLOC_ERROR, buffer);
 	if (*expanded_str == '\0')

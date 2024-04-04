@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   executor.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/16 16:21:13 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/03/24 17:07:00 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/04 17:30:54 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,7 +17,8 @@ void	replace_std_fd(int fd, int std_fd, t_buffer *buffer)
 	int	flag;
 
 	flag = dup2(fd, std_fd);
-	close(fd);
+	if (fd != buffer->pipefd_in)
+		close(fd);
 	if (flag == -1)
 		clean_and_exit(FUNC_ERROR, buffer);
 }
@@ -44,14 +45,15 @@ int	check_infile(t_lexer *lexer)
 	return (1);
 }
 
-int	set_input(t_lexer *lexer_in, t_buffer *buffer, int fd_in)
+int	set_input(t_lexer *lexer_in, t_buffer *buffer)
 {
 	int	flag;
 
-	if (lexer_in == NULL && fd_in > 0)
-		replace_std_fd(fd_in, STDIN_FILENO, buffer);
-	else if (fd_in > 0)
-		close(fd_in);
+	if (lexer_in == NULL && buffer->pipefd_in > 0)
+		replace_std_fd(buffer->pipefd_in, STDIN_FILENO, buffer);
+	if (buffer->pipefd_in > 0)
+		close(buffer->pipefd_in);
+	buffer->pipefd_in = 0;
 	flag = 0;
 	while (lexer_in != NULL && flag == 0)
 	{
@@ -138,9 +140,9 @@ char	*get_command(char *cmd, t_buffer *buffer)
 	char	**paths;
 	int		i;
 
-	if (ft_strchr(cmd, '/') != NULL)
+	if (ft_strchr(cmd, '/') != NULL || *cmd == '\0')
 		return (ft_strdup(cmd));
-	paths = ft_split(get_env_value(buffer, "PATH"), ':');
+	paths = ft_split(get_env_value(buffer->env_list, "PATH", ""), ':');
 	if (paths == NULL)
 		return (NULL);
 	i = 0;
@@ -191,13 +193,16 @@ char	**get_args_array(t_lexer *lexer)
 	return (cmd_args);
 }
 
-pid_t	exec_fork(t_buffer *buffer, int fd, char *command, char **cmd_args)
+pid_t	exec_fork(t_buffer *buffer, char *command, char **cmd_args)
 {
 	pid_t	pid;
 
 	pid = fork();
-	if (pid <= 0 && fd > 0)
-		close(fd);
+	if (pid <= 0 && buffer->pipefd_in > 0)
+	{
+		close(buffer->pipefd_in);
+		buffer->pipefd_in = 0;
+	}
 	if (pid == 0)
 	{
 		buffer->is_child = TRUE;
@@ -206,18 +211,10 @@ pid_t	exec_fork(t_buffer *buffer, int fd, char *command, char **cmd_args)
 	return (pid);
 }
 
-void	check_command(t_buffer *buffer, int fd, char *command, char **cmd_args)
+void	check_command(t_buffer *buffer, char *command, char **cmd_args)
 {
 	struct stat	file_info;
 
-	if (command == NULL || cmd_args == NULL)
-	{
-		if (command != NULL)
-			free(command);
-		if (fd > 0)
-			close(fd);
-		clean_and_exit(MALLOC_ERROR, buffer);
-	}
 	if (ft_strchr(command, '/') == NULL)
 	{
 		buffer->exit_status = 127;
@@ -246,7 +243,7 @@ void	check_command(t_buffer *buffer, int fd, char *command, char **cmd_args)
 		print_error(NOT_EXIT, command);
 }
 
-pid_t	exec_command(t_lexer *lexer_arg, t_command *cmd, t_buffer *buffer, int pipefd_in)
+pid_t	exec_command(t_lexer *lexer_arg, t_command *cmd, t_buffer *buffer)
 {
 	char	*command;
 	char	**cmd_args;
@@ -257,13 +254,18 @@ pid_t	exec_command(t_lexer *lexer_arg, t_command *cmd, t_buffer *buffer, int pip
 		cmd->builtin(buffer, lexer_arg->next);
 		return (-1);
 	}
-	cmd_args = NULL;
 	command = get_command(lexer_arg->word, buffer);
-	if (command != NULL)
-		cmd_args = get_args_array(lexer_arg);
-	check_command(buffer, pipefd_in, command, cmd_args);
+	if (command == NULL)
+		clean_and_exit(MALLOC_ERROR, buffer);
+	cmd_args = get_args_array(lexer_arg);
+	if (cmd_args == NULL)
+	{
+		free(command);
+		clean_and_exit(MALLOC_ERROR, buffer);
+	}
+	check_command(buffer, command, cmd_args);
 	if (buffer->exit_status == 0)
-		pid = exec_fork(buffer, pipefd_in, command, cmd_args);
+		pid = exec_fork(buffer, command, cmd_args);
 	else
 		pid = 0;
 	free(command);
@@ -286,14 +288,16 @@ void	executor(t_buffer *buffer)
 	cmd = buffer->cmd_list;
 	if (cmd != NULL && cmd->next != NULL)
 		buffer->is_pipe = TRUE;
-	pipefd[0] = 0;
 	while (cmd != NULL)
 	{
 		pid = 0;
 		buffer->exit_status = 0;
-		buffer->exit_status = set_input(cmd->in_lst, buffer, pipefd[0]);
+		buffer->exit_status = set_input(cmd->in_lst, buffer);
 		if (cmd->next != NULL)
+		{
 			pipe(pipefd);
+			buffer->pipefd_in = pipefd[0];
+		}
 		else
 			pipefd[1] = 1;
 		if (buffer->exit_status == 0)
@@ -301,7 +305,7 @@ void	executor(t_buffer *buffer)
 		else if (pipefd[1] != 1)
 			replace_std_fd(pipefd[1], STDOUT_FILENO, buffer);
 		if (buffer->exit_status == 0 && cmd->arg_lst != NULL)
-			pid = exec_command(cmd->arg_lst, cmd, buffer, pipefd[0]);
+			pid = exec_command(cmd->arg_lst, cmd, buffer);
 		cmd = cmd->next;
 	}
 	if (pid > 0)

@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/13 18:27:56 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/04/04 16:20:10 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/04 17:30:46 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,7 +32,7 @@ int	get_key_value(char *env_str, char **key, char **value)
 	return (MALLOC_ERROR);
 }
 
-void	add_new_env(t_buffer *buffer, char *key, char *value, char *env_str)
+t_env	*create_env(t_buffer *buffer, char *key, char *value)
 {
 	t_env	*new_env;
 
@@ -46,18 +46,31 @@ void	add_new_env(t_buffer *buffer, char *key, char *value, char *env_str)
 	}
 	new_env->key = key;
 	new_env->value = value;
-	new_env->next = buffer->env_list;
-	buffer->env_list = new_env;
-	new_env->string = ft_strdup(env_str);
-	if (new_env->string == NULL)
-		clean_and_exit(MALLOC_ERROR, buffer);
+	new_env->string = NULL;
+	new_env->next = NULL;
+	return (new_env);
 }
 
-t_env	*get_env(t_buffer *buffer, char *key)
+void	add_new_env(t_buffer *buffer, char *key, char *value, char *env_str)
+{
+	t_env	*new_env;
+
+	new_env = create_env(buffer, key, value);
+	new_env->next = buffer->env_list;
+	buffer->env_list = new_env;
+	if (value != NULL)
+	{
+		new_env->string = ft_strdup(env_str);
+		if (new_env->string == NULL)
+			clean_and_exit(MALLOC_ERROR, buffer);
+	}
+}
+
+t_env	*get_env(t_env *env_lst, char *key)
 {
 	t_env	*env;
 
-	env = buffer->env_list;
+	env = env_lst;
 	while (env != NULL)
 	{
 		if (ft_strcmp(env->key, key) == 0)
@@ -67,43 +80,84 @@ t_env	*get_env(t_buffer *buffer, char *key)
 	return (NULL);
 }
 
-char	*get_env_value(t_buffer *buffer, char *key)
+char	*get_env_value(t_env *env_lst, char *key, char *default_str)
 {
 	t_env	*env;
 
-	env = get_env(buffer, key);
-	if (env == NULL)
-		return ("");
+	env = get_env(env_lst, key);
+	if (env == NULL || env->value == NULL)
+		return (default_str);
 	return (env->value);
 }
 
-void	set_value_dup(t_env	*env, char *value, t_buffer *buffer)
+void	set_env_value_dup(t_env	*env, char *value, t_buffer *buffer)
 {
-	char	*new_value;
+	size_t	len_key;
+	size_t	len_value;
 
-	new_value = ft_strdup(value);
-	if (new_value == NULL)
+	if (value == NULL)
+		return ;
+	env->value = ft_strdup(value);
+	if (env->value == NULL)
 		clean_and_exit(MALLOC_ERROR, buffer);
-	env->value = new_value;
+	len_key = ft_strlen(env->key);
+	len_value = ft_strlen(env->value);
+	env->string = (char *)malloc(len_key + len_value + 2);
+	if (env->string == NULL)
+		clean_and_exit(MALLOC_ERROR, buffer);
+	ft_strlcpy(env->string, env->key, len_key + 1);
+	env->string[len_key] = '=';
+	ft_strlcpy(env->string + len_key + 1, env->value, len_value + 1);
 }
 
-void	set_env(t_buffer *buffer, char *key, char *value, char *env_str)
+int	get_envp_index(char **envp, char *str)
+{
+	int	i;
+
+	i = 0;
+	while (envp[i] != NULL)
+	{
+		if (ft_strcmp(envp[i], str) == 0)
+			return (i);
+		i++;
+	}
+	return (-1);
+}
+
+int	set_env(t_buffer *buffer, char *key, char *value, char *env_str)
 {
 	t_env	*env;
+	int		i;
 
-	env = get_env(buffer, key);
+	env = get_env(buffer->env_list, key);
 	if (env == NULL)
-		add_new_env(buffer, key, value, env_str);
-	else
 	{
-		free(env->value);
-		free(env->string);
-		free(key);
+		add_new_env(buffer, key, value, env_str);
+		if (value != NULL)
+			return (1);
+		return (0);
+	}
+	free(key);
+	if (value != NULL)
+	{
+		if (env->value != NULL)
+		{
+			i = get_envp_index(buffer->envp, env->string);
+			free(env->value);
+		}
+		else
+			i = -1;
+		if (env->string != NULL)
+			free(env->string);
 		env->value = value;
 		env->string = ft_strdup(env_str);
 		if (env->string == NULL)
 			clean_and_exit(MALLOC_ERROR, buffer);
+		if (i == -1)
+			return (1);
+		buffer->envp[i] = env->string;
 	}
+	return (0);
 }
 
 void	free_env(t_env *env)
@@ -114,6 +168,16 @@ void	free_env(t_env *env)
 	if (env->string != NULL)
 		free(env->string);
 	free(env);
+}
+
+void	free_env_value(t_env *env)
+{
+	if (env->value != NULL)
+		free(env->value);
+	if (env->string != NULL)
+		free(env->string);
+	env->value = NULL;
+	env->string = NULL;
 }
 
 void	free_env_list(t_buffer *buffer)
@@ -136,7 +200,7 @@ void	free_env_list(t_buffer *buffer)
 		free(buffer->envp);
 }
 
-void	delete_env(t_buffer *buffer, char *key)
+t_bool	delete_env(t_buffer *buffer, char *key)
 {
 	t_env	*env;
 	t_env	*prev_env;
@@ -151,11 +215,12 @@ void	delete_env(t_buffer *buffer, char *key)
 			else
 				prev_env->next = env->next;
 			free_env(env);
-			return ;
+			return (TRUE);
 		}
 		prev_env = env;
 		env = env->next;
 	}
+	return (FALSE);
 }
 
 int	get_env_list_len(t_env *env)
@@ -193,22 +258,51 @@ void	get_envp_array(t_buffer *buffer)
 	}
 }
 
+void	backup_env_vars(t_buffer *buffer)
+{
+	t_env	*var;
+	char	*key;
+	char	*value;
+
+	var = get_env(buffer->env_list, "HOME");
+	if (var == NULL || var->value == NULL)
+		return ;
+	key = ft_strdup(var->key);
+	if (key == NULL)
+		clean_and_exit(MALLOC_ERROR, buffer);
+	value = ft_strdup(var->value);
+	if (value == NULL)
+	{
+		free(key);
+		clean_and_exit(MALLOC_ERROR, buffer);
+	}
+	buffer->backup_env_list = create_env(buffer, key, value);
+}
+
 void	clone_environment(char *envp[], t_buffer *buffer)
 {
 	char		*key;
 	char		*value;
-	t_exit_code	code;
 
 	while (*envp != NULL)
 	{
 		key = NULL;
 		value = NULL;
-		code = get_key_value(*envp, &key, &value);
-		if (code == MALLOC_ERROR)
+		if (get_key_value(*envp, &key, &value) == MALLOC_ERROR)
 			clean_and_exit(MALLOC_ERROR, buffer);
-		else if (code == SUCCESS)
-			add_new_env(buffer, key, value, *envp);
+		add_new_env(buffer, key, value, *envp);
 		envp++;
 	}
 	get_envp_array(buffer);
+	backup_env_vars(buffer);
+}
+
+char	*get_home_path(t_buffer *buffer)
+{
+	char	*new_path;
+
+	new_path = get_env_value(buffer->env_list, "HOME", NULL);
+	if (new_path == NULL)
+		new_path = get_env_value(buffer->backup_env_list, "HOME", "");
+	return (new_path);
 }
