@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/21 13:26:29 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/04 17:42:48 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/04 17:47:13 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,7 +24,7 @@ typedef struct s_insert_expand_tools
 	int *i_ptr;
 } t_insert_expand_tools;
 
-int		check_char_after_dollar(char chr);
+int			check_char_after_dollar(char chr);
 
 static void	insert_expanded_str(char	*expanded_str, t_quotes_part	*latest_part, t_insert_expand_tools	*tools, t_buffer *buffer)
 {
