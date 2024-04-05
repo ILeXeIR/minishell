@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/01 19:36:19 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/04/03 19:12:53 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/04/05 18:10:27 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -162,7 +162,7 @@ void	b_echo(t_buffer *buffer, t_lexer *arg_lst);
 void	b_unset(t_buffer *buffer, t_lexer *arg_lst);
 void	b_export(t_buffer *buffer, t_lexer *arg_lst);
 
-void	add_new_env(t_buffer *buffer, char *key, char *value, char *env_str);
+t_env	*add_new_env(t_buffer *buffer, char *key, char *value, char *env_str);
 t_env	*get_env(t_env *env_lst, char *key);
 char	*get_env_value(t_env *env_lst, char *key, char *default_str);
 void	set_env_value_dup(t_env	*env, char *value, t_buffer *buffer);

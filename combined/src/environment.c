@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/13 18:27:56 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/04/02 18:44:57 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/04/05 20:00:17 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -51,7 +51,7 @@ t_env	*create_env(t_buffer *buffer, char *key, char *value)
 	return (new_env);
 }
 
-void	add_new_env(t_buffer *buffer, char *key, char *value, char *env_str)
+t_env	*add_new_env(t_buffer *buffer, char *key, char *value, char *env_str)
 {
 	t_env	*new_env;
 
@@ -64,6 +64,7 @@ void	add_new_env(t_buffer *buffer, char *key, char *value, char *env_str)
 		if (new_env->string == NULL)
 			clean_and_exit(MALLOC_ERROR, buffer);
 	}
+	return (new_env);
 }
 
 t_env	*get_env(t_env *env_lst, char *key)
@@ -279,10 +280,91 @@ void	backup_env_vars(t_buffer *buffer)
 	buffer->backup_env_list = create_env(buffer, key, value);
 }
 
+void	create_pwd(t_buffer *buffer)
+{
+	t_env	*env;
+	char	*key;
+	char	dir[PATH_MAX];
+
+	key = ft_strdup("PWD");
+	if (key == NULL)
+		clean_and_exit(MALLOC_ERROR, buffer);
+	env = add_new_env(buffer, key, NULL, NULL);
+	if (getcwd(dir, PATH_MAX) != NULL)
+		set_env_value_dup(env, dir, buffer);
+}
+
+int	atoi_shlvl(char *str)
+{
+	int	res;
+
+	res = 0;
+	while (*str == ' ' || *str == '\t' || *str == '\n' || *str == '\v'
+		|| *str == '\f' || *str == '\r')
+		str++;
+	if (*str == '+')
+		str++;
+	while ('0' <= *str && *str <= '9')
+	{
+		if (res <= 1000)
+			res = res * 10 + (*str - '0');
+		str++;
+	}
+	if (*str != '\0')
+		return (0);
+	return (res);
+}
+
+void	itoa_shlvl(int num, char *str)
+{
+	int		len;
+	int		i;
+
+	len = 1;
+	i = num;
+	while (i > 9)
+	{
+		len++;
+		i /= 10;
+	}
+	i = 0;
+	str[len] = '\0';
+	while (len-- > 0)
+	{
+		str[len] = num % 10 + '0';
+		num /= 10;
+	}
+}
+
+void	set_shlvl(t_buffer *buffer)
+{
+	t_env	*env;
+	char	*key;
+	int		num;
+	char	str[4];
+
+	env = get_env(buffer->env_list, "SHLVL");
+	if (env == NULL)
+	{
+		key = ft_strdup("SHLVL");
+		if (key == NULL)
+			clean_and_exit(MALLOC_ERROR, buffer);
+		env = add_new_env(buffer, key, NULL, NULL);
+		set_env_value_dup(env, "1", buffer);
+		return ;
+	}
+	num = atoi_shlvl(env->value) + 1;
+	if (num > 999)
+		num = 1;
+	free_env_value(env);
+	itoa_shlvl(num, str);
+	set_env_value_dup(env, str, buffer);
+}
+
 void	clone_environment(char *envp[], t_buffer *buffer)
 {
-	char		*key;
-	char		*value;
+	char	*key;
+	char	*value;
 
 	while (*envp != NULL)
 	{
@@ -293,6 +375,9 @@ void	clone_environment(char *envp[], t_buffer *buffer)
 		add_new_env(buffer, key, value, *envp);
 		envp++;
 	}
+	if (get_env(buffer->env_list, "PWD") == NULL)
+		create_pwd(buffer);
+	set_shlvl(buffer);
 	get_envp_array(buffer);
 	backup_env_vars(buffer);
 }
