@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   expander.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/21 13:26:29 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/04 17:47:13 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/05 08:42:10 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -66,6 +66,26 @@ static void	expand_errno_case(char	**expanded_str, int *i, t_buffer *buffer)
 		clean_and_exit(MALLOC_ERROR, buffer);
 }
 
+static int 				try_expand_to_lex_nodes(t_insert_expand_tools	*tools, char	*expanded_str, t_quotes_part	*latest_part, t_buffer *buffer)
+{
+	int	check_bool;
+	int i;
+
+	check_bool = FALSE;
+	i = 0;
+	while (expanded_str[i] != '\0')
+	{
+		if (expanded_str[i] == ' ')
+			check_bool = TRUE;
+		i++;
+	}
+	char *tmp_latest_str = ft_strdup(latest_part->part);
+	latest_part->part = ft_strjoin_v2(tmp_latest_str, ft_substr(expanded_str))
+	ft_substr()
+	if (scan_and_try_wildcard(total_str, buffer) != MATCHING)
+		lex_lstadd_back(&buffer->lexer_list, lex_lstnew(ft_strdup(total_str), WORD, buffer));
+}
+
 static t_expand_code	build_expanded_part(int *i, t_quotes_part	*latest_part, t_buffer *buffer)
 {
 	char					*expanded_str;
@@ -83,8 +103,10 @@ static t_expand_code	build_expanded_part(int *i, t_quotes_part	*latest_part, t_b
 		return (EXPANDED);
 	}
 	else
+	{
 		while (special_char_list(latest_part->part[(*i)]) == 0 && latest_part->part[(*i)] != ' ' && latest_part->part[(*i)] != '\0')
 			(*i)++;
+	}
 	{
 		tools.len = (*i) - tools.start;
 		compare_key = ft_substr(latest_part->part, tools.start, tools.len);
@@ -95,6 +117,7 @@ static t_expand_code	build_expanded_part(int *i, t_quotes_part	*latest_part, t_b
 			clean_and_exit(MALLOC_ERROR, buffer);
 		free(compare_key);
 		compare_key = NULL;
+		try_expand_to_lex_nodes(&tools, expanded_str, latest_part, buffer);
 	}
 	if (expanded_str[0] != '\0')
 		insert_expanded_str(expanded_str, latest_part, &tools, buffer);
@@ -112,7 +135,8 @@ static t_expand_code	build_expanded_part(int *i, t_quotes_part	*latest_part, t_b
 
 typedef enum e_expand_parse_code
 {
-	DONT_EXPAND,
+	DONT_EXPAND_ALL,
+	DONT_EXPAND_ENV,
 	DO_EXPAND
 } t_expand_parse_code;
 
@@ -121,16 +145,33 @@ typedef enum e_expand_parse_code
  * don't actually have to handle this
  * in case of syntax error????
 */
-static int	check_after_home_char(int *i, t_quotes_part	*latest_part)
+static int	check_after_home_char_for_home_expand(int *i, t_quotes_part	*latest_part, t_buffer *buffer)
 {
+	(void)buffer;
 	if (!(latest_part->part[*i] == '/'
 		|| latest_part->part[*i] == ':'
 		|| latest_part->part[*i] == '\0'
-		|| latest_part->part[*i] == '$'
 		|| latest_part->part[*i] == ';'))
-		return (DONT_EXPAND);
+		return (DONT_EXPAND_ALL);
 	if (latest_part->part[*i] == ';')
 		(*i)++;
+	// if (latest_part->part[*i] == ';')
+	// {
+	// 	buffer->exit_status = 2;
+	// 	return (SYNTAX_ERROR);
+	// }
+	return (DO_EXPAND);
+}
+
+/**
+ * handle own way oppose to bash:
+ * ';'
+*/
+static int	check_after_home_char_before_env_case(int i, t_quotes_part	*latest_part)
+{
+	if (latest_part->part[i] == ':'
+		|| latest_part->part[i] == ';')
+		return (DONT_EXPAND_ENV);
 	// if (latest_part->part[*i] == ';')
 	// 	return (SYNTAX_ERROR);
 	return (DO_EXPAND);
@@ -144,12 +185,12 @@ void	expand_home(int *i, t_quotes_part	*latest_part, t_buffer *buffer)
 	tools.i_ptr = i;
 	(*i)++;
 	tools.start = (*i);
-	if (check_after_home_char(i, latest_part) == DONT_EXPAND)
+	if (check_after_home_char_for_home_expand(i, latest_part, buffer) == DONT_EXPAND_ALL)
 		return ;
 	tools.len = (*i) - tools.start;
-	if (latest_part->part[*i] == '$')
+	if (latest_part->part[*i] == '$' && check_after_home_char_before_env_case(*i - 1, latest_part) != DONT_EXPAND_ENV)
 	{
-		if (check_char_after_dollar(latest_part->part[*i + 1]) == DONT_EXPAND)
+		if (check_char_after_dollar(latest_part->part[*i + 1]) == DONT_EXPAND_ALL)
 			return;
 		if (build_expanded_part(i, latest_part, buffer) == NOT_EXPANDED)
 			return;
@@ -173,7 +214,7 @@ int		check_char_after_dollar(char chr)
 		|| chr == '[' || chr == ']'
 		|| chr == '+' || chr == '='
 		|| chr == '`')
-		return (DONT_EXPAND);
+		return (DONT_EXPAND_ALL);
 	return (DO_EXPAND);
 }
 
