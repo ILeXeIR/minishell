@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/08 15:13:48 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/03/25 16:07:48 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/05 17:47:37 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -39,7 +39,7 @@ static void	try_word(int *start, char *line, int	*i, t_buffer *buffer)
 		else
 			try_noquotes_str(line, i, &str_part_lst);
 		try_expander(&str_part_lst, buffer);
-		if (ft_strchr(" <>|&", line[*i]) != NULL)
+		if (ft_strchr(" <>|&", line[*i]) != NULL)//not correctly yet, &line[*i] == &&
 			break ;
 	}
 	if (*i > *start)
