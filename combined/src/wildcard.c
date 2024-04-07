@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/03/21 14:38:41 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/03/24 17:06:14 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/05 17:31:34 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -239,20 +239,34 @@ t_wildcard_code	check_for_matching(t_quotes_part	*current_ls_node, t_asterix_pat
 	return (NOT_MATCHING);
 }
 
+/**
+ * in case str came from the latest lex(not a strpart_node), that lex's word must be replaced 
+ * the the resulting match str(from ls_node). Only the first ls_node
+*/
 t_wildcard_code	store_matching_list_in_str(t_asterix_pattern	 *pattern
-				, t_quotes_part		**content_list, t_buffer *buffer)
+				, t_quotes_part		**content_list, t_buffer *buffer, t_bool str_is_from_a_lex)
 {
 	t_quotes_part	*current_ls_node;
 	t_wildcard_code	matching_status;
+	int				i;
 
+	i = 0;
 	matching_status = NOT_MATCHING;
 	current_ls_node = *content_list;
 	while (current_ls_node != NULL)
 	{
 		if (check_for_matching(current_ls_node, pattern) == MATCHING)
 		{
-			lex_lstadd_back(&buffer->lexer_list, lex_lstnew(ft_strdup(current_ls_node->part), WORD, buffer));
+			if (i == 0 && str_is_from_a_lex == TRUE)
+			{
+				lex_lstlast(buffer->lexer_list)->word = ft_strdup(current_ls_node->part);
+				if (lex_lstlast(buffer->lexer_list)->word == NULL)
+					clean_and_exit(MALLOC_ERROR, buffer);
+			}
+			else
+				lex_lstadd_back(&buffer->lexer_list, lex_lstnew(ft_strdup(current_ls_node->part), WORD, buffer));
 			matching_status = MATCHING;
+			i++;
 		}
 		current_ls_node = current_ls_node->next;
 	}
@@ -288,7 +302,7 @@ void	clean_up_wildcard(t_asterix_pattern *pattern, t_quotes_part		**content_list
 	clean_up_pattern(pattern);
 }
 
-t_wildcard_code	expand_wildcard(char	*wildcard_str, t_buffer *buffer)
+t_wildcard_code	expand_wildcard(char	*wildcard_str, t_buffer *buffer, t_bool str_is_from_a_lex)
 {
 	t_asterix_pattern	pattern;
 	t_quotes_part		*content_list;
@@ -298,7 +312,7 @@ t_wildcard_code	expand_wildcard(char	*wildcard_str, t_buffer *buffer)
 	if (pattern.type != ONLY_CURRENT_DIRECTORY_PATTERN)
 		return (NOT_MATCHING);
 	read_current_directory_into_list(&content_list, buffer);
-	if (store_matching_list_in_str(&pattern, &content_list, buffer) == MATCHING)
+	if (store_matching_list_in_str(&pattern, &content_list, buffer, str_is_from_a_lex) == MATCHING)
 		return (clean_up_wildcard(&pattern, &content_list), MATCHING);
 	else
 		return (clean_up_wildcard(&pattern, &content_list), NOT_MATCHING);
@@ -309,7 +323,7 @@ t_wildcard_code	expand_wildcard(char	*wildcard_str, t_buffer *buffer)
 // if (pattern.match_pre_asterix != NULL)
 // 	printf("%s\n", pattern.match_post_asterix);
 
-t_wildcard_code	scan_and_try_wildcard(char *total_expanded_str, t_buffer *buffer)
+t_wildcard_code	scan_and_try_wildcard(char *total_expanded_str, t_buffer *buffer, t_bool str_is_from_a_lex)
 {
 	int	i;
 	int	asterix_or_dir_found;
@@ -323,7 +337,7 @@ t_wildcard_code	scan_and_try_wildcard(char *total_expanded_str, t_buffer *buffer
 		i++;
 	}
 	if (asterix_or_dir_found)
-		return (expand_wildcard(total_expanded_str, buffer));
+		return (expand_wildcard(total_expanded_str, buffer, str_is_from_a_lex));
 	else
 		return (NOT_MATCHING);
 }

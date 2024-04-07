@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   lexer.c                                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/08 15:13:48 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/04 17:31:35 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/06 12:17:45 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,10 +26,85 @@ void	clear_part_lst(t_quotes_part *str_part_lst)
 	}
 }
 
+
+/**
+ * target ptr will be replaced by expanded
+*/
+void	expand_str(char	**target_to_expand_ptr, char *str2, t_buffer *buffer)
+{
+	char	*target_tmp_str;
+
+	(void)buffer;
+	target_tmp_str = ft_strdup(*target_to_expand_ptr);
+	free(*target_to_expand_ptr);
+	*target_to_expand_ptr = ft_strjoin_v2(target_tmp_str, str2);
+}
+
+/**
+ * joins whole new str_part to last expanded lex(by way of env)
+*/
+static void join_latest_str_part_to_last_lex(t_quotes_part *str_part_lst, t_buffer *buffer)
+{
+	t_lexer	*last_lex;
+	printf("dynamicly joined\n");
+
+	last_lex = lex_lstlast(buffer->lexer_list);
+	expand_str(&last_lex->word, str_part_lst->part, buffer);
+	scan_and_try_wildcard(last_lex->word, buffer, TRUE);
+}
+
+/**
+ * normally apposed to during the while loop when a lex/ new lex is expanded from env
+*/
+void	join_strparts_normally(t_quotes_part	*str_part_lst, t_buffer *buffer)
+{
+	char			*total_str;
+
+	printf("normally joined\n");
+
+	total_str = join_strparts(str_part_lst, buffer);
+	if (!total_str)
+		return ;
+	if (scan_and_try_wildcard(total_str, buffer, FALSE) != MATCHING)
+		lex_lstadd_back(&buffer->lexer_list, lex_lstnew(ft_strdup(total_str), WORD, buffer));
+	clear_part_lst(str_part_lst);
+	free(total_str);
+}
+
+static int	check_last_lex_node_if_came_from_env(t_buffer *buffer)
+{
+	if (buffer->lexer_list != NULL)
+	{
+		if (lex_lstlast(buffer->lexer_list)->expanded_from_env == TRUE)
+			return (TRUE);
+		else
+			return (FALSE);
+	}
+	return (FALSE);
+}
+
+
+/**
+ * after a env lexes expansion, the strpart_str was shifted
+ * with remaining str a new strpart is made
+ * this is eventually still expanded in expander(insertion)
+ * and eventually this has to be added to last lex
+*/
+static int	last_strpart_shifted_for_env_expanded(t_quotes_part	*str_part_lst)
+{
+	if (str_part_lst != NULL)
+	{
+		if (strpart_lstlast(str_part_lst)->shifted_due_to_env_lex_expand == TRUE)
+			return (TRUE);
+		else
+			return (FALSE);
+	}
+	return (FALSE);
+}
+
 static void	try_word(int *start, char *line, int	*i, t_buffer *buffer)
 {
 	t_quotes_part	*str_part_lst;
-	char			*total_str;
 
 	str_part_lst = NULL;
 	while (line[*i] != '\0')
@@ -38,20 +113,16 @@ static void	try_word(int *start, char *line, int	*i, t_buffer *buffer)
 			try_quotes_str(line, i, &str_part_lst, buffer);
 		else
 			try_noquotes_str(line, i, &str_part_lst, buffer);
+		if (check_last_lex_node_if_came_from_env(buffer) == TRUE)
+			join_latest_str_part_to_last_lex(str_part_lst, buffer);
 		try_expander(&str_part_lst, buffer);
+		if (last_strpart_shifted_for_env_expanded(str_part_lst) == TRUE)
+			join_latest_str_part_to_last_lex(str_part_lst, buffer);
 		if (ft_strchr(" <>|", line[*i]) != NULL)
 			break ;
 	}
-	if (*i > *start)
-	{
-		total_str = join_strparts(str_part_lst, buffer);
-		if (!total_str)
-			return ;
-		if (scan_and_try_wildcard(total_str, buffer) != MATCHING)
-			lex_lstadd_back(&buffer->lexer_list, lex_lstnew(ft_strdup(total_str), WORD, buffer));
-		clear_part_lst(str_part_lst);
-		free(total_str);
-	}
+	if (*i > *start && check_last_lex_node_if_came_from_env(buffer) == FALSE)
+		join_strparts_normally(str_part_lst, buffer);
 	while (line[*i] == ' ')
 		(*i)++;
 }

@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   minishell.h                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/01 19:36:19 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/04/04 17:32:09 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/06 12:18:00 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -102,6 +102,7 @@ typedef struct s_quotes_part
 	t_strpart_type			type;
 	char					*part;
 	struct s_quotes_part	*next;
+	t_bool					shifted_due_to_env_lex_expand;
 }	t_quotes_part;
 
 typedef struct s_env
@@ -117,6 +118,7 @@ typedef struct s_lexer
 	char			*word;
 	t_token_type	token_type;
 	struct s_lexer	*next;
+	t_bool			expanded_from_env;
 }	t_lexer;
 
 typedef struct s_command
@@ -182,11 +184,12 @@ void	get_last_child_status(pid_t pid, t_buffer *buffer);
 
 // Rik's functions
 int				lexer(char *line, t_buffer *buffer);
-t_wildcard_code	scan_and_try_wildcard(char *total_expanded_str, t_buffer *buffer);
+t_wildcard_code	scan_and_try_wildcard(char *total_expanded_str, t_buffer *buffer, t_bool str_is_from_a_lex);
 char			*join_strparts(t_quotes_part *str_part_lst, t_buffer *buffer);
 int				strpart_strlen(t_quotes_part *cur_str_part);
 int				try_noquotes_str(char *line, int *i, t_quotes_part **str_part_lst, t_buffer *buffer);
 int				try_quotes_str(char *line, int *i, t_quotes_part **str_part_lst, t_buffer *buffer);
+void			expand_str(char	**target_to_expand_ptr, char *str2, t_buffer *buffer);
 
 t_lexer	**save_lex_ptrs(t_lexer *lexer, t_buffer *buffer);
 t_lexer	*lex_lstnew(char *word, int token, t_buffer *buffer);
@@ -201,6 +204,7 @@ void	error_message(int error_type, t_token_type type);
 void			strpart_lstadd_back(t_quotes_part **lst, t_quotes_part *new);
 t_quotes_part	*strpart_lstlast(t_quotes_part *lst);
 t_quotes_part	*strpart_lstnew(char *str, int quote_type, t_buffer *buffer);
+int				strpart_lst_size(t_quotes_part *node);
 
 void	try_expander(t_quotes_part **str_part_lst, t_buffer *buffer);
 

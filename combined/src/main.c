@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   main.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/01 19:15:59 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/04/04 17:30:25 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/06 10:21:49 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -117,9 +117,9 @@ void	loop(t_buffer *buffer)
 		add_history(line);
 		buffer->exit_status = 0;
 		lexer(line, buffer);
-		// print_lex(buffer->lexer_list);
+		print_lex(buffer->lexer_list);
 		parser(&buffer->cmd_list, &buffer->lexer_list, buffer);
-		// print_cmd_lst(buffer->cmd_list);
+		print_cmd_lst(buffer->cmd_list);
 		if (buffer->exit_status != SYNTAX_ERROR)
 			executor(buffer);
 		buffer->exit_status_saved = buffer->exit_status;

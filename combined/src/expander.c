@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/21 13:26:29 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/05 08:42:10 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/06 12:53:35 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,6 +26,17 @@ typedef struct s_insert_expand_tools
 
 int			check_char_after_dollar(char chr);
 
+
+/**
+ * using tools indexes to place correctly in original str
+ * example: strpart = aa$PWD
+ * expander started parsing at $
+ * aa remains
+ * and so expanded($PWD) comes at tools->i
+ * '$PWD' text lenght is subtracted from total lenght
+ * 
+ * 
+*/
 static void	insert_expanded_str(char	*expanded_str, t_quotes_part	*latest_part, t_insert_expand_tools	*tools, t_buffer *buffer)
 {
 	char	*new_str;
@@ -66,27 +77,97 @@ static void	expand_errno_case(char	**expanded_str, int *i, t_buffer *buffer)
 		clean_and_exit(MALLOC_ERROR, buffer);
 }
 
-static int 				try_expand_to_lex_nodes(t_insert_expand_tools	*tools, char	*expanded_str, t_quotes_part	*latest_part, t_buffer *buffer)
-{
-	int	check_bool;
-	int i;
+#define SKIP_SPACE_CHAR 1
 
-	check_bool = FALSE;
+/**
+ * first expanded lex:
+ * if only 1 strpart? replace it
+ * 
+ * if multiple previous strpart, concat it and lexnew
+ * 
+ * 
+*/
+static int	try_env_expand_to_lex_nodes(t_insert_expand_tools	*tools, char	*expanded_str, t_quotes_part	*latest_part, t_quotes_part **str_part_lst, t_buffer *buffer)
+{
+	int	expand_lexes_cnt;
+	int i;
+	int	start;
+	int	len;
+
+	(void)tools;
+	(void)latest_part;
+	expand_lexes_cnt = 0;
 	i = 0;
 	while (expanded_str[i] != '\0')
 	{
 		if (expanded_str[i] == ' ')
-			check_bool = TRUE;
+			expand_lexes_cnt++;
 		i++;
 	}
-	char *tmp_latest_str = ft_strdup(latest_part->part);
-	latest_part->part = ft_strjoin_v2(tmp_latest_str, ft_substr(expanded_str))
-	ft_substr()
-	if (scan_and_try_wildcard(total_str, buffer) != MATCHING)
-		lex_lstadd_back(&buffer->lexer_list, lex_lstnew(ft_strdup(total_str), WORD, buffer));
+	if (expand_lexes_cnt == 0)
+		return (NOT_EXPANDED);
+	printf("env lex expanding\n");
+	i = 0;
+	int	building_lex_i;
+
+	building_lex_i = 0;
+	while (building_lex_i <= expand_lexes_cnt)
+	{
+		start = i;
+		while (expanded_str[i] != ' ' && expanded_str[i] != '\0')
+			i++;
+		len = i - start;
+		if (building_lex_i == 0)
+		{
+			// char	*tmp_latest_str = ft_strdup(latest_part->part); // case of multiple $var$var$var"aaa" still ?
+			// if (strpart_lst_size(*str_part_lst) == 1)
+			// {
+			// }
+			char	*expanded_substr = ft_substr(expanded_str, start ,len);
+			char	*original_strpart = ft_strdup(latest_part->part);
+
+			//trim off last part
+			latest_part->part[tools->start + tools->len] = '\0';
+
+			insert_expanded_str(expanded_substr, latest_part, tools, buffer);
+			// expand_str(&lex_lstlast(buffer->lexer_list)->word, expanded_substr, buffer);
+			// latest_part->next = adding restant of old str to parse and expand next time?
+	
+			// if (scan_and_try_wildcard(latest_part->part, buffer, FALSE) != MATCHING)???
+			lex_lstadd_back(&buffer->lexer_list, lex_lstnew(ft_strdup(latest_part->part), WORD, buffer));
+			lex_lstlast(buffer->lexer_list)->expanded_from_env = TRUE;
+
+			//make expander loop have str_part_str resume correctly
+			int		total_len = ft_strlen(original_strpart);
+			int		new_start = tools->start + tools->len;
+			int		new_len = total_len - new_start;
+			char	*remaining_strpart = ft_substr(original_strpart, new_start, new_len);
+			printf("remaining %s\n", remaining_strpart);
+			if (remaining_strpart != NULL)
+			{
+				strpart_lstadd_back(str_part_lst, strpart_lstnew(remaining_strpart, NOQUOTES, buffer));
+				*tools->i_ptr = 0;
+				strpart_lstlast(*str_part_lst)->shifted_due_to_env_lex_expand = TRUE;
+			}
+		}
+		else
+		{
+			char	*expanded_substr = ft_substr(expanded_str, start ,len);
+			// printf("str %s, %d, %d\n", expanded_substr, start, len);
+
+			if (scan_and_try_wildcard(expanded_substr, buffer, FALSE) != MATCHING)
+				lex_lstadd_back(&buffer->lexer_list, lex_lstnew(expanded_substr, WORD, buffer));
+			lex_lstlast(buffer->lexer_list)->expanded_from_env = TRUE;
+		}
+		building_lex_i++;
+		i += SKIP_SPACE_CHAR;
+	}
+	i = 0;
+	start = 0;
+	return (EXPANDED);
 }
 
-static t_expand_code	build_expanded_part(int *i, t_quotes_part	*latest_part, t_buffer *buffer)
+static t_expand_code	build_expanded_part(int *i, t_quotes_part	*latest_part, t_quotes_part **str_part_lst, t_buffer *buffer)
 {
 	char					*expanded_str;
 	char					*compare_key;
@@ -117,7 +198,8 @@ static t_expand_code	build_expanded_part(int *i, t_quotes_part	*latest_part, t_b
 			clean_and_exit(MALLOC_ERROR, buffer);
 		free(compare_key);
 		compare_key = NULL;
-		try_expand_to_lex_nodes(&tools, expanded_str, latest_part, buffer);
+		if (try_env_expand_to_lex_nodes(&tools, expanded_str, latest_part, str_part_lst, buffer) == EXPANDED)
+			return (EXPANDED);
 	}
 	if (expanded_str[0] != '\0')
 		insert_expanded_str(expanded_str, latest_part, &tools, buffer);
@@ -177,7 +259,7 @@ static int	check_after_home_char_before_env_case(int i, t_quotes_part	*latest_pa
 	return (DO_EXPAND);
 }
 
-void	expand_home(int *i, t_quotes_part	*latest_part, t_buffer *buffer)
+void	expand_home(int *i, t_quotes_part	*latest_part, t_quotes_part **str_part_lst, t_buffer *buffer)
 {
 	char					*expanded_str;
 	t_insert_expand_tools	tools;
@@ -192,7 +274,7 @@ void	expand_home(int *i, t_quotes_part	*latest_part, t_buffer *buffer)
 	{
 		if (check_char_after_dollar(latest_part->part[*i + 1]) == DONT_EXPAND_ALL)
 			return;
-		if (build_expanded_part(i, latest_part, buffer) == NOT_EXPANDED)
+		if (build_expanded_part(i, latest_part, str_part_lst, buffer) == NOT_EXPANDED)
 			return;
 	}
 	expanded_str = ft_strdup(get_home_path(buffer));
@@ -218,6 +300,12 @@ int		check_char_after_dollar(char chr)
 	return (DO_EXPAND);
 }
 
+/**
+ * env expanded lex;
+ * in the env expander eventually, when it expands into new lexes,
+ * the first expanded part of env str is remained on last lex,
+ * after a ' ' an new lex is made, the str of this is cut off of previous last lex.
+*/
 void	try_expander(t_quotes_part **str_part_lst, t_buffer *buffer)
 {
 	t_quotes_part	*latest_part;
@@ -233,15 +321,18 @@ void	try_expander(t_quotes_part **str_part_lst, t_buffer *buffer)
 	i = 0;
 	while (latest_part->part[i] != '\0')
 	{
+		printf("char %s\n", &latest_part->part[i]);
 		if (latest_part->part[i] == '~' && i == 0 && latest_part->type == NOQUOTES)
 		{
-			expand_home(&i, latest_part, buffer);
+			expand_home(&i, latest_part, str_part_lst, buffer);
 		}
 		else if (latest_part->part[i] == '$' && check_char_after_dollar(latest_part->part[i + 1]) == DO_EXPAND)
 		{
-			build_expanded_part(&i, latest_part, buffer);
+			build_expanded_part(&i, latest_part, str_part_lst, buffer);
  		}
 		else
 			i++;
+		latest_part = strpart_lstlast(*str_part_lst);
+		printf("%d i,  %s \n", i, latest_part->part);
 	}
 }

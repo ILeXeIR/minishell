@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/10 12:15:34 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/03/24 15:05:27 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/05 18:06:57 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,6 +15,7 @@
 t_lexer	*lex_lstlast(t_lexer *lst)
 {
 	t_lexer	*current;
+	printf("oo\n");
 
 	if (lst == NULL)
 		return (0);
@@ -44,6 +45,7 @@ t_lexer	*lex_lstnew(char *word, int token, t_buffer *buffer)
 	rtn->word = word;
 	rtn->token_type = token;
 	rtn->next = NULL;
+	rtn->expanded_from_env = FALSE;
 	return (rtn);
 }
 
