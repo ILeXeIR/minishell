@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   main.c                                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/01 19:15:59 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/04/06 10:21:49 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/07 12:50:52 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -44,8 +44,8 @@ void	clean_and_exit(t_exit_code code, t_buffer *buffer)
 {
 	if (code > 0)
 		print_error(code, buffer->err_msg);
-	if (code != NOT_EXIT)
-		free_env_list(buffer);
+	// if (code != NOT_EXIT)
+	// 	free_env_list(buffer);
 	free_cmd_list(buffer);
 	free_lex_ptrs(buffer);
 	buffer->lexer_list = NULL;

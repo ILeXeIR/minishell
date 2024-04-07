@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   lexer.c                                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/08 15:13:48 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/06 12:17:45 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/07 12:57:43 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,7 +26,6 @@ void	clear_part_lst(t_quotes_part *str_part_lst)
 	}
 }
 
-
 /**
  * target ptr will be replaced by expanded
 */
@@ -38,6 +37,7 @@ void	expand_str(char	**target_to_expand_ptr, char *str2, t_buffer *buffer)
 	target_tmp_str = ft_strdup(*target_to_expand_ptr);
 	free(*target_to_expand_ptr);
 	*target_to_expand_ptr = ft_strjoin_v2(target_tmp_str, str2);
+	free(target_tmp_str);
 }
 
 /**
@@ -46,10 +46,10 @@ void	expand_str(char	**target_to_expand_ptr, char *str2, t_buffer *buffer)
 static void join_latest_str_part_to_last_lex(t_quotes_part *str_part_lst, t_buffer *buffer)
 {
 	t_lexer	*last_lex;
-	printf("dynamicly joined\n");
 
+	//printf("dynamicly joined\n");
 	last_lex = lex_lstlast(buffer->lexer_list);
-	expand_str(&last_lex->word, str_part_lst->part, buffer);
+	expand_str(&last_lex->word, strpart_lstlast(str_part_lst)->part, buffer);
 	scan_and_try_wildcard(last_lex->word, buffer, TRUE);
 }
 
@@ -60,14 +60,12 @@ void	join_strparts_normally(t_quotes_part	*str_part_lst, t_buffer *buffer)
 {
 	char			*total_str;
 
-	printf("normally joined\n");
-
+	//printf("normally joined\n");
 	total_str = join_strparts(str_part_lst, buffer);
 	if (!total_str)
 		return ;
 	if (scan_and_try_wildcard(total_str, buffer, FALSE) != MATCHING)
 		lex_lstadd_back(&buffer->lexer_list, lex_lstnew(ft_strdup(total_str), WORD, buffer));
-	clear_part_lst(str_part_lst);
 	free(total_str);
 }
 
@@ -82,7 +80,6 @@ static int	check_last_lex_node_if_came_from_env(t_buffer *buffer)
 	}
 	return (FALSE);
 }
-
 
 /**
  * after a env lexes expansion, the strpart_str was shifted
@@ -102,20 +99,28 @@ static int	last_strpart_shifted_for_env_expanded(t_quotes_part	*str_part_lst)
 	return (FALSE);
 }
 
+/**
+ * 
+ * 
+ * resetting last_lex->expanded_from_env to FALSE 
+ * when done. so next round may make fresh new lexes(instead of concating strpart to last lex)
+*/
 static void	try_word(int *start, char *line, int	*i, t_buffer *buffer)
 {
 	t_quotes_part	*str_part_lst;
 
 	str_part_lst = NULL;
 	while (line[*i] != '\0')
-	{
+	{	
 		if (line[*i] == SINGLE_QUOTE || line[*i] == DOUBLE_QUOTE)
 			try_quotes_str(line, i, &str_part_lst, buffer);
 		else
 			try_noquotes_str(line, i, &str_part_lst, buffer);
 		if (check_last_lex_node_if_came_from_env(buffer) == TRUE)
 			join_latest_str_part_to_last_lex(str_part_lst, buffer);
-		try_expander(&str_part_lst, buffer);
+		{
+			try_expander(&str_part_lst, buffer);
+		}
 		if (last_strpart_shifted_for_env_expanded(str_part_lst) == TRUE)
 			join_latest_str_part_to_last_lex(str_part_lst, buffer);
 		if (ft_strchr(" <>|", line[*i]) != NULL)
@@ -125,6 +130,9 @@ static void	try_word(int *start, char *line, int	*i, t_buffer *buffer)
 		join_strparts_normally(str_part_lst, buffer);
 	while (line[*i] == ' ')
 		(*i)++;
+	if (buffer->lexer_list != NULL)
+		lex_lstlast(buffer->lexer_list)->expanded_from_env = FALSE;
+	clear_part_lst(str_part_lst);
 }
 
 static void	try_tokens(char *line, int	*i, t_buffer *buffer)
@@ -180,8 +188,8 @@ int	lexer(char *line, t_buffer *buffer)
 	buffer->lex_ptrs = save_lex_ptrs(buffer->lexer_list, buffer);
 	return (0);
 }
-// printf("i %d, start %d.  %s\n", i, start, &line[i]);
-// printf("%s\n", &line[i]);
+// //printf("i %d, start %d.  %s\n", i, start, &line[i]);
+// //printf("%s\n", &line[i]);
 
 // what if adjecent tokens to word?:   echo test|ls>out
 // unpack env variable into tokens if neccecary:  $CMD = echo test > out

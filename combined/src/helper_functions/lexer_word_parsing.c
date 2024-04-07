@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   lexer_word_parsing.c                               :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/18 12:31:08 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/03/24 14:41:25 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/07 12:27:35 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -65,6 +65,7 @@ int	try_noquotes_str(char *line, int *i, t_quotes_part **str_part_lst, t_buffer 
 		new_str = ft_substr(line, start, len);
 		// if (!new_str)
 		// 	clean_and_exit(MALLOC_ERROR, buffer);
+		printf("new %s\n", new_str);
 		strpart_lstadd_back(str_part_lst, strpart_lstnew(new_str, NOQUOTES, buffer));
 	}
 	return (SUCCESS);

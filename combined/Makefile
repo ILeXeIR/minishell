@@ -16,6 +16,7 @@ SRC = $(addprefix $(SRCDIR), main.c \
 	builtins.c \
 	heredoc.c \
 	wildcard.c \
+	expand_env_lexes.c \
 	signals.c)
 HELPERSRC = $(addprefix $(SRCDIR), $(addprefix $(HELPERDIR), \
 	general_helpers.c \
@@ -35,7 +36,7 @@ NAME = minishell
 
 LINKING = #-fsanitize=address
 
-FLAGS = $(LINKING) \
+FLAGS = -g $(LINKING) \
 	# -Wall -Werror -Wextra
 
 all: $(OBJDIR) $(NAME)

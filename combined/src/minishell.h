@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   minishell.h                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/01 19:36:19 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/04/06 12:18:00 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/07 11:58:00 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -96,6 +96,13 @@ typedef enum e_sig_mode
 	HEREDOC_PARENT,
 	HEREDOC_CHILD
 }	t_sig_mode;
+
+typedef struct s_insert_expand_tools
+{
+	int len;
+	int start;
+	int i;
+} t_insert_expand_tools;
 
 typedef struct s_quotes_part
 {
@@ -207,6 +214,10 @@ t_quotes_part	*strpart_lstnew(char *str, int quote_type, t_buffer *buffer);
 int				strpart_lst_size(t_quotes_part *node);
 
 void	try_expander(t_quotes_part **str_part_lst, t_buffer *buffer);
+int		try_env_expand_to_lex_nodes(t_insert_expand_tools	*tools, char	*expanded_str,
+		t_quotes_part	*latest_part, t_quotes_part **str_part_lst, t_buffer *buffer);
+void	insert_expanded_str(char	*expanded_str, t_quotes_part	*latest_part, t_insert_expand_tools	*tools, t_buffer *buffer);
+void	init_index_tools(t_insert_expand_tools	*tools);
 
 void	parser(t_command **command_lst, t_lexer **lex_lst, t_buffer *buffer);
 

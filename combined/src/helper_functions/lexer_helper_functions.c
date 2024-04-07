@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   lexer_helper_functions.c                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/10 12:15:34 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/05 18:06:57 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/07 11:10:17 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,7 +15,7 @@
 t_lexer	*lex_lstlast(t_lexer *lst)
 {
 	t_lexer	*current;
-	printf("oo\n");
+	//printf("oo\n");
 
 	if (lst == NULL)
 		return (0);

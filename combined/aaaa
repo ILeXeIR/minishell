@@ -1,0 +1,9 @@
+total 1484
+-rw-r--r-- 1 rverhoev piscine       0 apr  7 12:32 aaaa
+drwxr-xr-x 3 rverhoev piscine    4096 apr  7 10:06 libft_rik
+-rw-r--r-- 1 rverhoev piscine    1575 apr  7 12:14 Makefile
+-rwxr-xr-x 1 rverhoev piscine 1493688 apr  7 12:28 minishell
+drwxr-xr-x 2 rverhoev piscine       6 mrt 21 15:51 minishell_tester
+drwxr-xr-x 2 rverhoev piscine    4096 apr  7 12:28 obj
+-rw-r--r-- 1 rverhoev piscine      64 apr  7 10:03 out
+drwxr-xr-x 4 rverhoev piscine    4096 apr  7 12:10 src

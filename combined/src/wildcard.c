@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   wildcard.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/03/21 14:38:41 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/05 17:31:34 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/07 13:06:38 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -328,6 +328,8 @@ t_wildcard_code	scan_and_try_wildcard(char *total_expanded_str, t_buffer *buffer
 	int	i;
 	int	asterix_or_dir_found;
 
+	if (total_expanded_str == NULL)
+		return (NOT_MATCHING);
 	i = 0;
 	asterix_or_dir_found = 0;
 	while (total_expanded_str[i] != '\0')
