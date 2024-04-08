@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/08 18:26:39 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/04/03 19:17:16 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/04/08 18:38:15 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -247,7 +247,10 @@ void	b_unset(t_buffer *buffer, t_lexer *arg_lst)
 	res = 0;
 	while (arg_lst != NULL && arg_lst->word != NULL)
 	{
-		res += delete_env(buffer, arg_lst->word);
+		if (ft_strcmp(arg_lst->word, "SHLVL") == 0)
+			env_shlvl_set(buffer, "0");
+		else
+			res += delete_env(buffer, arg_lst->word);
 		arg_lst = arg_lst->next;
 	}
 	if (res > 0)
@@ -308,9 +311,14 @@ void	b_export(t_buffer *buffer, t_lexer *arg_lst)
 		{
 			key = NULL;
 			value = NULL;
-			if (get_key_value(arg_lst->word, &key, &value) == MALLOC_ERROR)
-				clean_and_exit(MALLOC_ERROR, buffer);
-			new_envs += set_env(buffer, key, value, arg_lst->word);
+			if (ft_strncmp(arg_lst->word, "SHLVL=", 6) == 0)
+				env_shlvl_export(buffer, arg_lst->word + 6);
+			else
+			{
+				if (get_key_value(arg_lst->word, &key, &value) == MALLOC_ERROR)
+					clean_and_exit(MALLOC_ERROR, buffer);
+				new_envs += set_env(buffer, key, value, arg_lst->word);
+			}
 		}
 		arg_lst = arg_lst->next;
 	}

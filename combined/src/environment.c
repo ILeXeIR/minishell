@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/13 18:27:56 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/04/05 20:00:17 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/04/08 18:39:54 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -336,7 +336,7 @@ void	itoa_shlvl(int num, char *str)
 	}
 }
 
-void	set_shlvl(t_buffer *buffer)
+void	env_shlvl_init(t_buffer *buffer)
 {
 	t_env	*env;
 	char	*key;
@@ -356,9 +356,37 @@ void	set_shlvl(t_buffer *buffer)
 	num = atoi_shlvl(env->value) + 1;
 	if (num > 999)
 		num = 1;
-	free_env_value(env);
 	itoa_shlvl(num, str);
+	free_env_value(env);
 	set_env_value_dup(env, str, buffer);
+}
+
+void	env_shlvl_set(t_buffer *buffer, char *new_value)
+{
+	t_env	*env;
+	int		i;
+
+	env = get_env(buffer->env_list, "SHLVL");
+	if (ft_strcmp(env->value, new_value) == 0)
+		return ;
+	i = get_envp_index(buffer->envp, env->string);
+	free_env_value(env);
+	set_env_value_dup(env, new_value, buffer);
+	buffer->envp[i] = env->string;
+}
+
+void	env_shlvl_export(t_buffer *buffer, char *str)
+{
+	int		num;
+	char	new_value[4];
+
+	num = atoi_shlvl(str);
+	if (num > 1000)
+		num = 1;
+	else if (num > 0)
+		num -= 1;
+	itoa_shlvl(num, new_value);
+	env_shlvl_set(buffer, new_value);
 }
 
 void	clone_environment(char *envp[], t_buffer *buffer)
@@ -377,7 +405,7 @@ void	clone_environment(char *envp[], t_buffer *buffer)
 	}
 	if (get_env(buffer->env_list, "PWD") == NULL)
 		create_pwd(buffer);
-	set_shlvl(buffer);
+	env_shlvl_init(buffer);
 	get_envp_array(buffer);
 	backup_env_vars(buffer);
 }

@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/01 19:36:19 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/04/05 18:10:27 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/04/08 18:24:46 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -175,6 +175,8 @@ void	get_envp_array(t_buffer *buffer);
 int		get_key_value(char *env_str, char **key, char **value);
 void	get_envp_array(t_buffer *buffer);
 char	*get_home_path(t_buffer *buffer);
+void	env_shlvl_set(t_buffer *buffer, char *new_value);
+void	env_shlvl_export(t_buffer *buffer, char *str);
 
 void	executor(t_buffer *buffer);
 void	resolve_heredocs(t_buffer *buffer);
