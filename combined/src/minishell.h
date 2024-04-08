@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   minishell.h                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/01 19:36:19 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/03/25 15:42:05 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/08 09:46:25 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -64,7 +64,9 @@ typedef enum e_logic_token_type
 	NONE = 7,
 	PIPE = 4,
 	AND = 5,
-	OR = 6
+	OR = 6,
+	PARENTHESIS_BEGIN = 9,
+	PARENTHESIS_END = 10
 } t_logic_token_type;
 
 typedef enum e_token_type

@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   parser.c                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/10 16:01:42 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/03/25 16:09:00 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/08 10:29:28 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -105,6 +105,21 @@ static int	try_word_token(t_command	**current_cmd, t_lexer	**lex_current, t_buff
 // (*current_cmd)->arguments[i] = (*lex_current)->word;
 // i = &(*current_cmd)->arg_index;
 
+static int	try_parenthesis(t_command	**current_cmd, t_lexer	**lex_current, t_buffer *buffer)
+{
+	if ((*lex_current) == NULL)
+		return (EXIT);
+
+
+
+	return (SUCCESS);
+}
+
+static int	check_final_parenthesis(t_command	**current_cmd, t_lexer	**lex_current, t_buffer *buffer)
+{
+	// if not ok, syntax error
+}
+
 /**
  * checks current token to see if it is either a PIPE or one of the 2 logic tokens; AND, OR
  * checks syntax error
@@ -155,6 +170,9 @@ void	parser(t_command **command_lst, t_lexer	**lex_lst, t_buffer *buffer)
 		status = try_in_out_token(&current_cmd, &lex_current, buffer);
 		if (status != SUCCESS)
 			return;
+		status = try_parenthesis(&current_cmd, &lex_current, buffer);
+		if (status != SUCCESS)
+			return;
 		status = try_word_token(&current_cmd, &lex_current, buffer);
 		if (status != SUCCESS)
 			return;
@@ -162,6 +180,7 @@ void	parser(t_command **command_lst, t_lexer	**lex_lst, t_buffer *buffer)
 		if (status != SUCCESS)
 			return;
 	}
+	check_final_parenthesis(&current_cmd, &lex_current, buffer);
 }
 //printf("token = %d, word = %s\n", lex_current->token_type, lex_current->word);
 // print_lex(current_cmd->redirections_lst);

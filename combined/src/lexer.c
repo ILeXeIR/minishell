@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   lexer.c                                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/08 15:13:48 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/05 17:47:37 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/08 09:46:35 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -39,7 +39,7 @@ static void	try_word(int *start, char *line, int	*i, t_buffer *buffer)
 		else
 			try_noquotes_str(line, i, &str_part_lst);
 		try_expander(&str_part_lst, buffer);
-		if (ft_strchr(" <>|&", line[*i]) != NULL)//not correctly yet, &line[*i] == &&
+		if (ft_strchr(" <>|&()", line[*i]) != NULL || ft_strncmp(&line[*i], "&&", 2) == 0)
 			break ;
 	}
 	if (*i > *start)
@@ -74,6 +74,18 @@ static void	try_tokens(char *line, int	*i, t_buffer *buffer)
 		lex_lstadd_back(&buffer->lexer_list, lex_lstnew(NULL, AND));
 		// printf("yes\n");
 		*i += 2;
+	}
+	else if (line[*i] == '(')
+	{
+		lex_lstadd_back(&buffer->lexer_list, lex_lstnew(NULL, PARENTHESIS_BEGIN));
+		// printf("yes\n");
+		(*i)++;
+	}
+	else if (line[*i] == ')')
+	{
+		lex_lstadd_back(&buffer->lexer_list, lex_lstnew(NULL, PARENTHESIS_END));
+		// printf("yes\n");
+		(*i)++;
 	}
 	else if (ft_strncmp(&line[*i], "||", 2) == 0)
 	{
