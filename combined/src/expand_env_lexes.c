@@ -6,16 +6,20 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/07 10:04:38 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/07 13:13:42 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/08 09:29:20 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
 #define SKIP_SPACE_CHAR 1
+#define TRIM_EXPANDED_SINGLE_WORD -1
+#define NO_ENV_EXPAND 0
 
-
-static int	check_for_multiple_words(char	*expanded_str)
+/**
+ * expand if spaces present
+*/
+static int	check_for_multiple_words_or_spaces(char	*expanded_str)
 {
 	int	expand_lexes_cnt;
 	int	i;
@@ -33,6 +37,8 @@ static int	check_for_multiple_words(char	*expanded_str)
 				expand_lexes_cnt++;
 				i++;
 			}
+			else if (expanded_str[i] == '\0')
+				return (TRIM_EXPANDED_SINGLE_WORD);
 		}
 		else
 			i++;
@@ -54,6 +60,18 @@ static void	trim_str(int j, char *str)
 
 /**
  * 	make expander loop have str_part_str resume correctly
+ * 
+ * aa$var$PWD
+ * $var ->   "echo test 123"
+ * "echo" -> "aaecho" --> <aaecho>
+ * 
+ * --> + <test> <123>
+ * (exp_from_env=TRUE)
+ * 
+ * "aa$var$PWD" -> remaining = "$PWD"
+ * 
+ * "$PWD" -> add strpart new
+ * (shifted due to env_lex_expand=TRUE)
 */
 void handle_remaining_str(t_insert_expand_tools	*tools, char	*original_strpart, t_quotes_part **str_part_lst, t_buffer *buffer)
 {
@@ -67,7 +85,7 @@ void handle_remaining_str(t_insert_expand_tools	*tools, char	*original_strpart, 
 	new_len = total_len - new_start;
 	remaining_strpart = ft_substr(original_strpart, new_start, new_len);
 	free(original_strpart);
-	printf("remaining %s\n", remaining_strpart);
+	// printf("remaining %s\n", remaining_strpart);
 	if (remaining_strpart != NULL)
 	{
 		strpart_lstadd_back(str_part_lst, strpart_lstnew(remaining_strpart, NOQUOTES, buffer));
@@ -76,6 +94,17 @@ void handle_remaining_str(t_insert_expand_tools	*tools, char	*original_strpart, 
 	}
 }
 
+
+
+/**
+ * aa$var$PWD
+ * 
+ * $var ->   "echo test 123"
+ * 
+ * "echo" -> "aaecho" --> <aaecho>
+ * (exp_from_env=TRUE)
+ * 
+*/
 void build_first_expanded_lex(t_insert_expand_tools	*tools, char	*expanded_substr, char	*original_strpart, t_quotes_part *latest_part, t_buffer *buffer)
 {
 	trim_str(tools->start + tools->len, latest_part->part);
@@ -85,11 +114,20 @@ void build_first_expanded_lex(t_insert_expand_tools	*tools, char	*expanded_subst
 	lex_lstlast(buffer->lexer_list)->expanded_from_env = TRUE;
 }
 
+/**
+ * aa$var$PWD
+ * $var ->   "echo test 123"
+ * "echo" -> "aaecho" --> <aaecho>
+ * 
+ * --> + <test> <123>
+ * (exp_from_env=TRUE)
+ * 
+*/
 void build_more_expanded_lexes(t_insert_expand_tools	*more_tools, char	*expanded_str, t_buffer *buffer)
 {
 	char	*expanded_substr = ft_substr(expanded_str, more_tools->start ,more_tools->len);
 
-	printf("expanded 2nd %s %d %d\n", expanded_substr , more_tools->start ,more_tools->len);
+	// printf("expanded 2nd %s %d %d\n", expanded_substr , more_tools->start ,more_tools->len);
 	if (scan_and_try_wildcard(expanded_substr, buffer, FALSE) != MATCHING)
 		lex_lstadd_back(&buffer->lexer_list, lex_lstnew(expanded_substr, WORD, buffer));
 	lex_lstlast(buffer->lexer_list)->expanded_from_env = TRUE;
@@ -117,19 +155,17 @@ void build_more_expanded_lexes(t_insert_expand_tools	*more_tools, char	*expanded
 int	try_env_expand_to_lex_nodes(t_insert_expand_tools	*tools, char	*expanded_str, t_quotes_part	*latest_part, t_quotes_part **str_part_lst, t_buffer *buffer)
 {
 	t_insert_expand_tools	more_tools;
-	int	expand_lexes_cnt;
-	int	building_lex_i;
-	char	*expanded_substr;
-	char	*original_strpart;
+	int						building_lex_i;
+	char					*expanded_substr;
+	char					*original_strpart;
 
 	init_index_tools(&more_tools);
-	expand_lexes_cnt = check_for_multiple_words(expanded_str);
-	if (expand_lexes_cnt == 0)
+	if (check_for_multiple_words_or_spaces(expanded_str) == NO_ENV_EXPAND)
 		return (NOT_EXPANDED);
-	printf("env lex expanding %d\n", expand_lexes_cnt);
+	// printf("env lex expanding \n");
 	more_tools.i = 0;
 	building_lex_i = 0;
-	while (building_lex_i <= expand_lexes_cnt)
+	while (expanded_str[more_tools.i] != '\0')
 	{
 		more_tools.start = more_tools.i;
 		while (expanded_str[more_tools.i] != ' ' && expanded_str[more_tools.i] != '\0')
@@ -145,7 +181,8 @@ int	try_env_expand_to_lex_nodes(t_insert_expand_tools	*tools, char	*expanded_str
 		else
 			build_more_expanded_lexes(&more_tools, expanded_str, buffer);
 		building_lex_i++;
-		more_tools.i += SKIP_SPACE_CHAR;
+		while (expanded_str[more_tools.i] == ' ')
+			more_tools.i += SKIP_SPACE_CHAR;
 	}
 	free(expanded_str);
 	return (EXPANDED);

@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/21 13:26:29 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/07 12:55:13 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/08 08:54:49 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -51,10 +51,28 @@ void	insert_expanded_str(char	*expanded_str, t_quotes_part	*latest_part, t_inser
 }
 // //printf("expanded str %s %s %d\n", expanded_str, new_str, len);
 
+/**
+ * $(adf)   ->   into command "adf"
+ * something for lexer?
+ * 
+ * 
+ *  $)adf     -> unexpected token
+ * 	#
+ * 	@
+ *  
+ * 	${adf -> input prompt
+ * 	/
+ * 	$%adf ->  keep as is   $%adf
+ * 	:
+ * 	.
+ * 	}
+ * 
+ *  implement own logic also because mimicing bash is not necceracy
+*/
 int	special_char_list(char check_char)
 {
 	if ((check_char >= ' ' && check_char <= '/')
-		|| (check_char >= 91 && check_char <= 96)
+		|| (check_char >= '[' && check_char <= '`')
 		|| (check_char >= '{' && check_char <= '~')
 		|| (check_char >= ':' && check_char <= '@'))
 		return (1);
@@ -210,12 +228,12 @@ int		check_char_after_dollar(char chr)
 		|| chr == '\'' || chr == '.' || chr == ','
 		|| chr == ';' || chr == ':'
 		|| chr == '[' || chr == ']'
-		|| chr == '+' || chr == '='
+		|| chr == '+' || chr == '=' 
 		|| chr == '`')
 		return (DONT_EXPAND_ALL);
 	return (DO_EXPAND);
 }
-
+// || chr == '('
 void	init_index_tools(t_insert_expand_tools	*tools)
 {
 	tools->i = 0;
