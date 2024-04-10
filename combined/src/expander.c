@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   expander.c                                         :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2024/02/21 13:26:29 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/03/21 15:34:55 by rverhoev         ###   ########.fr       */
+/*                                                        ::::::::            */
+/*   expander.c                                         :+:    :+:            */
+/*                                                     +:+                    */
+/*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
+/*                                                   +#+                      */
+/*   Created: 2024/02/21 13:26:29 by rverhoev      #+#    #+#                 */
+/*   Updated: 2024/04/04 21:05:24 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -45,7 +45,7 @@ int	special_char_list(char check_char)
 static void	expand_errno_case(char	**expanded_str, int *i, t_buffer *buffer)
 {
 	(*i)++;
-	*expanded_str = ft_itoa(buffer->exit_status);
+	*expanded_str = ft_itoa(buffer->exit_status_saved);
 }
 
 
@@ -70,7 +70,7 @@ static t_expand_code	build_expanded_part(int *i, t_quotes_part	*latest_part, t_b
 			(*i)++;
 	len = (*i) - start;
 	compare_key = ft_substr(latest_part->part, start, len);
-	expanded_str = get_env_value(buffer, compare_key);
+	expanded_str = get_env_value(buffer->env_list, compare_key, "");
 	free(compare_key);
 	compare_key = NULL;
 	if (expanded_str[0] != '\0')
@@ -122,14 +122,15 @@ void	expand_home(int *i, t_quotes_part	*latest_part, t_buffer *buffer)
 		return ;
 	if (latest_part->part[*i - 1] == ';' && latest_part->part[*i] != '\0')
 		return ;
-	expanded_str = get_env_value(buffer, "HOME");
-	if (expanded_str == NULL)
-		clean_and_exit(MALLOC_ERROR, buffer);
-	if (*expanded_str == '\0') // in real bash, it still looks up home directory from somewhere like /etc/passwd
-	{
-		printf("cd: HOME not set\n");
-		return ;
-	}
+	// expanded_str = get_env_value(buffer->env_list, "HOME", "");
+	// if (expanded_str == NULL)
+	// 	clean_and_exit(MALLOC_ERROR, buffer);
+	// if (*expanded_str == '\0') // in real bash, it still looks up home directory from somewhere like /etc/passwd
+	// {
+	// 	printf("cd: HOME not set\n");
+	// 	return ;
+	// }
+	expanded_str = get_home_path(buffer);
 	insert_expanded_str(expanded_str, latest_part, len, start, *i);
 }
 

@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   parser_helper_functions.c                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/10 12:20:06 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/03/25 15:46:58 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/10 19:25:16 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -42,7 +42,7 @@ t_command	*cmd_lstnew(char **args, int token)
 	rtn = (t_command *)malloc(sizeof(t_command));
 	if (!rtn)
 		return (NULL);
-	rtn->logic_type = token;
+	rtn->operator = token;
 	rtn->in_lst = NULL;
 	rtn->out_lst = NULL;
 	rtn->arg_lst = NULL;

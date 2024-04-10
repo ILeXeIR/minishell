@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/01 19:36:19 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/04/08 09:46:25 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/10 19:17:49 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -77,7 +77,10 @@ typedef enum e_token_type
 	OUT = 3,
 	HEREDOC_RESOLVED = 8,
 	WORD = 99,
-	NEW_LINE = 10
+	NEW_LINE = 10,
+	AND_OPERATOR = 6,
+	OR_OPERATOR = 7,
+	NO_OPERATOR = 8
 }	t_token_type;
 
 typedef enum e_exit_code
@@ -130,12 +133,13 @@ typedef struct s_lexer
 
 typedef struct s_command
 {
-	t_lexer				*arg_lst; // command itself and all arguments
-	t_lexer				*in_lst; // for < and <<
-	t_lexer				*out_lst; // for > and >>
-	int					logic_type;
+	t_lexer				*arg_lst;
+	t_lexer				*in_lst;
+	t_lexer				*out_lst;
 	struct s_command	*next;
 	void				(*builtin)();
+	t_token_type		operator;
+	int					parenthesis_len;
 }	t_command;
 
 typedef struct s_buffer
@@ -146,12 +150,14 @@ typedef struct s_buffer
 	t_command			*cmd_list;
 	int					std_in;
 	int					std_out;
+	int					pipefd_in;
 	int					exit_status; // $?
+	int					exit_status_saved;
 	char				*err_msg;
 	t_lexer				**lex_ptrs; // Is it nessesary?
 	char				**envp;
-	t_bool				is_pipe; // Need it for "exit, cd, export, unset" builtins
-	t_bool				is_child; // Need it to delete heredoc files only in parent
+	int					is_pipe; // Need it for "exit, cd, export, unset" builtins
+	int					is_child; // Need it to delete heredoc files only in parent
 	struct sigaction	ctrl_c;
 	struct sigaction	ctrl_back_slash;
 }	t_buffer;
@@ -170,16 +176,21 @@ void	b_echo(t_buffer *buffer, t_lexer *arg_lst);
 void	b_unset(t_buffer *buffer, t_lexer *arg_lst);
 void	b_export(t_buffer *buffer, t_lexer *arg_lst);
 
-void	add_new_env(t_buffer *buffer, char *key, char *value, char *env_str);
-t_env	*get_env(t_buffer *buffer, char *key);
-char	*get_env_value(t_buffer *buffer, char *key);
-void	set_value_dup(t_env	*env, char *value, t_buffer *buffer);
-void	set_env(t_buffer *buffer, char *key, char *value, char *env_str);
+t_env	*add_new_env(t_buffer *buffer, char *key, char *value, char *env_str);
+t_env	*get_env(t_env *env_lst, char *key);
+char	*get_env_value(t_env *env_lst, char *key, char *default_str);
+void	set_env_value_dup(t_env	*env, char *value, t_buffer *buffer);
+int		set_env(t_buffer *buffer, char *key, char *value, char *env_str);
 void	free_env_list(t_buffer *buffer);
+void	free_env_value(t_env *env);
 void	clone_environment(char *envp[], t_buffer *buffer);
-void	delete_env(t_buffer *buffer, char *key);
+t_bool	delete_env(t_buffer *buffer, char *key);
 void	get_envp_array(t_buffer *buffer);
 int		get_key_value(char *env_str, char **key, char **value);
+void	get_envp_array(t_buffer *buffer);
+char	*get_home_path(t_buffer *buffer);
+void	env_shlvl_set(t_buffer *buffer, char *new_value);
+void	env_shlvl_export(t_buffer *buffer, char *str);
 
 void	executor(t_buffer *buffer);
 void	resolve_heredocs(t_buffer *buffer);
