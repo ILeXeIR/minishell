@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/10 16:01:42 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/10 20:09:25 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/10 20:11:28 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -230,7 +230,9 @@ void	parser(t_command **command_lst, t_lexer	**lex_lst, t_buffer *buffer)
 		parenthethis_status = NO_PARE;
 		starting_cmd_of_groups_index++;
 	}
-	else if (parenthethis_status = PARENTHESIS_END)
+
+	//in try_pare
+	if (parenthethis_status = PARENTHESIS_END)
 	{
 		starting_cmd_of_group_ptr_array[starting_cmd_of_groups_index].status = CLOSED;
 		starting_cmd_of_groups_index--;
