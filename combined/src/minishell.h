@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/01 19:36:19 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/04/08 18:24:46 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/04/09 17:12:19 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -68,7 +68,10 @@ typedef enum e_token_type
 	OUT = 4,
 	HEREDOC_RESOLVED = 5,
 	WORD = 99,
-	NEW_LINE = 10
+	NEW_LINE = 10,
+	AND_OPERATOR = 6,
+	OR_OPERATOR = 7,
+	NO_OPERATOR = 8
 }	t_token_type;
 
 typedef enum e_exit_code
@@ -121,11 +124,13 @@ typedef struct s_lexer
 
 typedef struct s_command
 {
-	t_lexer				*arg_lst; // command itself and all arguments
-	t_lexer				*in_lst; // for < and <<
-	t_lexer				*out_lst; // for > and >>
+	t_lexer				*arg_lst;
+	t_lexer				*in_lst;
+	t_lexer				*out_lst;
 	struct s_command	*next;
 	void				(*builtin)();
+	t_token_type		operator;
+	int					parenthesis_len;
 }	t_command;
 
 typedef struct s_buffer

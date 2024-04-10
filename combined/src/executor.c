@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/16 16:21:13 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/04/04 17:59:04 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/04/10 17:56:53 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -136,9 +136,10 @@ char	*create_path(char *s1, char *s2)
 
 char	*get_command(char *cmd, t_buffer *buffer)
 {
-	char	*command;
-	char	**paths;
-	int		i;
+	char		*command;
+	char		**paths;
+	int			i;
+	struct stat	file_info;
 
 	if (ft_strchr(cmd, '/') != NULL || *cmd == '\0'
 		|| ft_strcmp(cmd, ".") == 0 || ft_strcmp(cmd, "..") == 0)
@@ -150,7 +151,8 @@ char	*get_command(char *cmd, t_buffer *buffer)
 	while (paths[i] != NULL)
 	{
 		command = create_path(paths[i++], cmd);
-		if (command == NULL || access(command, X_OK) == 0)
+		if (command == NULL || (stat(command, &file_info) == 0
+				&& S_ISREG(file_info.st_mode) && access(command, X_OK) == 0))
 		{
 			free_array(paths);
 			return (command);

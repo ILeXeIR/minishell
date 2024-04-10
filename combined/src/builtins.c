@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/08 18:26:39 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/04/08 18:38:15 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/04/09 20:33:39 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -207,8 +207,9 @@ void	b_cd(t_buffer *buffer, t_lexer *arg_lst)
 
 t_bool	is_n_option(char *str)
 {
-	if (*str++ != '-')
+	if (ft_strncmp(str, "-n", 2) != 0)
 		return (FALSE);
+	str += 2;
 	while (*str == 'n')
 		str++;
 	if (*str == '\0')
