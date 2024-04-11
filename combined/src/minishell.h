@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/01 19:36:19 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/04/09 17:12:19 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/04/11 18:07:44 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -185,7 +185,7 @@ void	env_shlvl_export(t_buffer *buffer, char *str);
 
 void	executor(t_buffer *buffer);
 void	resolve_heredocs(t_buffer *buffer);
-void	get_last_child_status(pid_t pid, t_buffer *buffer);
+t_bool	get_last_child_status(pid_t pid, t_buffer *buffer);
 
 // Rik's functions
 int				lexer(char *line, t_buffer *buffer);

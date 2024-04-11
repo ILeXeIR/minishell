@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/16 16:21:13 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/04/10 17:56:53 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/04/11 19:29:49 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -66,7 +66,7 @@ int	set_input(t_lexer *lexer_in, t_buffer *buffer)
 	return (flag);
 }
 
-void	get_last_child_status(pid_t pid, t_buffer *buffer)
+t_bool	get_last_child_status(pid_t pid, t_buffer *buffer)
 {
 	int	status;
 
@@ -75,7 +75,13 @@ void	get_last_child_status(pid_t pid, t_buffer *buffer)
 	if (WIFEXITED(status))
 		buffer->exit_status = WEXITSTATUS(status);
 	else if (WIFSIGNALED(status))
+	{
 		buffer->exit_status = 128 + WTERMSIG(status);
+		if (buffer->exit_status == 131)
+			ft_putstr_fd("Quit (core dumped)\n", 2);
+		return (TRUE);
+	}
+	return (FALSE);
 }
 
 int	open_outfile(t_lexer *lexer, t_buffer *buffer)
@@ -101,6 +107,12 @@ int	set_output(t_lexer *lexer_out, t_buffer *buffer, int fd_out)
 {
 	int		flag;
 
+	if (buffer->exit_status != 0)
+	{
+		if (fd_out != 1)
+			replace_std_fd(fd_out, STDOUT_FILENO, buffer);
+		return (buffer->exit_status);
+	}
 	if (lexer_out == NULL && fd_out > 1)
 		replace_std_fd(fd_out, STDOUT_FILENO, buffer);
 	else if (fd_out > 1)
@@ -278,46 +290,84 @@ pid_t	exec_command(t_lexer *lexer_arg, t_command *cmd, t_buffer *buffer)
 	return (pid);
 }
 
+t_bool	is_cmd_in_pipe(t_command *cmd)
+{
+	if (cmd->operator == PIPE)
+		return (TRUE);
+	if (cmd->next != NULL && cmd->next->operator == PIPE)
+		return (TRUE);
+	return (FALSE);
+}
+
+t_command	*handle_logical_operators(t_command *cmd, int exit_status)
+{
+	int	skip_cmd;
+
+	if (cmd == NULL)
+		return (NULL);
+	skip_cmd = 0;
+	while (cmd != NULL && \
+			((cmd->operator == AND_OPERATOR && exit_status > 0) || \
+			(cmd->operator == OR_OPERATOR && exit_status == 0)))
+	{
+		skip_cmd = cmd->parenthesis_len + 1;
+		while (skip_cmd > 0)
+		{
+			if (!(skip_cmd == 1 && cmd->next != NULL && \
+					cmd->next->operator == PIPE))
+				skip_cmd--;
+			cmd = cmd->next;
+		}
+	}
+	return (cmd);
+}
+
+t_bool	wait_all_children(pid_t pid, t_buffer *buffer)
+{
+	t_bool	is_interrupted;
+
+	is_interrupted = FALSE;
+	if (pid > 0)
+		is_interrupted = get_last_child_status(pid, buffer);
+	if (dup2(buffer->std_in, STDIN_FILENO) == -1 || \
+			dup2(buffer->std_out, STDOUT_FILENO) == -1)
+		clean_and_exit(FUNC_ERROR, buffer);
+	while (wait(NULL) != -1)
+		continue ;
+	return (is_interrupted);
+}
+
 void	executor(t_buffer *buffer)
 {
 	t_command	*cmd;
 	int			pipefd[2];
 	pid_t		pid;
+	t_bool		is_interrupted;
 
 	resolve_heredocs(buffer);
 	if (buffer->exit_status == 130)
 		return ;
 	define_signals(buffer, EXECUTION);
 	cmd = buffer->cmd_list;
-	if (cmd != NULL && cmd->next != NULL)
-		buffer->is_pipe = TRUE;
-	while (cmd != NULL)
+	is_interrupted = FALSE;
+	while (cmd != NULL && is_interrupted == FALSE)
 	{
 		pid = 0;
+		buffer->is_pipe = is_cmd_in_pipe(cmd);
 		buffer->exit_status = 0;
 		buffer->exit_status = set_input(cmd->in_lst, buffer);
-		if (cmd->next != NULL)
+		if (cmd->next != NULL && cmd->next->operator == PIPE)
 		{
 			pipe(pipefd);
 			buffer->pipefd_in = pipefd[0];
 		}
 		else
 			pipefd[1] = 1;
-		if (buffer->exit_status == 0)
-			buffer->exit_status = set_output(cmd->out_lst, buffer, pipefd[1]);
-		else if (pipefd[1] != 1)
-			replace_std_fd(pipefd[1], STDOUT_FILENO, buffer);
+		buffer->exit_status = set_output(cmd->out_lst, buffer, pipefd[1]);
 		if (buffer->exit_status == 0 && cmd->arg_lst != NULL)
 			pid = exec_command(cmd->arg_lst, cmd, buffer);
-		cmd = cmd->next;
+		if (cmd->next == NULL || cmd->next->operator != PIPE)
+			is_interrupted = wait_all_children(pid, buffer);
+		cmd = handle_logical_operators(cmd->next, buffer->exit_status);
 	}
-	if (pid > 0)
-		get_last_child_status(pid, buffer);
-	if (dup2(buffer->std_in, STDIN_FILENO) == -1 || \
-			dup2(buffer->std_out, STDOUT_FILENO) == -1)
-		clean_and_exit(FUNC_ERROR, buffer);
-	while (wait(NULL) != -1)
-		continue ;
-	if (buffer->exit_status == 131)
-		ft_putstr_fd("Quit (core dumped)\n", 2);
 }

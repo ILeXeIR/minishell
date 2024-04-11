@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/01 19:15:59 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/04/09 19:39:57 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/04/11 19:44:37 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -55,7 +55,7 @@ void	clean_and_exit(t_exit_code code, t_buffer *buffer)
 		close(buffer->std_out);
 	if (buffer->pipefd_in > 0)
 		close(buffer->pipefd_in);
-	buffer->err_msg = NULL; // No need to free it?
+	buffer->err_msg = NULL;
 	if (code >= 0)
 		exit(code);
 	else if (code == EXIT_BUILTIN)
@@ -96,6 +96,21 @@ void	free_array(char **array)
 	free(array);
 }
 
+// void	test_operators(t_command *cmd)
+// {
+// 	cmd->operator = NO_OPERATOR;
+// 	cmd->parenthesis_len = 0;
+// 	cmd = cmd->next;
+// 	cmd->operator = AND_OPERATOR;
+// 	cmd->parenthesis_len = 0;
+// 	cmd = cmd->next;
+// 	cmd->operator = PIPE;
+// 	cmd->parenthesis_len = 0;
+// 	cmd = cmd->next;
+// 	cmd->operator = OR_OPERATOR;
+// 	cmd->parenthesis_len = 0;
+// }
+
 void	loop(t_buffer *buffer)
 {
 	char	*line;
@@ -121,6 +136,7 @@ void	loop(t_buffer *buffer)
 		// print_lex(buffer->lexer_list);
 		parser(&buffer->cmd_list, &buffer->lexer_list, buffer);
 		// print_cmd_lst(buffer->cmd_list);
+		// test_operators(buffer->cmd_list);
 		if (buffer->exit_status != SYNTAX_ERROR)
 			executor(buffer);
 		buffer->exit_status_saved = buffer->exit_status;
