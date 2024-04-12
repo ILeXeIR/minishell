@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/16 16:21:13 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/04/11 19:29:49 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/04/12 16:56:06 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -45,25 +45,22 @@ int	check_infile(t_lexer *lexer)
 	return (1);
 }
 
-int	set_input(t_lexer *lexer_in, t_buffer *buffer)
+void	set_input(t_lexer *lexer_in, t_buffer *buffer)
 {
-	int	flag;
-
+	buffer->exit_status = 0;
 	if (lexer_in == NULL && buffer->pipefd_in > 0)
 		replace_std_fd(buffer->pipefd_in, STDIN_FILENO, buffer);
 	if (buffer->pipefd_in > 0)
 		close(buffer->pipefd_in);
 	buffer->pipefd_in = 0;
-	flag = 0;
-	while (lexer_in != NULL && flag == 0)
+	while (lexer_in != NULL && buffer->exit_status == 0)
 	{
 		if (lexer_in->next == NULL)
-			flag = open_infile(lexer_in, buffer);
+			buffer->exit_status = open_infile(lexer_in, buffer);
 		else if (lexer_in->token_type != HEREDOC)
-			flag = check_infile(lexer_in);
+			buffer->exit_status = check_infile(lexer_in);
 		lexer_in = lexer_in->next;
 	}
-	return (flag);
 }
 
 t_bool	get_last_child_status(pid_t pid, t_buffer *buffer)
@@ -103,15 +100,13 @@ int	open_outfile(t_lexer *lexer, t_buffer *buffer)
 	return (0);
 }
 
-int	set_output(t_lexer *lexer_out, t_buffer *buffer, int fd_out)
+void	set_output(t_lexer *lexer_out, t_buffer *buffer, int fd_out)
 {
-	int		flag;
-
 	if (buffer->exit_status != 0)
 	{
 		if (fd_out != 1)
 			replace_std_fd(fd_out, STDOUT_FILENO, buffer);
-		return (buffer->exit_status);
+		return ;
 	}
 	if (lexer_out == NULL && fd_out > 1)
 		replace_std_fd(fd_out, STDOUT_FILENO, buffer);
@@ -120,13 +115,11 @@ int	set_output(t_lexer *lexer_out, t_buffer *buffer, int fd_out)
 	else if (lexer_out == NULL && fd_out == 1)
 		if (dup2(buffer->std_out, STDOUT_FILENO) == -1)
 			clean_and_exit(FUNC_ERROR, buffer);
-	flag = 0;
-	while (lexer_out != NULL && flag == 0)
+	while (lexer_out != NULL && buffer->exit_status == 0)
 	{
-		flag = open_outfile(lexer_out, buffer);
+		buffer->exit_status = open_outfile(lexer_out, buffer);
 		lexer_out = lexer_out->next;
 	}
-	return (flag);
 }
 
 char	*create_path(char *s1, char *s2)
@@ -337,25 +330,18 @@ t_bool	wait_all_children(pid_t pid, t_buffer *buffer)
 	return (is_interrupted);
 }
 
-void	executor(t_buffer *buffer)
+void	executor_loop(t_buffer *buffer, t_command *cmd)
 {
-	t_command	*cmd;
 	int			pipefd[2];
 	pid_t		pid;
 	t_bool		is_interrupted;
 
-	resolve_heredocs(buffer);
-	if (buffer->exit_status == 130)
-		return ;
-	define_signals(buffer, EXECUTION);
-	cmd = buffer->cmd_list;
 	is_interrupted = FALSE;
 	while (cmd != NULL && is_interrupted == FALSE)
 	{
 		pid = 0;
 		buffer->is_pipe = is_cmd_in_pipe(cmd);
-		buffer->exit_status = 0;
-		buffer->exit_status = set_input(cmd->in_lst, buffer);
+		set_input(cmd->in_lst, buffer);
 		if (cmd->next != NULL && cmd->next->operator == PIPE)
 		{
 			pipe(pipefd);
@@ -363,11 +349,20 @@ void	executor(t_buffer *buffer)
 		}
 		else
 			pipefd[1] = 1;
-		buffer->exit_status = set_output(cmd->out_lst, buffer, pipefd[1]);
+		set_output(cmd->out_lst, buffer, pipefd[1]);
 		if (buffer->exit_status == 0 && cmd->arg_lst != NULL)
 			pid = exec_command(cmd->arg_lst, cmd, buffer);
 		if (cmd->next == NULL || cmd->next->operator != PIPE)
 			is_interrupted = wait_all_children(pid, buffer);
 		cmd = handle_logical_operators(cmd->next, buffer->exit_status);
 	}
+}
+
+void	executor(t_buffer *buffer)
+{
+	resolve_heredocs(buffer);
+	if (buffer->exit_status == 130)
+		return ;
+	define_signals(buffer, EXECUTION);
+	executor_loop(buffer, buffer->cmd_list);
 }
