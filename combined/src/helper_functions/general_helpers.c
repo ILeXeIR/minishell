@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   general_helpers.c                                  :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/16 09:53:09 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/03/25 16:11:15 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/12 16:59:26 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,9 +24,9 @@ void	error_message(int error_type, int type)
 		message = ft_strdup(">");
 	else if (type == HEREDOC)
 		message = ft_strdup("<<");
-	else if (type == AND)
+	else if (type == AND_OPERATOR)
 		message = ft_strdup("&&");
-	else if (type == OR)
+	else if (type == OR_OPERATOR)
 		message = ft_strdup("||");
 	else if (type == PIPE)
 		message = ft_strdup("|");
