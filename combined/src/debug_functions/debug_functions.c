@@ -41,9 +41,9 @@ void	print_cmd_lst(t_command	*cmd_lst)
 			current_in = current_in->next;
 		}
 		dprintf(2, "]\tPRE_OPERATOR_TYPE=[");
-		if (current_cmd->operator == AND)
-			dprintf(2, "AND");
-		else if (current_cmd->operator == OR)
+		if (current_cmd->operator == AND_OPERATOR)
+			dprintf(2, "AND_OPERATOR");
+		else if (current_cmd->operator == OR_OPERATOR)
 			dprintf(2, "OR");
 		else if (current_cmd->operator == PIPE)
 			dprintf(2, "PIPE");
@@ -77,9 +77,9 @@ void	print_lex(t_lexer	*lex_lst)
 			dprintf(2, "<OUT>");
 		else if (lex_current->token_type == HEREDOC)
 			dprintf(2, "<HEREDOC>");
-		else if (lex_current->token_type == AND)
-			dprintf(2, "<AND>");
-		else if (lex_current->token_type == OR)
+		else if (lex_current->token_type == AND_OPERATOR)
+			dprintf(2, "<AND_OPERATOR>");
+		else if (lex_current->token_type == OR_OPERATOR)
 			dprintf(2, "<OR>");
 		else if (lex_current->token_type == PARENTHESIS_BEGIN)
 			dprintf(2, "< ( >");
