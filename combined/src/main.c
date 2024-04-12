@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/01 19:15:59 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/04/12 16:31:15 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/12 16:42:30 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -132,9 +132,9 @@ void	loop(t_buffer *buffer)
 		add_history(line);
 		buffer->exit_status = 0;
 		lexer(line, buffer);
-		// print_lex(buffer->lexer_list);
+		print_lex(buffer->lexer_list);
 		parser(&buffer->cmd_list, &buffer->lexer_list, buffer);
-		// print_cmd_lst(buffer->cmd_list);
+		print_cmd_lst(buffer->cmd_list);
 		// test_operators(buffer->cmd_list);
 		if (buffer->exit_status != SYNTAX_ERROR)
 			executor(buffer);

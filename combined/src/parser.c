@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   parser.c                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/10 16:01:42 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/12 13:40:46 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/12 16:49:11 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -167,7 +167,7 @@ static int	try_pipe_or_logic_token(t_command	**current_cmd, t_lexer	**lex_curren
 {
 	if ((*lex_current) == NULL)
 		return (EXIT);
-	if ((*lex_current)->token_type == PIPE || (*lex_current)->token_type == AND || (*lex_current)->token_type == OR)
+	if ((*lex_current)->token_type == PIPE || (*lex_current)->token_type == AND_OPERATOR || (*lex_current)->token_type == OR_OPERATOR)
 	{
 		if ((*lex_current)->next == NULL)
 		{

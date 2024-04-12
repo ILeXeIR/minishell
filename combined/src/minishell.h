@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/01 19:36:19 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/04/12 16:35:20 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/12 16:48:50 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -59,28 +59,22 @@ typedef enum e_wildcard_code
 	ABSOLUTE_DIRECTORY_PATTERN
 }	t_wildcard_code;
 
-typedef enum e_logic_token_type
-{
-	NONE = 7,
-	PIPE = 4,
-	AND = 5,
-	OR = 6,
-	PARENTHESIS_BEGIN = 9,
-	PARENTHESIS_END = 10
-} t_logic_token_type;
-
 typedef enum e_token_type
 {
 	IN = 0,
 	HEREDOC = 1,
 	APPEND = 2,
 	OUT = 3,
+	PIPE = 4,
+	NONE = 5,
 	HEREDOC_RESOLVED = 8,
 	WORD = 99,
 	NEW_LINE = 10,
 	AND_OPERATOR = 6,
 	OR_OPERATOR = 7,
-	NO_OPERATOR = 8
+	NO_OPERATOR = 8,
+	PARENTHESIS_BEGIN = 9,
+	PARENTHESIS_END = 10
 }	t_token_type;
 
 typedef enum e_exit_code

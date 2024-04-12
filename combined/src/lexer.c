@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/08 15:13:48 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/10 19:19:43 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/12 16:49:25 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -71,7 +71,7 @@ static void	try_tokens(char *line, int	*i, t_buffer *buffer)
 	}
 	else if (ft_strncmp(&line[*i], "&&", 2) == 0)
 	{
-		lex_lstadd_back(&buffer->lexer_list, lex_lstnew(NULL, AND));
+		lex_lstadd_back(&buffer->lexer_list, lex_lstnew(NULL, AND_OPERATOR));
 		// printf("yes\n");
 		*i += 2;
 	}
@@ -90,7 +90,7 @@ static void	try_tokens(char *line, int	*i, t_buffer *buffer)
 	else if (ft_strncmp(&line[*i], "||", 2) == 0)
 	{
 		// printf("yes 2\n");
-		lex_lstadd_back(&buffer->lexer_list, lex_lstnew(NULL, OR));
+		lex_lstadd_back(&buffer->lexer_list, lex_lstnew(NULL, OR_OPERATOR));
 		*i += 2;
 	}
 	else if (line[*i] == '<')
