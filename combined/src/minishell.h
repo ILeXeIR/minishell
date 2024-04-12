@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   minishell.h                                        :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2024/02/01 19:36:19 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/04/12 16:48:50 by rverhoev         ###   ########.fr       */
+/*                                                        ::::::::            */
+/*   minishell.h                                        :+:    :+:            */
+/*                                                     +:+                    */
+/*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
+/*                                                   +#+                      */
+/*   Created: 2024/02/01 19:36:19 by alpetukh      #+#    #+#                 */
+/*   Updated: 2024/04/12 17:10:41 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -131,7 +131,7 @@ typedef struct s_env
 typedef struct s_lexer
 {
 	char			*word;
-	int				token_type;
+	t_token_type	token_type;
 	struct s_lexer	*next;
 }	t_lexer;
 
@@ -220,7 +220,7 @@ t_lexer	*lex_lstlast(t_lexer *lst);
 void	free_lex_ptrs(t_buffer *buffer);
 int		lex_size(t_lexer *lex_node);
 int		cmd_lex_size(t_lexer *lex_node);
-void	error_message(int error_type, int type);
+void	error_message(int error_type, t_token_type type);
 
 void			strpart_lstadd_back(t_quotes_part **lst, t_quotes_part *new);
 t_quotes_part	*strpart_lstlast(t_quotes_part *lst);

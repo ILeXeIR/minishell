@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   main.c                                             :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2024/02/01 19:15:59 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/04/12 16:42:30 by rverhoev         ###   ########.fr       */
+/*                                                        ::::::::            */
+/*   main.c                                             :+:    :+:            */
+/*                                                     +:+                    */
+/*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
+/*                                                   +#+                      */
+/*   Created: 2024/02/01 19:15:59 by alpetukh      #+#    #+#                 */
+/*   Updated: 2024/04/12 18:07:44 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -95,21 +95,6 @@ void	free_array(char **array)
 	free(array);
 }
 
-// void	test_operators(t_command *cmd)
-// {
-// 	cmd->operator = NO_OPERATOR;
-// 	cmd->parenthesis_len = 0;
-// 	cmd = cmd->next;
-// 	cmd->operator = AND_OPERATOR;
-// 	cmd->parenthesis_len = 0;
-// 	cmd = cmd->next;
-// 	cmd->operator = PIPE;
-// 	cmd->parenthesis_len = 0;
-// 	cmd = cmd->next;
-// 	cmd->operator = OR_OPERATOR;
-// 	cmd->parenthesis_len = 0;
-// }
-
 void	loop(t_buffer *buffer)
 {
 	char	*line;
@@ -132,10 +117,9 @@ void	loop(t_buffer *buffer)
 		add_history(line);
 		buffer->exit_status = 0;
 		lexer(line, buffer);
-		print_lex(buffer->lexer_list);
+		// print_lex(buffer->lexer_list);
 		parser(&buffer->cmd_list, &buffer->lexer_list, buffer);
-		print_cmd_lst(buffer->cmd_list);
-		// test_operators(buffer->cmd_list);
+		// print_cmd_lst(buffer->cmd_list);
 		if (buffer->exit_status != SYNTAX_ERROR)
 			executor(buffer);
 		buffer->exit_status_saved = buffer->exit_status;

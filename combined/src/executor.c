@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   executor.c                                         :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2024/02/16 16:21:13 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/04/12 16:34:34 by rverhoev         ###   ########.fr       */
+/*                                                        ::::::::            */
+/*   executor.c                                         :+:    :+:            */
+/*                                                     +:+                    */
+/*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
+/*                                                   +#+                      */
+/*   Created: 2024/02/16 16:21:13 by alpetukh      #+#    #+#                 */
+/*   Updated: 2024/04/12 18:25:25 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -79,7 +79,8 @@ t_bool	get_last_child_status(pid_t pid, t_buffer *buffer)
 		buffer->exit_status = 128 + WTERMSIG(status);
 		if (buffer->exit_status == 131)
 			ft_putstr_fd("Quit (core dumped)\n", 2);
-		return (TRUE);
+		else if (buffer->exit_status == 130)
+			return (TRUE);
 	}
 	return (FALSE);
 }
@@ -325,6 +326,7 @@ t_command	*handle_logical_operators(t_command *cmd, int exit_status)
 t_bool	wait_all_children(pid_t pid, t_buffer *buffer)
 {
 	t_bool	is_interrupted;
+	int		status;
 
 	is_interrupted = FALSE;
 	if (pid > 0)
@@ -332,8 +334,9 @@ t_bool	wait_all_children(pid_t pid, t_buffer *buffer)
 	if (dup2(buffer->std_in, STDIN_FILENO) == -1 || \
 			dup2(buffer->std_out, STDOUT_FILENO) == -1)
 		clean_and_exit(FUNC_ERROR, buffer);
-	while (wait(NULL) != -1)
-		continue ;
+	while (wait(&status) != -1 || errno == EINTR)
+		if (WIFSIGNALED(status) && WTERMSIG(status) == 2)
+			is_interrupted = TRUE;
 	return (is_interrupted);
 }
 
