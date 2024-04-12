@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/01 19:36:19 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/04/12 16:48:50 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/12 17:17:22 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -162,6 +162,7 @@ typedef struct s_buffer
 	t_lexer				**lex_ptrs;
 	t_command			**starting_cmd_of_group_ptr_array;
 	int					cmd_group_logic_status;
+	int					cmd_group_begin_cnt;
 	int					starting_cmd_of_groups_index;
 	char				**envp;
 	int					is_pipe; // Need it for "exit, cd, export, unset" builtins

@@ -6,13 +6,15 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/10 16:01:42 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/12 16:49:11 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/12 19:44:03 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
 void	try_add_cmd_to_ptr_array(t_command	*current_cmd, t_buffer *buffer);
+static int	try_parenthesis(t_command	**current_cmd, t_lexer	**lex_current, t_buffer *buffer);
+static int	try_pipe_or_logic_token(t_command	**current_cmd, t_lexer	**lex_current, t_buffer *buffer);
 
 static int	move_in_out_nodes2(t_lexer	**redir_lst, t_lexer	**lex_current, t_buffer *buffer)
 {
@@ -47,7 +49,21 @@ static int	try_in_out_token(t_command	**current_cmd, t_lexer	**lex_current, t_bu
 	else if ((*lex_current)->token_type == IN || (*lex_current)->token_type == HEREDOC)
 		status = move_in_out_nodes2(&(*current_cmd)->in_lst, lex_current, buffer);
 	else if ((*lex_current)->token_type == OUT || (*lex_current)->token_type == APPEND)
+	{
 		status = move_in_out_nodes2(&(*current_cmd)->out_lst, lex_current, buffer);
+		int	status2;
+
+		status2 = PARENTHESIS_END;
+		while (status2 == PARENTHESIS_END)
+		{
+			status2 = try_parenthesis(current_cmd, lex_current, buffer);
+			if (status2 == PARENTHESIS_BEGIN)
+				return (buffer->exit_status = SYNTAX_ERROR, error_message(SYNTAX_ERROR, (*lex_current)->token_type), SYNTAX_ERROR);
+			else if (status2 == SYNTAX_ERROR)
+				return (SYNTAX_ERROR);
+		}
+		status = try_pipe_or_logic_token(current_cmd, lex_current, buffer);
+	}
 	return (status);
 }
 
@@ -78,7 +94,9 @@ static int	try_word_token(t_command	**current_cmd, t_lexer	**lex_current, t_buff
 {
 	static int	i;
 	t_lexer		*tmp;
+	int			status;
 
+	status = SUCCESS;
 	(void)buffer;
 	if (*lex_current == NULL)
 		return (EXIT);
@@ -95,8 +113,20 @@ static int	try_word_token(t_command	**current_cmd, t_lexer	**lex_current, t_buff
 				break ;
 			i++;
 		}
+		// int	status2;
+
+		// status2 = PARENTHESIS_END;
+		// while (status2 == PARENTHESIS_END)
+		// {
+		// 	status2 = try_parenthesis(current_cmd, lex_current, buffer);
+		// 	if (status2 == PARENTHESIS_BEGIN)
+		// 		return (buffer->exit_status = SYNTAX_ERROR, error_message(SYNTAX_ERROR, (*lex_current)->token_type), SYNTAX_ERROR);
+		// 	else if (status2 == SYNTAX_ERROR)
+		// 		return (SYNTAX_ERROR);
+		// }
+		// status = try_pipe_or_logic_token(current_cmd, lex_current, buffer);
 	}
-	return (SUCCESS);
+	return (status);
 }
 // printf("hello2\n");
 // if ((*current_cmd)->arguments == NULL)
@@ -121,26 +151,30 @@ static int	try_parenthesis(t_command	**current_cmd, t_lexer	**lex_current, t_buf
 	if ((*lex_current)->token_type == PARENTHESIS_BEGIN)
 	{
 		buffer->cmd_group_logic_status = PARENTHESIS_BEGIN;
+		buffer->cmd_group_begin_cnt++;
 		(*lex_current) = (*lex_current)->next;
+		return (PARENTHESIS_BEGIN);
 	}
 	else if ((*lex_current)->token_type == PARENTHESIS_END)
 	{
-		if (buffer->starting_cmd_of_groups_index == -1)
-			return (buffer->exit_status = SYNTAX_ERROR, error_message(SYNTAX_ERROR, NEW_LINE), SYNTAX_ERROR);
+		printf("cnt %d - 1\n", buffer->cmd_group_begin_cnt);
+		printf("index %d\n", buffer->starting_cmd_of_groups_index);
+		if (buffer->starting_cmd_of_groups_index == -1 || buffer->cmd_group_begin_cnt == 0)
+			return (buffer->exit_status = SYNTAX_ERROR, error_message(SYNTAX_ERROR, (*lex_current)->token_type), SYNTAX_ERROR);
 		buffer->cmd_group_logic_status = PARENTHESIS_END;
 		(*lex_current) = (*lex_current)->next;
-		// printf("index %d %p\n", buffer->starting_cmd_of_groups_index, buffer->starting_cmd_of_group_ptr_array[buffer->starting_cmd_of_groups_index]);
 		buffer->starting_cmd_of_group_ptr_array[buffer->starting_cmd_of_groups_index]->parenthesis_status = CLOSED;
+		buffer->cmd_group_begin_cnt--;
 		buffer->starting_cmd_of_groups_index--;
+		return (PARENTHESIS_END);
 	}
 	else
-		buffer->cmd_group_logic_status = NONE;
-	return (SUCCESS);
+		return (NONE);
 }
-
+//buffer->cmd_group_logic_status = NONE, 
 static int	check_final_parenthesis(t_command	**current_cmd, t_lexer	**lex_current, t_buffer *buffer)
 {
-	if (buffer->starting_cmd_of_groups_index != -1)
+	if (buffer->starting_cmd_of_groups_index != -1 || buffer->cmd_group_begin_cnt > 1)
 		return (buffer->exit_status = SYNTAX_ERROR, error_message(SYNTAX_ERROR, NEW_LINE), SYNTAX_ERROR);
 	return (SUCCESS);
 }
@@ -152,7 +186,8 @@ void	increase_lenght_previous_groups(t_buffer *buffer)
 	i = 0;
 	while (buffer->starting_cmd_of_group_ptr_array[i] != NULL)
 	{
-		buffer->starting_cmd_of_group_ptr_array[i]->cmd_group_len++;
+		if (buffer->starting_cmd_of_group_ptr_array[i]->parenthesis_status == OPEN)
+			buffer->starting_cmd_of_group_ptr_array[i]->cmd_group_len++;
 		i++;
 	}
 }
@@ -181,9 +216,19 @@ static int	try_pipe_or_logic_token(t_command	**current_cmd, t_lexer	**lex_curren
 		// (*current_cmd)->logic_type = (*lex_current)->token_type;
 		(*current_cmd) = (*current_cmd)->next;
 		(*lex_current) = (*lex_current)->next;
-		try_parenthesis(current_cmd, lex_current, buffer);
-		increase_lenght_previous_groups(buffer);
+		int	status;
+
+		status = PARENTHESIS_BEGIN;
+		while (status == PARENTHESIS_BEGIN)
+		{
+			status = try_parenthesis(current_cmd, lex_current, buffer);
+			if (status == PARENTHESIS_END)
+				return (buffer->exit_status = SYNTAX_ERROR, error_message(SYNTAX_ERROR, (*lex_current)->token_type), SYNTAX_ERROR);
+			else if (status == SYNTAX_ERROR)
+				return (SYNTAX_ERROR);
+		}
 		// if (buffer->cmd_group_logic_status == PARENTHESIS_BEGIN)
+		increase_lenght_previous_groups(buffer);
 		try_add_cmd_to_ptr_array(*current_cmd, buffer);
 		// else if (buffer->cmd_group_logic_status == PARENTHESIS_END)
 		// 	return (error_message(SYNTAX_ERROR, (*lex_current)->token_type), SYNTAX_ERROR);
@@ -213,6 +258,7 @@ void	init_cmd_group_logic(t_buffer *buffer)
 	buffer->starting_cmd_of_group_ptr_array[0] = NULL;
 	buffer->cmd_group_logic_status = NONE;
 	buffer->starting_cmd_of_groups_index = -1;
+	buffer->cmd_group_begin_cnt = 0;
 }
 
 void	init_cmd_array(int	len, t_buffer *buffer)
@@ -255,7 +301,7 @@ void	update_cmd_array(t_buffer *buffer, t_command	*current_cmd)
 		ft_memcpy((void *)buffer->starting_cmd_of_group_ptr_array, (void *)tmp_ptr_arr, sizeof(t_command *) * len);
 		buffer->starting_cmd_of_group_ptr_array[len + SPACE_FOR_NEW_CMD] = NULL;
 	}
-	tmp_ptr_arr[len] = NULL;
+	free(tmp_ptr_arr);
 	buffer->starting_cmd_of_group_ptr_array[buffer->starting_cmd_of_groups_index] = current_cmd;
 }
 
@@ -304,13 +350,13 @@ void	parser(t_command **command_lst, t_lexer	**lex_lst, t_buffer *buffer)
 	init_cmd_group_logic(buffer);
 	*command_lst = cmd_lstnew(NULL, NONE);
 	current_cmd = *command_lst;
-	if (try_parenthesis(&current_cmd, &lex_current, buffer) != SUCCESS)
+	if (try_parenthesis(&current_cmd, &lex_current, buffer) == SYNTAX_ERROR)
 		return;
 	if (buffer->cmd_group_logic_status == PARENTHESIS_BEGIN)
 		try_add_cmd_to_ptr_array(current_cmd, buffer);
 	while (lex_current != NULL)
 	{
-		if (try_in_out_token(&current_cmd, &lex_current, buffer) > SUCCESS)
+		if (try_in_out_token(&current_cmd, &lex_current, buffer) == SYNTAX_ERROR)
 			return;
 		/*
 		if ("(")
@@ -330,9 +376,9 @@ void	parser(t_command **command_lst, t_lexer	**lex_lst, t_buffer *buffer)
 			// static starting_cmd_i == -1;
 		}
 		*/
-		if (try_parenthesis(&current_cmd, &lex_current, buffer) > SUCCESS)
+		if (try_parenthesis(&current_cmd, &lex_current, buffer) == SYNTAX_ERROR)
 			return;
-		if (try_word_token(&current_cmd, &lex_current, buffer) > SUCCESS)
+		if (try_word_token(&current_cmd, &lex_current, buffer) == SYNTAX_ERROR)
 			return;
 		if (try_pipe_or_logic_token(&current_cmd, &lex_current, buffer) > SUCCESS)
 			return;

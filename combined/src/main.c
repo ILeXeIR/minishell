@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/01 19:15:59 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/04/12 16:42:30 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/12 19:43:18 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -48,6 +48,11 @@ void	clean_and_exit(t_exit_code code, t_buffer *buffer)
 		free_env_list(buffer);
 	free_cmd_list(buffer);
 	free_lex_ptrs(buffer);
+	if (buffer->starting_cmd_of_group_ptr_array != NULL)
+	{
+		free(buffer->starting_cmd_of_group_ptr_array);
+		buffer->starting_cmd_of_group_ptr_array = NULL;
+	}
 	buffer->lexer_list = NULL;
 	if (buffer->std_in != -1 && code != NOT_EXIT)
 		close(buffer->std_in);
@@ -76,6 +81,7 @@ void	init_buffer(t_buffer *buffer)
 	buffer->exit_status = 0;
 	buffer->exit_status_saved = 0;
 	buffer->envp = NULL;
+	buffer->starting_cmd_of_group_ptr_array = NULL;
 	buffer->is_child = FALSE;
 	if (buffer->std_in == -1 || buffer->std_out == -1)
 		clean_and_exit(FUNC_ERROR, buffer);
@@ -134,6 +140,7 @@ void	loop(t_buffer *buffer)
 		lexer(line, buffer);
 		print_lex(buffer->lexer_list);
 		parser(&buffer->cmd_list, &buffer->lexer_list, buffer);
+		printf("index = %d, cnt = %d\n", buffer->starting_cmd_of_groups_index, buffer->cmd_group_begin_cnt);
 		print_cmd_lst(buffer->cmd_list);
 		// test_operators(buffer->cmd_list);
 		if (buffer->exit_status != SYNTAX_ERROR)

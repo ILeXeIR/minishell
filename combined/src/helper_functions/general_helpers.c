@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/16 09:53:09 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/12 16:59:26 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/12 18:09:06 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -38,6 +38,10 @@ void	error_message(int error_type, int type)
 		message = ft_strdup("'");
 	else if (type == DOUBLE_QUOTE)
 		message = ft_strdup("\"");
+	else if (type == PARENTHESIS_BEGIN)
+		message = ft_strdup("(");
+	else if (type == PARENTHESIS_END)
+		message = ft_strdup(")");
 	if (message != NULL)
 	{
 		printf("minishell: syntax error near '%s'\n", message);
