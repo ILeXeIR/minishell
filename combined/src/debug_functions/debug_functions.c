@@ -40,7 +40,23 @@ void	print_cmd_lst(t_command	*cmd_lst)
 			dprintf(2, "}");
 			current_in = current_in->next;
 		}
-		dprintf(2, "]\tbuiltin=[%p]\n", current_cmd->builtin);
+		dprintf(2, "]\tPRE_OPERATOR_TYPE=[");
+		if (current_cmd->operator == AND)
+			dprintf(2, "AND");
+		else if (current_cmd->operator == OR)
+			dprintf(2, "OR");
+		else if (current_cmd->operator == PIPE)
+			dprintf(2, "PIPE");
+		else
+			dprintf(2, "NONE");
+		dprintf(2, "]\tLENGHT_OF_CMD_GROUP=[%d]", current_cmd->cmd_group_len);
+		if (current_cmd->parenthesis_status == OPEN)
+			dprintf(2, "\tPARENTHESIS_STATUS= OPEN");
+		else if (current_cmd->parenthesis_status == CLOSED)
+			dprintf(2, "\tPARENTHESIS_STATUS= CLOSED");
+		else
+			dprintf(2, "\tPARENTHESIS_STATUS= NONE");
+		dprintf(2, "\tbuiltin=[%p]\n", current_cmd->builtin);
 		current_cmd = current_cmd->next;
 	}
 }
@@ -61,6 +77,14 @@ void	print_lex(t_lexer	*lex_lst)
 			dprintf(2, "<OUT>");
 		else if (lex_current->token_type == HEREDOC)
 			dprintf(2, "<HEREDOC>");
+		else if (lex_current->token_type == AND)
+			dprintf(2, "<AND>");
+		else if (lex_current->token_type == OR)
+			dprintf(2, "<OR>");
+		else if (lex_current->token_type == PARENTHESIS_BEGIN)
+			dprintf(2, "< ( >");
+		else if (lex_current->token_type == PARENTHESIS_END)
+			dprintf(2, "< ) >");
 		else if (lex_current->token_type == APPEND)
 			dprintf(2, "<APPEND>");
 		else

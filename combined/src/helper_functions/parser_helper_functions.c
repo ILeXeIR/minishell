@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   parser_helper_functions.c                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/10 12:20:06 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/10 19:25:16 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/12 10:07:11 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -47,6 +47,8 @@ t_command	*cmd_lstnew(char **args, int token)
 	rtn->out_lst = NULL;
 	rtn->arg_lst = NULL;
 	rtn->next = NULL;
+	rtn->parenthesis_status = NO_PARE;
+	rtn->cmd_group_len = 0;
 	return (rtn);
 }
 

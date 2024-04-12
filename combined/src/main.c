@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        ::::::::            */
-/*   main.c                                             :+:    :+:            */
-/*                                                     +:+                    */
-/*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
-/*                                                   +#+                      */
-/*   Created: 2024/02/01 19:15:59 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/04/09 19:39:57 by alpetukh      ########   odam.nl         */
+/*                                                        :::      ::::::::   */
+/*   main.c                                             :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2024/02/01 19:15:59 by alpetukh          #+#    #+#             */
+/*   Updated: 2024/04/12 13:46:54 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -61,7 +61,6 @@ void	clean_and_exit(t_exit_code code, t_buffer *buffer)
 	else if (code == EXIT_BUILTIN)
 		exit(buffer->exit_status);
 }
-
 
 void	init_buffer(t_buffer *buffer)
 {
@@ -120,7 +119,8 @@ void	loop(t_buffer *buffer)
 		lexer(line, buffer);
 		// print_lex(buffer->lexer_list);
 		parser(&buffer->cmd_list, &buffer->lexer_list, buffer);
-		// print_cmd_lst(buffer->cmd_list);
+		// printf("cmd_group_logic_status = %d\n", buffer->cmd_group_logic_status);
+		print_cmd_lst(buffer->cmd_list);
 		if (buffer->exit_status != SYNTAX_ERROR)
 			executor(buffer);
 		buffer->exit_status_saved = buffer->exit_status;

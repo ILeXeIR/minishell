@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        ::::::::            */
-/*   executor.c                                         :+:    :+:            */
-/*                                                     +:+                    */
-/*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
-/*                                                   +#+                      */
-/*   Created: 2024/02/16 16:21:13 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/04/10 17:56:53 by alpetukh      ########   odam.nl         */
+/*                                                        :::      ::::::::   */
+/*   executor.c                                         :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2024/02/16 16:21:13 by alpetukh          #+#    #+#             */
+/*   Updated: 2024/04/12 13:59:46 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -45,11 +45,11 @@ int	check_infile(t_lexer *lexer)
 	return (1);
 }
 
-int	set_input(t_lexer *lexer_in, t_buffer *buffer)
+int	set_input(t_lexer *lexer_in, t_buffer *buffer, t_command	*cmd)
 {
 	int	flag;
 
-	if (lexer_in == NULL && buffer->pipefd_in > 0)
+	if (lexer_in == NULL && buffer->pipefd_in > 0 && cmd->operator == PIPE)
 		replace_std_fd(buffer->pipefd_in, STDIN_FILENO, buffer);
 	if (buffer->pipefd_in > 0)
 		close(buffer->pipefd_in);
@@ -97,11 +97,11 @@ int	open_outfile(t_lexer *lexer, t_buffer *buffer)
 	return (0);
 }
 
-int	set_output(t_lexer *lexer_out, t_buffer *buffer, int fd_out)
+int	set_output(t_lexer *lexer_out, t_buffer *buffer, int fd_out, t_command	*cmd)
 {
 	int		flag;
 
-	if (lexer_out == NULL && fd_out > 1)
+	if (lexer_out == NULL && fd_out > 1  && cmd->operator == PIPE)
 		replace_std_fd(fd_out, STDOUT_FILENO, buffer);
 	else if (fd_out > 1)
 		close(fd_out);
@@ -295,7 +295,7 @@ void	executor(t_buffer *buffer)
 	{
 		pid = 0;
 		buffer->exit_status = 0;
-		buffer->exit_status = set_input(cmd->in_lst, buffer);
+		buffer->exit_status = set_input(cmd->in_lst, buffer, cmd);
 		if (cmd->next != NULL)
 		{
 			pipe(pipefd);
@@ -304,7 +304,7 @@ void	executor(t_buffer *buffer)
 		else
 			pipefd[1] = 1;
 		if (buffer->exit_status == 0)
-			buffer->exit_status = set_output(cmd->out_lst, buffer, pipefd[1]);
+			buffer->exit_status = set_output(cmd->out_lst, buffer, pipefd[1], cmd);
 		else if (pipefd[1] != 1)
 			replace_std_fd(pipefd[1], STDOUT_FILENO, buffer);
 		if (buffer->exit_status == 0 && cmd->arg_lst != NULL)

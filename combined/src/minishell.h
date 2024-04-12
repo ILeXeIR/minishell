@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   minishell.h                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/01 19:36:19 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/04/10 19:17:49 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/12 12:10:21 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -109,6 +109,16 @@ typedef enum e_sig_mode
 	HEREDOC_CHILD
 }	t_sig_mode;
 
+typedef enum e_parenthesis
+{
+	NO_PARE,
+	FOUND_PARE,
+	OPEN,
+	CLOSED,
+	SPACE_FOR_NEW_CMD = 1,
+	SPACE_FOR_NULL_TERM = 1
+} t_parenthesis;
+
 typedef struct s_quotes_part
 {
 	t_strpart_type			type;
@@ -139,7 +149,8 @@ typedef struct s_command
 	struct s_command	*next;
 	void				(*builtin)();
 	t_token_type		operator;
-	int					parenthesis_len;
+	int					cmd_group_len;
+	int					parenthesis_status;
 }	t_command;
 
 typedef struct s_buffer
@@ -151,10 +162,13 @@ typedef struct s_buffer
 	int					std_in;
 	int					std_out;
 	int					pipefd_in;
-	int					exit_status; // $?
+	int					exit_status;
 	int					exit_status_saved;
 	char				*err_msg;
-	t_lexer				**lex_ptrs; // Is it nessesary?
+	t_lexer				**lex_ptrs;
+	t_command			**starting_cmd_of_group_ptr_array;
+	int					cmd_group_logic_status;
+	int					starting_cmd_of_groups_index;
 	char				**envp;
 	int					is_pipe; // Need it for "exit, cd, export, unset" builtins
 	int					is_child; // Need it to delete heredoc files only in parent
