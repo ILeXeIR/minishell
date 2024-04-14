@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/10 16:01:42 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/14 09:57:13 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/14 10:33:19 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -316,8 +316,7 @@ static int	try_pipe_or_logic_token(t_command	**current_cmd, t_lexer	**lex_curren
 		{
 			return (buffer->exit_status = SYNTAX_ERROR, check_cmd_position(current_cmd, buffer), error_message(SYNTAX_ERROR, (*lex_current)->token_type), SYNTAX_ERROR);
 		}
-		(*current_cmd)->next = cmd_lstnew(NULL, (*lex_current)->token_type);
-		// (*current_cmd)->logic_type = (*lex_current)->token_type;
+		(*current_cmd)->next = cmd_lstnew(NULL, (*lex_current)->token_type, buffer);
 		(*current_cmd) = (*current_cmd)->next;
 		(*lex_current) = (*lex_current)->next;
 		if (try_beginning_group(current_cmd, lex_current, buffer) == SYNTAX_ERROR)
@@ -469,7 +468,7 @@ void	parser(t_command **command_lst, t_lexer	**lex_lst, t_buffer *buffer)
 
 	lex_current = *lex_lst;
 	init_cmd_group_logic(buffer);
-	*command_lst = cmd_lstnew(NULL, NONE);
+	*command_lst = cmd_lstnew(NULL, NONE, buffer);
 	current_cmd = *command_lst;
 	if (try_beginning_group(&current_cmd, &lex_current, buffer) == SYNTAX_ERROR)
 		return ;

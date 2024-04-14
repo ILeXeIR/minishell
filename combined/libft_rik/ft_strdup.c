@@ -18,9 +18,15 @@ char	*ft_strdup(const char *s)
 	char	*new_str;
 	char	*str;
 
+	// if (s == NULL)
+	// 	return ("");
 	str = (char *)s;
 	len = ft_strlen(str);
+	if (len == 0)
+		return ("");
 	new_str = (char *)malloc(sizeof(char) * len + 1);
+	if (!new_str)
+		return (NULL);
 	ft_strcpy(new_str, str);
 	return (new_str);
 }

@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/01 19:15:59 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/04/13 19:47:31 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/14 10:29:25 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -44,8 +44,8 @@ void	clean_and_exit(t_exit_code code, t_buffer *buffer)
 {
 	if (code > 0)
 		print_error(code, buffer->err_msg);
-	if (code != NOT_EXIT)
-		free_env_list(buffer);
+	// if (code != NOT_EXIT)
+	// 	free_env_list(buffer);
 	free_cmd_list(buffer);
 	free_lex_ptrs(buffer);
 	if (buffer->starting_cmd_of_group_ptr_array != NULL)

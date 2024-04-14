@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/18 12:31:08 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/12 09:23:19 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/14 10:18:53 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,11 +16,12 @@
 /*
 	how to handle quotes?
 */
-int	try_quotes_str(char *line, int	*i, t_quotes_part	**str_part_lst)
+int	try_quotes_str(char *line, int	*i, t_quotes_part	**str_part_lst, t_buffer *buffer)
 {
-	int	begin_quote;
-	int	start;
-	int	len;
+	int		begin_quote;
+	int		start;
+	int		len;
+	char	*new_str;
 
 	begin_quote = line[*i];
 	(*i)++;
@@ -28,24 +29,31 @@ int	try_quotes_str(char *line, int	*i, t_quotes_part	**str_part_lst)
 	while (line[*i] != begin_quote)
 	{
 		if (line[*i] == '\0')
-			return (error_message(SYNTAX_ERROR, begin_quote), SYNTAX_ERROR);
+		{
+			new_str = ft_substr(line, (start - 1), (*i) - (start - 1));
+			if (!new_str)
+				clean_and_exit(MALLOC_ERROR, buffer);
+			strpart_lstadd_back(str_part_lst, strpart_lstnew(new_str, NOQUOTES, buffer));
+			return (SUCCESS);
+		}
 		(*i)++;
 	}
 	len = (*i) - start;
 	(*i)++;
 	if (len == 0)
 		return (SUCCESS);
-	strpart_lstadd_back(str_part_lst, strpart_lstnew(ft_substr(line, start, len), begin_quote));
+	new_str = ft_substr(line, start, len);
+	if (!new_str)
+		clean_and_exit(MALLOC_ERROR, buffer);
+	strpart_lstadd_back(str_part_lst, strpart_lstnew(new_str, begin_quote, buffer));
 	return (SUCCESS);
 }
 
-/**
- * not handling single &
-*/
-int	try_noquotes_str(char *line, int *i, t_quotes_part **str_part_lst)
+int	try_noquotes_str(char *line, int *i, t_quotes_part **str_part_lst, t_buffer *buffer)
 {
-	int	start;
-	int	len;
+	int		start;
+	int		len;
+	char	*new_str;
 
 	start = *i;
 	while (ft_strchr(" <>|&()", line[*i]) == NULL && !(line[*i] == SINGLE_QUOTE || line[*i] == DOUBLE_QUOTE) && line[*i] != '\0' && ft_strncmp(&line[*i], "&&", 2) != 0)
@@ -53,7 +61,13 @@ int	try_noquotes_str(char *line, int *i, t_quotes_part **str_part_lst)
 	len = *i - start;
 	// printf("line %s, i %d, start %d, len %d\n", line, *i, start, len);
 	if (len != 0)
-		strpart_lstadd_back(str_part_lst, strpart_lstnew(ft_substr(line, start, len), NOQUOTES));
+	{
+		new_str = ft_substr(line, start, len);
+		// if (!new_str)
+		// 	clean_and_exit(MALLOC_ERROR, buffer);
+		// printf("new %s\n", new_str);
+		strpart_lstadd_back(str_part_lst, strpart_lstnew(new_str, NOQUOTES, buffer));
+	}
 	return (SUCCESS);
 }
 
@@ -81,7 +95,7 @@ char	*join_strparts(t_quotes_part *str_part_lst, t_buffer *buffer)
 	str_len = strpart_strlen(str_part_lst);
 	total_str = malloc(sizeof(char) * str_len);
 	if (!total_str)
-		clean_and_exit(ALLOCFAIL, buffer);
+		clean_and_exit(MALLOC_ERROR, buffer);
 	total_str[0] = '\0';
 	cur_str_part = str_part_lst;
 	while (cur_str_part != NULL)
