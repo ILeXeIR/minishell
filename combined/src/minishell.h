@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   minishell.h                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/01 19:36:19 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/04/12 17:17:22 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/13 11:39:19 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -69,12 +69,12 @@ typedef enum e_token_type
 	NONE = 5,
 	HEREDOC_RESOLVED = 8,
 	WORD = 99,
-	NEW_LINE = 10,
 	AND_OPERATOR = 6,
 	OR_OPERATOR = 7,
 	NO_OPERATOR = 8,
 	PARENTHESIS_BEGIN = 9,
-	PARENTHESIS_END = 10
+	PARENTHESIS_END = 10,
+	NEW_LINE = 11
 }	t_token_type;
 
 typedef enum e_exit_code
@@ -144,6 +144,7 @@ typedef struct s_command
 	void				(*builtin)();
 	t_token_type		operator;
 	int					cmd_group_len;
+	int					parenthesis_cnt_personal;
 	int					parenthesis_status;
 }	t_command;
 
@@ -162,7 +163,7 @@ typedef struct s_buffer
 	t_lexer				**lex_ptrs;
 	t_command			**starting_cmd_of_group_ptr_array;
 	int					cmd_group_logic_status;
-	int					cmd_group_begin_cnt;
+	int					cmd_group_temporary_cnt;
 	int					starting_cmd_of_groups_index;
 	char				**envp;
 	int					is_pipe; // Need it for "exit, cd, export, unset" builtins
@@ -230,6 +231,7 @@ t_quotes_part	*strpart_lstnew(char *str, int quote_type);
 void	try_expander(t_quotes_part **str_part_lst, t_buffer *buffer);
 
 void	parser(t_command **command_lst, t_lexer **lex_lst, t_buffer *buffer);
+int		check_group_cnts(t_buffer *buffer, t_lexer **lex_current);
 
 void		lexnode_to_redir_lst(t_lexer **redir_lst, t_lexer **lex_current);
 t_command	*cmd_lstnew(char **args, int token);

@@ -3,14 +3,16 @@
 /*                                                        :::      ::::::::   */
 /*   general_helpers.c                                  :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/16 09:53:09 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/12 18:09:06 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/13 10:32:53 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../minishell.h"
+
+
 
 void	error_message(int error_type, int type)
 {
@@ -42,6 +44,8 @@ void	error_message(int error_type, int type)
 		message = ft_strdup("(");
 	else if (type == PARENTHESIS_END)
 		message = ft_strdup(")");
+
+
 	if (message != NULL)
 	{
 		printf("minishell: syntax error near '%s'\n", message);

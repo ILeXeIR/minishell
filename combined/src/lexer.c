@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   lexer.c                                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/08 15:13:48 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/12 16:49:25 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/14 09:57:44 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,6 +34,8 @@ static void	try_word(int *start, char *line, int	*i, t_buffer *buffer)
 	str_part_lst = NULL;
 	while (line[*i] != '\0')
 	{
+		if (ft_strchr(" <>|&()", line[*i]) != NULL || ft_strncmp(&line[*i], "&&", 2) == 0)
+			break ;
 		if (line[*i] == SINGLE_QUOTE || line[*i] == DOUBLE_QUOTE)
 			buffer->exit_status = try_quotes_str(line, i, &str_part_lst);
 		else
@@ -47,6 +49,7 @@ static void	try_word(int *start, char *line, int	*i, t_buffer *buffer)
 		total_str = join_strparts(str_part_lst, buffer);
 		if (!total_str)
 			return ;
+			// printf("gotcha\n");
 		if (scan_and_try_wildcard(total_str, buffer) != MATCHING)
 			lex_lstadd_back(&buffer->lexer_list, lex_lstnew(ft_strdup(total_str), WORD));
 		clear_part_lst(str_part_lst);
@@ -78,13 +81,13 @@ static void	try_tokens(char *line, int	*i, t_buffer *buffer)
 	else if (line[*i] == '(')
 	{
 		lex_lstadd_back(&buffer->lexer_list, lex_lstnew(NULL, PARENTHESIS_BEGIN));
-		// printf("yes\n");
+		// printf("found (\n");
 		(*i)++;
 	}
 	else if (line[*i] == ')')
 	{
 		lex_lstadd_back(&buffer->lexer_list, lex_lstnew(NULL, PARENTHESIS_END));
-		// printf("yes\n");
+		// printf("found )\n");
 		(*i)++;
 	}
 	else if (ft_strncmp(&line[*i], "||", 2) == 0)
@@ -126,7 +129,7 @@ int	lexer(char *line, t_buffer *buffer)
 	while (i <= len)
 	{
 		start = i;
-		try_tokens(line, &i, buffer);
+		// try_tokens(line, &i, buffer);
 		try_word(&start, line, &i, buffer);
 		try_tokens(line, &i, buffer);
 		if (i == start)

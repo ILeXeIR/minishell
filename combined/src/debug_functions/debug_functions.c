@@ -104,3 +104,29 @@ void print_lex_ptrs(t_lexer **lex_arr)
 		i++;
 	}
 }
+
+void check_cmd_position(t_command	**cmd_current, t_buffer *buffer)
+{
+	int j = 0;
+	t_command *cmd_curry;
+
+	// if (cmd_current == NULL)
+	// {
+	// 	printf("at position 0\t");
+	// 	return ;
+	// }
+	// else if (*cmd_current == NULL)
+	// {
+	// 	printf("at position 0\t");
+	// 	return ;
+	// }
+	cmd_curry = buffer->cmd_list;
+	while (cmd_curry != *cmd_current && cmd_curry != NULL)
+	{
+		j++;
+		cmd_curry = cmd_curry->next;
+		// if (cmd_curry->arg_lst->word != NULL)
+			// printf(" word: %s \n", cmd_curry->arg_lst->word);
+	}
+	// printf("at position %d\t", j);
+}
