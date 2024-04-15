@@ -3,6 +3,7 @@ OBJDIR = obj/
 SRCDIR = src/
 HELPERDIR = helper_functions/
 DEBUGDIR = debug_functions/
+ENV_DIR = environment/
 
 COLOUR_GREEN=\033[0;32m
 COLOUR_END=\033[0m
@@ -29,10 +30,17 @@ HELPERSRC = $(addprefix $(SRCDIR), $(addprefix $(HELPERDIR), \
 	strpart_helpers.c))
 DEBUGSRC = $(addprefix $(SRCDIR), $(addprefix $(DEBUGDIR), \
 	debug_functions.c))
+ENV_SRC = $(addprefix $(SRCDIR), $(addprefix $(ENV_DIR), \
+	env_create_and_change.c \
+	env_delete_and_free.c \
+	env_get.c \
+	init_environment.c \
+	shlvl.c))
 
 OBJ = $(addprefix $(OBJDIR), $(notdir $(SRC:.c=.o)))
 HELPEROBJ = $(addprefix $(OBJDIR), $(notdir $(HELPERSRC:.c=.o)))
 DEBUGOBJ = $(addprefix $(OBJDIR), $(notdir $(DEBUGSRC:.c=.o)))
+ENV_OBJ = $(addprefix $(OBJDIR), $(notdir $(ENV_SRC:.c=.o)))
 
 NAME = minishell
 
@@ -52,9 +60,10 @@ $(OBJDIR):
 	else mkdir $(OBJDIR); \
 	fi
 
-$(NAME): $(HELPEROBJ) $(DEBUGOBJ) $(d) $(OBJ)
+$(NAME): $(HELPEROBJ) $(DEBUGOBJ) $(ENV_OBJ) $(OBJ)
 	make -C $(LIBFTLIB)
-	cc $(OBJ) $(HELPEROBJ) $(DEBUGOBJ) $(LIBFTA) -lreadline $(FLAGS) -o $(NAME)
+	cc $(OBJ) $(HELPEROBJ) $(DEBUGOBJ) $(ENV_OBJ) $(LIBFTA) \
+		-lreadline $(FLAGS) -o $(NAME)
 
 $(OBJ): $(OBJDIR)%.o: $(SRCDIR)%.c
 		cc $(FLAGS) -c $< -o $@
@@ -62,9 +71,11 @@ $(HELPEROBJ): $(OBJDIR)%.o: $(SRCDIR)$(HELPERDIR)%.c
 		cc $(FLAGS) -c $< -o $@
 $(DEBUGOBJ): $(OBJDIR)%.o: $(SRCDIR)$(DEBUGDIR)%.c
 		cc $(FLAGS) -c $< -o $@
+$(ENV_OBJ): $(OBJDIR)%.o: $(SRCDIR)$(ENV_DIR)%.c
+		cc $(FLAGS) -c $< -o $@
 
 clean:
-	rm -f $(OBJ) $(HELPEROBJ) $(DEBUGOBJ)
+	rm -f $(OBJ) $(HELPEROBJ) $(DEBUGOBJ) $(ENV_OBJ)
 	if test -d $(OBJDIR); then echo $(OBJDIR) exists; fi
 
 

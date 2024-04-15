@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   minishell.h                                        :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2024/02/01 19:36:19 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/04/15 16:36:05 by rikverhoeve      ###   ########.fr       */
+/*                                                        ::::::::            */
+/*   minishell.h                                        :+:    :+:            */
+/*                                                     +:+                    */
+/*   By: rikverhoeven <rikverhoeven@student.42.f      +#+                     */
+/*                                                   +#+                      */
+/*   Created: 2024/02/01 19:36:19 by alpetukh      #+#    #+#                 */
+/*   Updated: 2024/04/15 19:33:22 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -113,14 +113,14 @@ typedef enum e_parenthesis
 	SPACE_FOR_NULL_TERM = 1,
 	NONE_DECREMENTED = 0,
 	DECREMENTED = 1
-} t_parenthesis;
+}	t_parenthesis;
 
 typedef struct s_insert_expand_tools
 {
-	int len;
-	int start;
-	int i;
-} t_insert_expand_tools;
+	int	len;
+	int	start;
+	int	i;
+}	t_insert_expand_tools;
 
 typedef struct s_quotes_part
 {
@@ -177,8 +177,8 @@ typedef struct s_buffer
 	int					cmd_group_temporary_cnt;
 	int					starting_cmd_of_groups_index;
 	char				**envp;
-	int					is_pipe; // Need it for "exit, cd, export, unset" builtins
-	int					is_child; // Need it to delete heredoc files only in parent
+	int					is_pipe;
+	int					is_child;
 	struct sigaction	ctrl_c;
 	struct sigaction	ctrl_back_slash;
 }	t_buffer;
@@ -197,19 +197,30 @@ void	b_echo(t_buffer *buffer, t_lexer *arg_lst);
 void	b_unset(t_buffer *buffer, t_lexer *arg_lst);
 void	b_export(t_buffer *buffer, t_lexer *arg_lst);
 
+// environment/env_create_and_change.c
 t_env	*add_new_env(t_buffer *buffer, char *key, char *value, char *env_str);
-t_env	*get_env(t_env *env_lst, char *key);
-char	*get_env_value(t_env *env_lst, char *key, char *default_str);
+t_env	*create_env(t_buffer *buffer, char *key, char *value);
 void	set_env_value_dup(t_env	*env, char *value, t_buffer *buffer);
 int		set_env(t_buffer *buffer, char *key, char *value, char *env_str);
+
+// environment/env_delete_and_free.c
 void	free_env_list(t_buffer *buffer);
 void	free_env_value(t_env *env);
-void	clone_environment(char *envp[], t_buffer *buffer);
 t_bool	delete_env(t_buffer *buffer, char *key);
-void	get_envp_array(t_buffer *buffer);
+
+// environment/env_get.c
+t_env	*get_env(t_env *env_lst, char *key);
+char	*get_env_value(t_env *env_lst, char *key, char *default_str);
+int		get_envp_index(char **envp, char *str);
 int		get_key_value(char *env_str, char **key, char **value);
-void	get_envp_array(t_buffer *buffer);
 char	*get_home_path(t_buffer *buffer);
+
+// environment/init_environment.c
+void	clone_environment(char *envp[], t_buffer *buffer);
+void	get_envp_array(t_buffer *buffer);
+
+// environment/shlvl.c
+void	env_shlvl_init(t_buffer *buffer);
 void	env_shlvl_set(t_buffer *buffer, char *new_value);
 void	env_shlvl_export(t_buffer *buffer, char *str);
 
