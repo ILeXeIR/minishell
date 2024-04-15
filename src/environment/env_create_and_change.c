@@ -6,7 +6,7 @@
 /*   By: alpetukh <alpetukh@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/04/15 19:12:16 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/04/15 19:16:54 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/04/15 20:06:27 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -67,7 +67,7 @@ void	set_env_value_dup(t_env	*env, char *value, t_buffer *buffer)
 	ft_strlcpy(env->string + len_key + 1, env->value, len_value + 1);
 }
 
-static int	change_env_value(t_buffer *buffer, t_env *env, char *value, char *env_str)
+static int	change_env(t_buffer *buffer, t_env *env, char *value, char *env_str)
 {
 	int	i;
 
@@ -106,5 +106,5 @@ int	set_env(t_buffer *buffer, char *key, char *value, char *env_str)
 	free(key);
 	if (value == NULL)
 		return (0);
-	return (change_env_value(buffer, env, value, env_str));
+	return (change_env(buffer, env, value, env_str));
 }

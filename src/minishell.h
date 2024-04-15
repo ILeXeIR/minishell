@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f      +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/01 19:36:19 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/04/15 19:33:22 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/04/15 20:32:50 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -189,13 +189,24 @@ void	print_error(int code, char *err_msg);
 void	clean_and_exit(t_exit_code code, t_buffer *buffer);
 void	define_signals(t_buffer *buffer, t_sig_mode mode);
 
-void	b_exit(t_buffer *buffer, t_lexer *arg_lst);
-void	b_env(t_buffer *buffer, t_lexer *arg_lst);
-void	b_pwd(t_buffer *buffer, t_lexer *arg_lst);
+// builtins/b_cd.c
 void	b_cd(t_buffer *buffer, t_lexer *arg_lst);
-void	b_echo(t_buffer *buffer, t_lexer *arg_lst);
-void	b_unset(t_buffer *buffer, t_lexer *arg_lst);
+
+// builtins/b_export.c
 void	b_export(t_buffer *buffer, t_lexer *arg_lst);
+
+// builtins/builtins_others.c
+void	b_echo(t_buffer *buffer, t_lexer *arg_lst);
+void	b_env(t_buffer *buffer, t_lexer *arg_lst);
+void	b_exit(t_buffer *buffer, t_lexer *arg_lst);
+void	b_pwd(t_buffer *buffer, t_lexer *arg_lst);
+void	b_unset(t_buffer *buffer, t_lexer *arg_lst);
+
+// builtins/builtins_utils.c
+int		atoi_exit_code(const char *str);
+void	b_cd_error(t_buffer *buffer);
+void	b_exit_error(t_buffer *buffer, char *arg_str);
+t_bool	is_n_option(char *str);
 
 // environment/env_create_and_change.c
 t_env	*add_new_env(t_buffer *buffer, char *key, char *value, char *env_str);

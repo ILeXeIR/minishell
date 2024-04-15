@@ -4,6 +4,7 @@ SRCDIR = src/
 HELPERDIR = helper_functions/
 DEBUGDIR = debug_functions/
 ENV_DIR = environment/
+BUILTINS_DIR = builtins/
 
 COLOUR_GREEN=\033[0;32m
 COLOUR_END=\033[0m
@@ -11,10 +12,8 @@ COLOUR_END=\033[0m
 SRC = $(addprefix $(SRCDIR), main.c \
 	lexer.c \
 	parser.c \
-	environment.c \
 	executor.c \
 	expander.c \
-	builtins.c \
 	heredoc.c \
 	wildcard.c \
 	expand_env_lexes.c \
@@ -36,11 +35,17 @@ ENV_SRC = $(addprefix $(SRCDIR), $(addprefix $(ENV_DIR), \
 	env_get.c \
 	init_environment.c \
 	shlvl.c))
+BUILTINS_SRC = $(addprefix $(SRCDIR), $(addprefix $(BUILTINS_DIR), \
+	b_cd.c \
+	b_export.c \
+	builtins_others.c \
+	builtins_utils.c))
 
 OBJ = $(addprefix $(OBJDIR), $(notdir $(SRC:.c=.o)))
 HELPEROBJ = $(addprefix $(OBJDIR), $(notdir $(HELPERSRC:.c=.o)))
 DEBUGOBJ = $(addprefix $(OBJDIR), $(notdir $(DEBUGSRC:.c=.o)))
 ENV_OBJ = $(addprefix $(OBJDIR), $(notdir $(ENV_SRC:.c=.o)))
+BUILTINS_OBJ = $(addprefix $(OBJDIR), $(notdir $(BUILTINS_SRC:.c=.o)))
 
 NAME = minishell
 
@@ -57,12 +62,12 @@ LIBFTA = $(LIBFTLIB)libft.a
 
 $(OBJDIR):
 	@if test -d $(OBJDIR); then echo $(OBJDIR) exists; \
-	else mkdir $(OBJDIR); \
-	fi
+		else mkdir $(OBJDIR); \
+		fi
 
-$(NAME): $(HELPEROBJ) $(DEBUGOBJ) $(ENV_OBJ) $(OBJ)
+$(NAME): $(OBJ) $(HELPEROBJ) $(DEBUGOBJ) $(ENV_OBJ) $(BUILTINS_OBJ)
 	make -C $(LIBFTLIB)
-	cc $(OBJ) $(HELPEROBJ) $(DEBUGOBJ) $(ENV_OBJ) $(LIBFTA) \
+	cc $(OBJ) $(HELPEROBJ) $(DEBUGOBJ) $(ENV_OBJ) $(BUILTINS_OBJ) $(LIBFTA) \
 		-lreadline $(FLAGS) -o $(NAME)
 
 $(OBJ): $(OBJDIR)%.o: $(SRCDIR)%.c
@@ -73,9 +78,11 @@ $(DEBUGOBJ): $(OBJDIR)%.o: $(SRCDIR)$(DEBUGDIR)%.c
 		cc $(FLAGS) -c $< -o $@
 $(ENV_OBJ): $(OBJDIR)%.o: $(SRCDIR)$(ENV_DIR)%.c
 		cc $(FLAGS) -c $< -o $@
+$(BUILTINS_OBJ): $(OBJDIR)%.o: $(SRCDIR)$(BUILTINS_DIR)%.c
+		cc $(FLAGS) -c $< -o $@
 
 clean:
-	rm -f $(OBJ) $(HELPEROBJ) $(DEBUGOBJ) $(ENV_OBJ)
+	rm -f $(OBJ) $(HELPEROBJ) $(DEBUGOBJ) $(ENV_OBJ) $(BUILTINS_OBJ)
 	if test -d $(OBJDIR); then echo $(OBJDIR) exists; fi
 
 
