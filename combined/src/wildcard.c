@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/03/21 14:38:41 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/14 11:04:53 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/15 11:54:21 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,6 +25,8 @@ void	determine_current_pattern(char *wildcard_str, t_asterix_pattern *pattern, t
 	int	len;
 	int	i;
 
+	pattern->match_post_asterix = NULL;
+	pattern->match_pre_asterix = NULL;
 	i = 0;
 	if (wildcard_str[i] == '\'')
 	{
@@ -302,7 +304,7 @@ void	clean_up_pattern(t_asterix_pattern *pattern)
 {
 	if (pattern->match_pre_asterix != NULL)
 		free(pattern->match_pre_asterix);
-	if (pattern->match_pre_asterix != NULL)
+	if (pattern->match_post_asterix != NULL)
 		free(pattern->match_post_asterix);
 }
 
