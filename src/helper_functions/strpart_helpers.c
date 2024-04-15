@@ -3,25 +3,26 @@
 /*                                                        :::      ::::::::   */
 /*   strpart_helpers.c                                  :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/16 14:01:33 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/03/05 10:29:21 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/06 12:18:19 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../minishell.h"
 
-t_quotes_part	*strpart_lstnew(char *str, int quote_type)
+t_quotes_part	*strpart_lstnew(char *str, int quote_type, t_buffer *buffer)
 {
 	t_quotes_part	*rtn;
 
 	rtn = (t_quotes_part *)malloc(sizeof(t_quotes_part));
 	if (!rtn)
-		return (NULL);
+		clean_and_exit(MALLOC_ERROR, buffer);
 	rtn->part = str;
 	rtn->type = quote_type;
 	rtn->next = NULL;
+	rtn->shifted_due_to_env_lex_expand = FALSE;
 	return (rtn);
 }
 
@@ -45,4 +46,18 @@ void	strpart_lstadd_back(t_quotes_part **lst, t_quotes_part *new)
 		*lst = new;
 	else
 		strpart_lstlast(*lst)->next = new;
+}
+
+int	strpart_lst_size(t_quotes_part *node)
+{
+	int	i;
+
+	i = 0;
+	while (node != NULL)
+	{
+		// printf("%p->word %s\n ", lex_node, lex_node->word);
+		node = node->next;
+		i++;
+	}
+	return (i);
 }

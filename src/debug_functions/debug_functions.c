@@ -42,7 +42,7 @@ void	print_cmd_lst(t_command	*cmd_lst)
 		}
 		dprintf(2, "]\tPRE_OPERATOR_TYPE=[");
 		if (current_cmd->operator == AND_OPERATOR)
-			dprintf(2, "AND_OPERATOR");
+			dprintf(2, "AND");
 		else if (current_cmd->operator == OR_OPERATOR)
 			dprintf(2, "OR");
 		else if (current_cmd->operator == PIPE)
@@ -78,7 +78,7 @@ void	print_lex(t_lexer	*lex_lst)
 		else if (lex_current->token_type == HEREDOC)
 			dprintf(2, "<HEREDOC>");
 		else if (lex_current->token_type == AND_OPERATOR)
-			dprintf(2, "<AND_OPERATOR>");
+			dprintf(2, "<AND>");
 		else if (lex_current->token_type == OR_OPERATOR)
 			dprintf(2, "<OR>");
 		else if (lex_current->token_type == PARENTHESIS_BEGIN)
@@ -103,4 +103,30 @@ void print_lex_ptrs(t_lexer **lex_arr)
 		dprintf(2, "%p->word %s\n", lex_arr[i], lex_arr[i]->word);
 		i++;
 	}
+}
+
+void check_cmd_position(t_command	**cmd_current, t_buffer *buffer)
+{
+	int j = 0;
+	t_command *cmd_curry;
+
+	// if (cmd_current == NULL)
+	// {
+	// 	printf("at position 0\t");
+	// 	return ;
+	// }
+	// else if (*cmd_current == NULL)
+	// {
+	// 	printf("at position 0\t");
+	// 	return ;
+	// }
+	cmd_curry = buffer->cmd_list;
+	while (cmd_curry != *cmd_current && cmd_curry != NULL)
+	{
+		j++;
+		cmd_curry = cmd_curry->next;
+		// if (cmd_curry->arg_lst->word != NULL)
+			// printf(" word: %s \n", cmd_curry->arg_lst->word);
+	}
+	// printf("at position %d\t", j);
 }

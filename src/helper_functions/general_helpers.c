@@ -1,18 +1,20 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        ::::::::            */
-/*   general_helpers.c                                  :+:    :+:            */
-/*                                                     +:+                    */
-/*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
-/*                                                   +#+                      */
-/*   Created: 2024/02/16 09:53:09 by rikverhoeve   #+#    #+#                 */
-/*   Updated: 2024/04/12 17:16:35 by alpetukh      ########   odam.nl         */
+/*                                                        :::      ::::::::   */
+/*   general_helpers.c                                  :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2024/02/16 09:53:09 by rikverhoeve       #+#    #+#             */
+/*   Updated: 2024/04/15 16:32:37 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../minishell.h"
 
-void	error_message(int error_type, t_token_type type)
+
+
+void	error_message(int error_type, int type, t_lexer *lex)
 {
 	(void)error_type;
 	char	*message;
@@ -34,10 +36,16 @@ void	error_message(int error_type, t_token_type type)
 		message = ft_strdup(">>");
 	else if (type == NEW_LINE)
 		message = ft_strdup("newline");
-	else if (type == SINGLE_QUOTE)
+	else if (type == (t_token_type)SINGLE_QUOTE)
 		message = ft_strdup("'");
-	else if (type == DOUBLE_QUOTE)
+	else if (type == (t_token_type)DOUBLE_QUOTE)
 		message = ft_strdup("\"");
+	else if (type == PARENTHESIS_BEGIN)
+		message = ft_strdup("(");
+	else if (type == PARENTHESIS_END)
+		message = ft_strdup(")");
+	else if (type == WORD)
+		message = ft_strdup(lex->word);
 	if (message != NULL)
 	{
 		printf("minishell: syntax error near '%s'\n", message);

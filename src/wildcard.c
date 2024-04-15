@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/03/21 14:38:41 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/03/25 15:42:18 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/15 11:54:21 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -25,6 +25,8 @@ void	determine_current_pattern(char *wildcard_str, t_asterix_pattern *pattern, t
 	int	len;
 	int	i;
 
+	pattern->match_post_asterix = NULL;
+	pattern->match_pre_asterix = NULL;
 	i = 0;
 	if (wildcard_str[i] == '\'')
 	{
@@ -35,6 +37,9 @@ void	determine_current_pattern(char *wildcard_str, t_asterix_pattern *pattern, t
 	while (wildcard_str[i] != '*' && wildcard_str[i] != '\0')
 		(i)++;
 	len = i - 0;
+	if (len == 0)
+		pattern->match_pre_asterix = NULL;
+	else
 	pattern->match_pre_asterix = ft_substr(wildcard_str, 0, len);
 	if (!pattern->match_pre_asterix && len != 0)
 		clean_and_exit(MALLOC_ERROR, buffer);
@@ -64,7 +69,6 @@ int	scan_post_asterix(int	start, t_quotes_part	*ls_current, t_asterix_pattern	*p
 	if (pattern->match_post_asterix != NULL)
 	{
 		i = 0;
-		// printf("scan; %s----%s \t", &ls_current->part[start + i], &pattern->match_post_asterix[i]);
 		while (ls_current->part[start + i] == pattern->match_post_asterix[i] && ls_current->part[start + i] != '\0')
 			i++;
 		if (pattern->match_post_asterix[i] == '\0' && ls_current->part[start + i] == '\0')
@@ -73,6 +77,7 @@ int	scan_post_asterix(int	start, t_quotes_part	*ls_current, t_asterix_pattern	*p
 	}
 	return (MATCHING);
 }
+// printf("scan; %s----%s \t", &ls_current->part[start + i], &pattern->match_post_asterix[i]);
 
 int	scan_pre_asterix(int	start, t_quotes_part	*ls_current, t_asterix_pattern	*pattern)
 {
@@ -205,7 +210,14 @@ void	read_current_directory_into_list(t_quotes_part	**content_list, t_buffer *bu
 	while (dir_data)
 	{
 		if (check_for_hidden_content(dir_data->d_name) != 1)
-			strpart_lstadd_back(content_list, strpart_lstnew(ft_strdup(dir_data->d_name), 0));
+		{
+			char	*new_str;
+
+			new_str = ft_strdup(dir_data->d_name);
+			if (!new_str)
+				clean_and_exit(MALLOC_ERROR, buffer);
+			strpart_lstadd_back(content_list, strpart_lstnew(new_str, 0, buffer));
+		}
 		dir_data = readdir(dir_stream);
 	}
 	sort_linked_list_alphabetical(content_list);
@@ -219,7 +231,7 @@ t_wildcard_code	check_for_matching(t_quotes_part	*current_ls_node, t_asterix_pat
 
 	i = 0;
 	// printf("\npre: %p\t", pattern->match_pre_asterix);
-	// printf("part %p \t", ls_current->part);
+	// printf("part %p \t", current_ls_node->part);
 	if (scan_pre_asterix(0, current_ls_node, pattern) != MATCHING)
 		return (NOT_MATCHING);
 	while (current_ls_node->part[i] != '\0')
@@ -232,20 +244,41 @@ t_wildcard_code	check_for_matching(t_quotes_part	*current_ls_node, t_asterix_pat
 	return (NOT_MATCHING);
 }
 
+/**
+ * in case str came from the latest lex(not a strpart_node), that lex's word must be replaced 
+ * the the resulting match str(from ls_node). Only the first ls_node
+*/
 t_wildcard_code	store_matching_list_in_str(t_asterix_pattern	 *pattern
-				, t_quotes_part		**content_list, t_buffer *buffer)
+				, t_quotes_part		**content_list, t_buffer *buffer, t_bool str_is_from_a_lex)
 {
 	t_quotes_part	*current_ls_node;
 	t_wildcard_code	matching_status;
+	int				i;
 
+	i = 0;
 	matching_status = NOT_MATCHING;
 	current_ls_node = *content_list;
 	while (current_ls_node != NULL)
 	{
+		// printf("check\n");
+
 		if (check_for_matching(current_ls_node, pattern) == MATCHING)
 		{
-			lex_lstadd_back(&buffer->lexer_list, lex_lstnew(ft_strdup(current_ls_node->part), WORD));
+			// printf("adding\n");
+			if (i == 0 && str_is_from_a_lex == TRUE)
+			{
+				// printf("adding\n");
+				lex_lstlast(buffer->lexer_list)->word = ft_strdup(current_ls_node->part);
+				if (lex_lstlast(buffer->lexer_list)->word == NULL)
+					clean_and_exit(MALLOC_ERROR, buffer);
+			}
+			else
+			{
+				// printf("adding\n");
+				lex_lstadd_back(&buffer->lexer_list, lex_lstnew(ft_strdup(current_ls_node->part), WORD, buffer));
+			}
 			matching_status = MATCHING;
+			i++;
 		}
 		current_ls_node = current_ls_node->next;
 	}
@@ -271,7 +304,7 @@ void	clean_up_pattern(t_asterix_pattern *pattern)
 {
 	if (pattern->match_pre_asterix != NULL)
 		free(pattern->match_pre_asterix);
-	if (pattern->match_pre_asterix != NULL)
+	if (pattern->match_post_asterix != NULL)
 		free(pattern->match_post_asterix);
 }
 
@@ -281,7 +314,7 @@ void	clean_up_wildcard(t_asterix_pattern *pattern, t_quotes_part		**content_list
 	clean_up_pattern(pattern);
 }
 
-t_wildcard_code	expand_wildcard(char	*wildcard_str, t_buffer *buffer)
+t_wildcard_code	expand_wildcard(char	*wildcard_str, t_buffer *buffer, t_bool str_is_from_a_lex)
 {
 	t_asterix_pattern	pattern;
 	t_quotes_part		*content_list;
@@ -291,22 +324,24 @@ t_wildcard_code	expand_wildcard(char	*wildcard_str, t_buffer *buffer)
 	if (pattern.type != ONLY_CURRENT_DIRECTORY_PATTERN)
 		return (NOT_MATCHING);
 	read_current_directory_into_list(&content_list, buffer);
-	if (store_matching_list_in_str(&pattern, &content_list, buffer) == MATCHING)
+	if (store_matching_list_in_str(&pattern, &content_list, buffer, str_is_from_a_lex) == MATCHING)
 		return (clean_up_wildcard(&pattern, &content_list), MATCHING);
 	else
 		return (clean_up_wildcard(&pattern, &content_list), NOT_MATCHING);
-	// printf("\nnew expanded: %s\n\n", latest_part->part);
-	// if (pattern.match_pre_asterix != NULL)
-	// 	printf("%s\n", pattern.match_pre_asterix);
-	// if (pattern.match_pre_asterix != NULL)
-	// 	printf("%s\n", pattern.match_post_asterix);
 }
+// printf("\nnew expanded: %s\n\n", latest_part->part);
+// if (pattern.match_pre_asterix != NULL)
+// 	printf("%s\n", pattern.match_pre_asterix);
+// if (pattern.match_pre_asterix != NULL)
+// 	printf("%s\n", pattern.match_post_asterix);
 
-t_wildcard_code	scan_and_try_wildcard(char *total_expanded_str, t_buffer *buffer)
+t_wildcard_code	scan_and_try_wildcard(char *total_expanded_str, t_buffer *buffer, t_bool str_is_from_a_lex)
 {
 	int	i;
 	int	asterix_or_dir_found;
 
+	if (total_expanded_str == NULL)
+		return (NOT_MATCHING);
 	i = 0;
 	asterix_or_dir_found = 0;
 	while (total_expanded_str[i] != '\0')
@@ -316,7 +351,7 @@ t_wildcard_code	scan_and_try_wildcard(char *total_expanded_str, t_buffer *buffer
 		i++;
 	}
 	if (asterix_or_dir_found)
-		return (expand_wildcard(total_expanded_str, buffer));
+		return (expand_wildcard(total_expanded_str, buffer, str_is_from_a_lex));
 	else
 		return (NOT_MATCHING);
 }

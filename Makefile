@@ -16,7 +16,11 @@ SRC = $(addprefix $(SRCDIR), main.c \
 	builtins.c \
 	heredoc.c \
 	wildcard.c \
-	signals.c)
+	expand_env_lexes.c \
+	signals.c \
+	parser_parenthesis_logic.c \
+	parser_parenthesis_logic_p2.c \
+	parser_helpers.c)
 HELPERSRC = $(addprefix $(SRCDIR), $(addprefix $(HELPERDIR), \
 	general_helpers.c \
 	lexer_helper_functions.c \
@@ -32,6 +36,7 @@ DEBUGOBJ = $(addprefix $(OBJDIR), $(notdir $(DEBUGSRC:.c=.o)))
 
 NAME = minishell
 
+
 LINKING = #-fsanitize=address
 
 FLAGS = -g $(LINKING) \
@@ -39,7 +44,7 @@ FLAGS = -g $(LINKING) \
 
 all: $(OBJDIR) $(NAME)
 
-LIBFTLIB = libft_rik/
+LIBFTLIB = libft/
 LIBFTA = $(LIBFTLIB)libft.a
 
 $(OBJDIR):
