@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/03/21 14:38:41 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/14 10:33:32 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/14 11:04:53 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -35,6 +35,9 @@ void	determine_current_pattern(char *wildcard_str, t_asterix_pattern *pattern, t
 	while (wildcard_str[i] != '*' && wildcard_str[i] != '\0')
 		(i)++;
 	len = i - 0;
+	if (len == 0)
+		pattern->match_pre_asterix = NULL;
+	else
 	pattern->match_pre_asterix = ft_substr(wildcard_str, 0, len);
 	if (!pattern->match_pre_asterix && len != 0)
 		clean_and_exit(MALLOC_ERROR, buffer);
@@ -226,7 +229,7 @@ t_wildcard_code	check_for_matching(t_quotes_part	*current_ls_node, t_asterix_pat
 
 	i = 0;
 	// printf("\npre: %p\t", pattern->match_pre_asterix);
-	// printf("part %p \t", ls_current->part);
+	// printf("part %p \t", current_ls_node->part);
 	if (scan_pre_asterix(0, current_ls_node, pattern) != MATCHING)
 		return (NOT_MATCHING);
 	while (current_ls_node->part[i] != '\0')
@@ -255,16 +258,23 @@ t_wildcard_code	store_matching_list_in_str(t_asterix_pattern	 *pattern
 	current_ls_node = *content_list;
 	while (current_ls_node != NULL)
 	{
+		// printf("check\n");
+
 		if (check_for_matching(current_ls_node, pattern) == MATCHING)
 		{
+			// printf("adding\n");
 			if (i == 0 && str_is_from_a_lex == TRUE)
 			{
+				// printf("adding\n");
 				lex_lstlast(buffer->lexer_list)->word = ft_strdup(current_ls_node->part);
 				if (lex_lstlast(buffer->lexer_list)->word == NULL)
 					clean_and_exit(MALLOC_ERROR, buffer);
 			}
 			else
+			{
+				// printf("adding\n");
 				lex_lstadd_back(&buffer->lexer_list, lex_lstnew(ft_strdup(current_ls_node->part), WORD, buffer));
+			}
 			matching_status = MATCHING;
 			i++;
 		}

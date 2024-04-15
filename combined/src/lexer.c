@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/08 15:13:48 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/14 10:28:57 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/15 10:42:25 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -197,6 +197,22 @@ static void	try_tokens(char *line, int	*i, t_buffer *buffer)
 		(*i)++;
 	}
 }
+/**
+ * or if its space
+*/
+int	check_non_printable(char *line)
+{
+	int	i;
+
+	i = 0;
+	while (line[i] != '\0')
+	{
+		if (ft_isprint(line[i]) == TRUE && line[i] != ' ')
+			return (FALSE);
+		i++;
+	}
+	return (TRUE);
+}
 
 /*
 	puts either a token or a word into the next node
@@ -208,6 +224,8 @@ int	lexer(char *line, t_buffer *buffer)
 	int		i;
 	int		start;
 
+	if (check_non_printable(line) == TRUE)
+		return (free(line), ERROR);
 	buffer->lexer_list = NULL;
 	i = 0;
 	len = ft_strlen(line);

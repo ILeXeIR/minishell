@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/16 09:53:09 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/14 10:17:24 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/15 10:16:20 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,7 +14,7 @@
 
 
 
-void	error_message(int error_type, int type)
+void	error_message(int error_type, int type, t_lexer *lex)
 {
 	(void)error_type;
 	char	*message;
@@ -44,8 +44,8 @@ void	error_message(int error_type, int type)
 		message = ft_strdup("(");
 	else if (type == PARENTHESIS_END)
 		message = ft_strdup(")");
-
-
+	else if (type == WORD)
+		message = ft_strdup(lex->word);
 	if (message != NULL)
 	{
 		printf("minishell: syntax error near '%s'\n", message);

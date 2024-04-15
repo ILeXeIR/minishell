@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   expand_env_lexes.c                                 :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/07 10:04:38 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/08 09:29:20 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/15 11:44:37 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,13 +19,14 @@
 /**
  * expand if spaces present
 */
-static int	check_for_multiple_words_or_spaces(char	*expanded_str)
+static int check_for_multiple_words_or_spaces(char	*expanded_str)
 {
 	int	expand_lexes_cnt;
 	int	i;
 
 	i = 0;
 	expand_lexes_cnt = 0;
+	// printf("expanded %s\n", expanded_str);
 	while (expanded_str[i] != '\0')
 	{
 		if (expanded_str[i] == ' ')
@@ -160,13 +161,15 @@ int	try_env_expand_to_lex_nodes(t_insert_expand_tools	*tools, char	*expanded_str
 	char					*original_strpart;
 
 	init_index_tools(&more_tools);
-	if (check_for_multiple_words_or_spaces(expanded_str) == NO_ENV_EXPAND)
+	if (check_for_multiple_words_or_spaces(expanded_str) == NO_ENV_EXPAND || latest_part->type == DOUBLE_QUOTE)
 		return (NOT_EXPANDED);
 	// printf("env lex expanding \n");
 	more_tools.i = 0;
 	building_lex_i = 0;
 	while (expanded_str[more_tools.i] != '\0')
 	{
+		while (expanded_str[more_tools.i] == ' ')
+			more_tools.i += SKIP_SPACE_CHAR;
 		more_tools.start = more_tools.i;
 		while (expanded_str[more_tools.i] != ' ' && expanded_str[more_tools.i] != '\0')
 			more_tools.i++;
@@ -187,3 +190,11 @@ int	try_env_expand_to_lex_nodes(t_insert_expand_tools	*tools, char	*expanded_str
 	free(expanded_str);
 	return (EXPANDED);
 }
+
+// void try_env_expand_to_words_in_quotes(t_insert_expand_tools	*tools, char	*expanded_str, t_quotes_part	*latest_part, t_quotes_part **str_part_lst, t_buffer *buffer)
+// {
+
+// 	// expanding envs into multiple words, contatting these on env_expanded_str
+
+// 	// concating env_expanded_str unto expanded_str
+// }

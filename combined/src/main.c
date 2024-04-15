@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/01 19:15:59 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/04/14 10:29:25 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/15 11:43:43 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -137,11 +137,12 @@ void	loop(t_buffer *buffer)
 		}
 		add_history(line);
 		buffer->exit_status = 0;
-		lexer(line, buffer);
-		print_lex(buffer->lexer_list);
+		if (lexer(line, buffer) == ERROR)
+			continue;
+		// print_lex(buffer->lexer_list);
 		parser(&buffer->cmd_list, &buffer->lexer_list, buffer);
 		// printf("index = %d\n", buffer->starting_cmd_of_groups_index);
-		print_cmd_lst(buffer->cmd_list);
+		// print_cmd_lst(buffer->cmd_list);
 		// test_operators(buffer->cmd_list);
 		if (buffer->exit_status != SYNTAX_ERROR)
 			executor(buffer);

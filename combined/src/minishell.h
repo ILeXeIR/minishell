@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/01 19:36:19 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/04/14 10:17:05 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/15 11:17:40 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -110,8 +110,11 @@ typedef enum e_parenthesis
 	OPEN,
 	CLOSED,
 	SPACE_FOR_NEW_CMD = 1,
-	SPACE_FOR_NULL_TERM = 1
+	SPACE_FOR_NULL_TERM = 1,
+	NONE_DECREMENTED = 0,
+	DECREMENTED = 1
 } t_parenthesis;
+
 typedef struct s_insert_expand_tools
 {
 	int len;
@@ -231,7 +234,7 @@ t_lexer	*lex_lstlast(t_lexer *lst);
 void	free_lex_ptrs(t_buffer *buffer);
 int		lex_size(t_lexer *lex_node);
 int		cmd_lex_size(t_lexer *lex_node);
-void	error_message(int error_type, int type);
+void	error_message(int error_type, int type, t_lexer *lex);
 
 void			strpart_lstadd_back(t_quotes_part **lst, t_quotes_part *new);
 t_quotes_part	*strpart_lstlast(t_quotes_part *lst);
