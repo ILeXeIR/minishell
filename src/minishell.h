@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f      +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/01 19:36:19 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/04/15 20:32:50 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/04/16 19:02:02 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -235,9 +235,28 @@ void	env_shlvl_init(t_buffer *buffer);
 void	env_shlvl_set(t_buffer *buffer, char *new_value);
 void	env_shlvl_export(t_buffer *buffer, char *str);
 
+// executor/command_execute.c
+pid_t	exec_command(t_lexer *lexer_arg, t_command *cmd, t_buffer *buffer);
+
+// executor/command_prepare.c
+char	*get_command(char *cmd, t_buffer *buffer);
+char	**get_args_array(t_lexer *lexer);
+void	cmd_malloc_error_check(t_buffer *buffer, char *cmd, char **cmd_args);
+
+// executor/executor_main.c
 void	executor(t_buffer *buffer);
-void	resolve_heredocs(t_buffer *buffer);
+
+// executor/executor_utils.c
+void	replace_std_fd(int fd, int std_fd, t_buffer *buffer);
 t_bool	get_last_child_status(pid_t pid, t_buffer *buffer);
+t_bool	is_cmd_in_pipe(t_command *cmd);
+
+// executor/heredoc.c
+void	resolve_heredocs(t_buffer *buffer);
+
+// executor/input_output.c
+void	set_input(t_lexer *lexer_in, t_buffer *buffer);
+void	set_output(t_lexer *lexer_out, t_buffer *buffer, int fd_out);
 
 // Rik's functions
 int				lexer(char *line, t_buffer *buffer);
