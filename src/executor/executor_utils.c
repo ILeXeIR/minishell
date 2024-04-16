@@ -6,7 +6,7 @@
 /*   By: alpetukh <alpetukh@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/04/16 17:43:34 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/04/16 18:48:29 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/04/16 19:58:24 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -49,4 +49,31 @@ t_bool	is_cmd_in_pipe(t_command *cmd)
 	if (cmd->next != NULL && cmd->next->operator == PIPE)
 		return (TRUE);
 	return (FALSE);
+}
+
+void	free_array(char **array)
+{
+	int	i;
+
+	if (array == NULL)
+		return ;
+	i = 0;
+	while (array[i] != NULL)
+		free(array[i++]);
+	free(array);
+}
+
+char	*get_temp_filename(int i, t_buffer *buffer)
+{
+	char	*num;
+	char	*filename;
+
+	num = ft_itoa(i);
+	if (num == NULL)
+		clean_and_exit(MALLOC_ERROR, buffer);
+	filename = ft_strjoin_v2(".heredoc_", num);
+	free(num);
+	if (filename == NULL)
+		clean_and_exit(MALLOC_ERROR, buffer);
+	return (filename);
 }

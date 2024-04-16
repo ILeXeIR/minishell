@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f      +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/01 19:36:19 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/04/16 19:02:02 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/04/16 20:15:17 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -183,10 +183,11 @@ typedef struct s_buffer
 	struct sigaction	ctrl_back_slash;
 }	t_buffer;
 
-void	init_buffer(t_buffer *buffer);
-void	free_array(char **array);
+// cleaner.c
 void	print_error(int code, char *err_msg);
 void	clean_and_exit(t_exit_code code, t_buffer *buffer);
+
+// signals.c
 void	define_signals(t_buffer *buffer, t_sig_mode mode);
 
 // builtins/b_cd.c
@@ -250,6 +251,8 @@ void	executor(t_buffer *buffer);
 void	replace_std_fd(int fd, int std_fd, t_buffer *buffer);
 t_bool	get_last_child_status(pid_t pid, t_buffer *buffer);
 t_bool	is_cmd_in_pipe(t_command *cmd);
+void	free_array(char **array);
+char	*get_temp_filename(int i, t_buffer *buffer);
 
 // executor/heredoc.c
 void	resolve_heredocs(t_buffer *buffer);

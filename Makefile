@@ -11,6 +11,7 @@ COLOUR_GREEN=\033[0;32m
 COLOUR_END=\033[0m
 
 SRC = $(addprefix $(SRCDIR), main.c \
+	cleaner.c \
 	lexer.c \
 	parser.c \
 	expander.c \
