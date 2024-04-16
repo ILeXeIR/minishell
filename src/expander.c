@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/21 13:26:29 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/15 16:31:57 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/15 18:50:26 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -79,7 +79,7 @@ int special_char_list(char check_char)
 static void expand_errno_case(char **expanded_str, t_insert_expand_tools *tools, t_buffer *buffer)
 {
 	tools->i++;
-	*expanded_str = ft_itoa(buffer->exit_status);
+	*expanded_str = ft_itoa(buffer->exit_status_saved);
 	if (!*expanded_str)
 		clean_and_exit(MALLOC_ERROR, buffer);
 }
@@ -90,17 +90,29 @@ void try_build_expanded_str(t_insert_expand_tools *tools, t_quotes_part *latest_
 	char *found_str;
 
 	tools->len = tools->i - tools->start;
-	compare_key = ft_substr(latest_part->part, tools->start, tools->len);
-	if (!compare_key)
-		clean_and_exit(MALLOC_ERROR, buffer);
-	found_str = get_env_value(buffer->env_list, compare_key, NULL);
-	if (!found_str)
+	if (tools->len == 0)
+	{
 		found_str = "";
-	*expanded_str = ft_strdup(found_str);
-	if (!*expanded_str)
-		clean_and_exit(MALLOC_ERROR, buffer);
-	free(compare_key);
-	compare_key = NULL;
+		*expanded_str = ft_strdup(found_str);
+		if (!*expanded_str)
+			clean_and_exit(MALLOC_ERROR, buffer);
+		return ;
+	}
+	else
+	{
+		compare_key = ft_substr(latest_part->part, tools->start, tools->len);
+		if (!compare_key)
+			clean_and_exit(MALLOC_ERROR, buffer);
+		found_str = get_env_value(buffer->env_list, compare_key, NULL);
+		if (!found_str)
+			found_str = "";
+		*expanded_str = ft_strdup(found_str);
+		if (!*expanded_str)
+			clean_and_exit(MALLOC_ERROR, buffer);
+		free(compare_key);
+		compare_key = NULL;
+	}
+
 }
 
 static t_expand_code insert_expanded_into_strpart(t_insert_expand_tools *tools, t_quotes_part *latest_part, char **expanded_str, t_buffer *buffer)
@@ -223,7 +235,7 @@ void expand_home(t_insert_expand_tools *tools, t_quotes_part *latest_part, t_quo
 
 int check_char_after_dollar(char chr)
 {
-	if (chr == '}' || chr == '\0' || chr == '{' || chr == '~' || chr == '\'' || chr == '.' || chr == ',' || chr == ';' || chr == ':' || chr == '[' || chr == ']' || chr == '+' || chr == '=' || chr == '`')
+	if (chr == '}' || chr == '{' || chr == '~' || chr == '\'' || chr == '.' || chr == ',' || chr == ';' || chr == ':' || chr == '[' || chr == ']' || chr == '+' || chr == '=' || chr == '`')
 		return (DONT_EXPAND_ALL);
 	return (DO_EXPAND);
 }
@@ -233,6 +245,15 @@ void init_index_tools(t_insert_expand_tools *tools)
 	tools->i = 0;
 	tools->len = 0;
 	tools->start = 0;
+}
+
+int	if_dollar_is_last_and_no_following_strparts(char *checking_strpart_point, char *line_point)
+{
+	if (*line_point == '\0' && *(checking_strpart_point + 1) == '\0')
+	{
+		return (TRUE);
+	}
+	return (FALSE);
 }
 
 /**
@@ -249,7 +270,7 @@ void init_index_tools(t_insert_expand_tools *tools)
  * the first expanded part of env str is remained on last lex,
  * after a ' ' an new lex is made, the str of this is cut off of previous last lex.
  */
-void try_expander(t_quotes_part **str_part_lst, t_buffer *buffer)
+void try_expander(t_quotes_part **str_part_lst, t_buffer *buffer, char *line_point)
 {
 	t_quotes_part *latest_part;
 	t_insert_expand_tools tools;
@@ -268,8 +289,10 @@ void try_expander(t_quotes_part **str_part_lst, t_buffer *buffer)
 		{
 			expand_home(&tools, latest_part, str_part_lst, buffer);
 		}
-		else if (latest_part->part[tools.i] == '$' && check_char_after_dollar(latest_part->part[tools.i + 1]) == DO_EXPAND)
+		else if (latest_part->part[tools.i] == '$' && check_char_after_dollar(latest_part->part[tools.i + 1]) == DO_EXPAND
+			&& latest_part->part[tools.i + 1] != ' ' && if_dollar_is_last_and_no_following_strparts(&latest_part->part[tools.i] ,line_point) == FALSE)
 		{
+			// printf("string %s\n", &latest_part->part[tools.i]);
 			build_expanded_part(&tools, latest_part, str_part_lst, buffer);
 			// printf("char %s\n", &latest_part->part[tools.i]);
 		}

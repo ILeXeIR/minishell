@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/07 10:04:38 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/15 11:44:37 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/16 13:20:15 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -29,11 +29,11 @@ static int check_for_multiple_words_or_spaces(char	*expanded_str)
 	// printf("expanded %s\n", expanded_str);
 	while (expanded_str[i] != '\0')
 	{
-		if (expanded_str[i] == ' ')
+		if (expanded_str[i] == ' ' || expanded_str[i] == '\t')
 		{
-			while (expanded_str[i] == ' ')
+			while (expanded_str[i] == ' ' || expanded_str[i] == '\t')
 				i++;
-			if (expanded_str[i] != '\0')
+			if (expanded_str[i] != '\0') 
 			{
 				expand_lexes_cnt++;
 				i++;
@@ -84,7 +84,14 @@ void handle_remaining_str(t_insert_expand_tools	*tools, char	*original_strpart, 
 	total_len = ft_strlen(original_strpart);
 	new_start = tools->start + tools->len;
 	new_len = total_len - new_start;
+	if (new_len == 0)
+	{
+		free(original_strpart);
+		return ;
+	}
 	remaining_strpart = ft_substr(original_strpart, new_start, new_len);
+	if (!remaining_strpart)
+		clean_and_exit(MALLOC_ERROR, buffer);
 	free(original_strpart);
 	// printf("remaining %s\n", remaining_strpart);
 	if (remaining_strpart != NULL)
@@ -95,8 +102,6 @@ void handle_remaining_str(t_insert_expand_tools	*tools, char	*original_strpart, 
 	}
 }
 
-
-
 /**
  * aa$var$PWD
  * 
@@ -106,13 +111,47 @@ void handle_remaining_str(t_insert_expand_tools	*tools, char	*original_strpart, 
  * (exp_from_env=TRUE)
  * 
 */
-void build_first_expanded_lex(t_insert_expand_tools	*tools, char	*expanded_substr, char	*original_strpart, t_quotes_part *latest_part, t_buffer *buffer)
+void build_first_expanded_lex(t_insert_expand_tools	*tools, char	*expanded_substr, char	*original_strpart, t_quotes_part *latest_part, t_quotes_part **str_part_lst, t_buffer *buffer)
 {
 	trim_str(tools->start + tools->len, latest_part->part);
+	//has to combine previous strparts also
+	char	*total_str;
+	int		wild_card_from_within_a_quotes_part_present;
+	total_str = NULL;
+	wild_card_from_within_a_quotes_part_present = 0;
+	//printf("normally joined\n");
+	total_str = join_strparts_except_last(*str_part_lst, buffer, &wild_card_from_within_a_quotes_part_present);
+	// printf("trimmed =%s\n", latest_part->part);
+	// printf("total =%s\n", total_str);
+	// printf("trimmed =%s\n", latest_part->part);
 	insert_expanded_str(expanded_substr, latest_part, tools, buffer);
-	lex_lstadd_back(&buffer->lexer_list, lex_lstnew(ft_strdup(latest_part->part), WORD, buffer));
-	trim_str(0, latest_part->part);
-	lex_lstlast(buffer->lexer_list)->expanded_from_env = TRUE;
+	// printf("new part =%s\n", latest_part->part);
+
+	//if it doesnt start with ' '
+	//lex new with old strparts
+	//otherwise concat it
+	if (latest_part->part[0] == ' ')
+	{
+		char *tmp_str;
+
+		lex_lstadd_back(&buffer->lexer_list, lex_lstnew(total_str, WORD, buffer));
+		tmp_str = ft_strdup(&latest_part->part[1]);
+		free(latest_part->part);
+		latest_part->part = tmp_str;
+		lex_lstadd_back(&buffer->lexer_list, lex_lstnew(ft_strdup(latest_part->part), WORD, buffer));
+		lex_lstlast(buffer->lexer_list)->expanded_from_env = TRUE;
+		free(total_str);
+	}
+	else
+	{
+		char *tmp_str = total_str;
+		total_str = ft_strjoin_v2(tmp_str, latest_part->part);
+		free(tmp_str);
+		// printf("total =%s\n", total_str);
+		lex_lstadd_back(&buffer->lexer_list, lex_lstnew(total_str, WORD, buffer));
+		trim_str(0, latest_part->part);
+		lex_lstlast(buffer->lexer_list)->expanded_from_env = TRUE;
+	}
 }
 
 /**
@@ -132,6 +171,18 @@ void build_more_expanded_lexes(t_insert_expand_tools	*more_tools, char	*expanded
 	if (scan_and_try_wildcard(expanded_substr, buffer, FALSE) != MATCHING)
 		lex_lstadd_back(&buffer->lexer_list, lex_lstnew(expanded_substr, WORD, buffer));
 	lex_lstlast(buffer->lexer_list)->expanded_from_env = TRUE;
+}
+
+int	check_if_last_expansion(char *expand_str_point)
+{
+	int	i;
+
+	i = 0;
+	while (expand_str_point[i] == ' ' || expand_str_point[i] == '\t')
+		i++;
+	if (expand_str_point[i] == '\0')
+		return (TRUE);
+	return (FALSE);
 }
 
 /**
@@ -168,24 +219,47 @@ int	try_env_expand_to_lex_nodes(t_insert_expand_tools	*tools, char	*expanded_str
 	building_lex_i = 0;
 	while (expanded_str[more_tools.i] != '\0')
 	{
-		while (expanded_str[more_tools.i] == ' ')
-			more_tools.i += SKIP_SPACE_CHAR;
+		// if first expanded
+		if (building_lex_i == 0)
+		{
+			while (expanded_str[more_tools.i + 1] == ' ' || expanded_str[more_tools.i + 1] == '\t')
+			{
+				// spaces_pre = TRUE;
+				more_tools.i += SKIP_SPACE_CHAR;
+			}
+			if (expanded_str[more_tools.i] == '\t')
+				expanded_str[more_tools.i] = ' ';
+		}
+		else
+		{
+			while (expanded_str[more_tools.i] == ' ' || expanded_str[more_tools.i] == '\t')
+			{
+				// spaces_pre = TRUE;
+				more_tools.i += SKIP_SPACE_CHAR;
+			}
+		}
+		if (expanded_str[more_tools.i] == '\0')
+			break ;
 		more_tools.start = more_tools.i;
-		while (expanded_str[more_tools.i] != ' ' && expanded_str[more_tools.i] != '\0')
+		if (expanded_str[more_tools.i] == ' ')
+			more_tools.i += SKIP_SPACE_CHAR;
+		while (expanded_str[more_tools.i] != ' ' && expanded_str[more_tools.i] != '\t' && expanded_str[more_tools.i] != '\0')
+			more_tools.i++;
+		if ((expanded_str[more_tools.i] == ' ' || expanded_str[more_tools.i] == '\t') && check_if_last_expansion(&expanded_str[more_tools.i]))
 			more_tools.i++;
 		more_tools.len = more_tools.i - more_tools.start;
 		if (building_lex_i == 0)
 		{
 			expanded_substr = ft_substr(expanded_str, more_tools.start ,more_tools.len);
 			original_strpart = ft_strdup(latest_part->part);
-			build_first_expanded_lex(tools, expanded_substr, original_strpart, latest_part, buffer);
+			build_first_expanded_lex(tools, expanded_substr, original_strpart, latest_part, str_part_lst, buffer);
 			handle_remaining_str(tools, original_strpart, str_part_lst, buffer);
 		}
 		else
 			build_more_expanded_lexes(&more_tools, expanded_str, buffer);
 		building_lex_i++;
-		while (expanded_str[more_tools.i] == ' ')
-			more_tools.i += SKIP_SPACE_CHAR;
+		// while (expanded_str[more_tools.i] == ' ' || expanded_str[more_tools.i] == '\t')
+		// 	more_tools.i += SKIP_SPACE_CHAR;
 	}
 	free(expanded_str);
 	return (EXPANDED);

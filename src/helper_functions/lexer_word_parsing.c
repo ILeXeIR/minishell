@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/18 12:31:08 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/14 10:18:53 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/16 12:32:42 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -56,7 +56,7 @@ int	try_noquotes_str(char *line, int *i, t_quotes_part **str_part_lst, t_buffer 
 	char	*new_str;
 
 	start = *i;
-	while (ft_strchr(" <>|&()", line[*i]) == NULL && !(line[*i] == SINGLE_QUOTE || line[*i] == DOUBLE_QUOTE) && line[*i] != '\0' && ft_strncmp(&line[*i], "&&", 2) != 0)
+	while (ft_strchr(" <>|&()\t", line[*i]) == NULL && !(line[*i] == SINGLE_QUOTE || line[*i] == DOUBLE_QUOTE) && line[*i] != '\0' && ft_strncmp(&line[*i], "&&", 2) != 0)
 		(*i)++;
 	len = *i - start;
 	// printf("line %s, i %d, start %d, len %d\n", line, *i, start, len);
@@ -86,7 +86,20 @@ int	strpart_strlen(t_quotes_part *cur_str_part)
 	return (str_len);
 }
 
-char	*join_strparts(t_quotes_part *str_part_lst, t_buffer *buffer)
+void	scan_part_on_wildcard_quote_check(t_quotes_part	*cur_str_part, int *wild_card_quotes_check)
+{
+	int i;
+	
+	i = 0;
+	while (cur_str_part->part[i] != '\0')
+	{
+		if (cur_str_part->part[i] == '*' && (cur_str_part->type == SINGLE_QUOTE || cur_str_part->type == DOUBLE_QUOTE))
+			*wild_card_quotes_check = 1;
+		i++;
+	}
+}
+
+char	*join_strparts(t_quotes_part *str_part_lst, t_buffer *buffer, int *wild_card_quotes_check)
 {
 	int				str_len;
 	char			*total_str;
@@ -100,9 +113,32 @@ char	*join_strparts(t_quotes_part *str_part_lst, t_buffer *buffer)
 	cur_str_part = str_part_lst;
 	while (cur_str_part != NULL)
 	{
+		scan_part_on_wildcard_quote_check(cur_str_part, wild_card_quotes_check);
 		ft_strcat(total_str, cur_str_part->part);
 		cur_str_part = cur_str_part->next;
 	}
 	return (total_str);
 }
 
+char	*join_strparts_except_last(t_quotes_part *str_part_lst, t_buffer *buffer, int *wild_card_quotes_check)
+{
+	int				str_len;
+	char			*total_str;
+	t_quotes_part	*cur_str_part;
+
+	str_len = strpart_strlen(str_part_lst);
+	total_str = malloc(sizeof(char) * str_len);
+	if (!total_str)
+		clean_and_exit(MALLOC_ERROR, buffer);
+	total_str[0] = '\0';
+	cur_str_part = str_part_lst;
+	while (cur_str_part != NULL)
+	{
+		if (cur_str_part->next == NULL)
+			break ;
+		scan_part_on_wildcard_quote_check(cur_str_part, wild_card_quotes_check);
+		ft_strcat(total_str, cur_str_part->part);
+		cur_str_part = cur_str_part->next;
+	}
+	return (total_str);
+}

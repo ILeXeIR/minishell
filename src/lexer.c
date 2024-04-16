@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/08 15:13:48 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/15 16:30:56 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/16 12:07:17 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -58,13 +58,17 @@ static void join_latest_str_part_to_last_lex(t_quotes_part *str_part_lst, t_buff
 */
 void	join_strparts_normally(t_quotes_part	*str_part_lst, t_buffer *buffer)
 {
-	char			*total_str;
+	char	*total_str;
+	int		wild_card_from_within_a_quotes_part_present;
 
+	wild_card_from_within_a_quotes_part_present = 0;
 	//printf("normally joined\n");
-	total_str = join_strparts(str_part_lst, buffer);
+	total_str = join_strparts(str_part_lst, buffer, &wild_card_from_within_a_quotes_part_present);
 	if (!total_str)
 		return ;
-	if (scan_and_try_wildcard(total_str, buffer, FALSE) != MATCHING)
+	if (wild_card_from_within_a_quotes_part_present)
+		lex_lstadd_back(&buffer->lexer_list, lex_lstnew(ft_strdup(total_str), WORD, buffer));
+	else if (scan_and_try_wildcard(total_str, buffer, FALSE) != MATCHING)
 		lex_lstadd_back(&buffer->lexer_list, lex_lstnew(ft_strdup(total_str), WORD, buffer));
 	free(total_str);
 }
@@ -119,7 +123,7 @@ static void	try_word(int *start, char *line, int	*i, t_buffer *buffer)
 	str_part_lst = NULL;
 	while (line[*i] != '\0')
 	{
-		if (ft_strchr(" <>|&()", line[*i]) != NULL || ft_strncmp(&line[*i], "&&", 2) == 0)
+		if (ft_strchr(" <>|&()\t", line[*i]) != NULL || ft_strncmp(&line[*i], "&&", 2) == 0)
 			break ;
 		if (line[*i] == SINGLE_QUOTE || line[*i] == DOUBLE_QUOTE)
 			try_quotes_str(line, i, &str_part_lst, buffer);
@@ -128,16 +132,16 @@ static void	try_word(int *start, char *line, int	*i, t_buffer *buffer)
 		if (check_last_lex_node_if_came_from_env(buffer) == TRUE)
 			join_latest_str_part_to_last_lex(str_part_lst, buffer);
 		{
-			try_expander(&str_part_lst, buffer);
+			try_expander(&str_part_lst, buffer, &line[*i]);
 		}
 		if (last_strpart_shifted_for_env_expanded(str_part_lst) == TRUE)
 			join_latest_str_part_to_last_lex(str_part_lst, buffer);
-		if (ft_strchr(" <>|()", line[*i]) != NULL || ft_strncmp(&line[*i], "&&", 2) == 0)
+		if (ft_strchr(" <>|()\t", line[*i]) != NULL || ft_strncmp(&line[*i], "&&", 2) == 0)
 			break ;
 	}
 	if (*i > *start && check_last_lex_node_if_came_from_env(buffer) == FALSE)
 		join_strparts_normally(str_part_lst, buffer);
-	while (line[*i] == ' ')
+	while (line[*i] == ' ' || line[*i] == '\t')
 		(*i)++;
 	if (buffer->lexer_list != NULL)
 		lex_lstlast(buffer->lexer_list)->expanded_from_env = FALSE;
@@ -217,6 +221,9 @@ int	check_non_printable(char *line)
 /*
 	puts either a token or a word into the next node
 	handling newlines also needed??
+
+	tabs:
+	echo		aaa		   		
 */
 int	lexer(char *line, t_buffer *buffer)
 {

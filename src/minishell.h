@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/01 19:36:19 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/04/15 16:36:05 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/16 12:32:49 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -220,7 +220,7 @@ t_bool	get_last_child_status(pid_t pid, t_buffer *buffer);
 // Rik's functions
 int				lexer(char *line, t_buffer *buffer);
 t_wildcard_code	scan_and_try_wildcard(char *total_expanded_str, t_buffer *buffer, t_bool str_is_from_a_lex);
-char			*join_strparts(t_quotes_part *str_part_lst, t_buffer *buffer);
+char			*join_strparts(t_quotes_part *str_part_lst, t_buffer *buffer, int *wild_card_quotes_check);
 int				strpart_strlen(t_quotes_part *cur_str_part);
 int				try_noquotes_str(char *line, int *i, t_quotes_part **str_part_lst, t_buffer *buffer);
 int				try_quotes_str(char *line, int *i, t_quotes_part **str_part_lst, t_buffer *buffer);
@@ -230,6 +230,8 @@ t_lexer	**save_lex_ptrs(t_lexer *lexer, t_buffer *buffer);
 t_lexer	*lex_lstnew(char *word, int token, t_buffer *buffer);
 void	lex_lstadd_back(t_lexer **lst, t_lexer *new);
 t_lexer	*lex_lstlast(t_lexer *lst);
+void	join_strparts_normally(t_quotes_part	*str_part_lst, t_buffer *buffer);
+char	*join_strparts_except_last(t_quotes_part *str_part_lst, t_buffer *buffer, int *wild_card_quotes_check);
 
 void	free_lex_ptrs(t_buffer *buffer);
 int		lex_size(t_lexer *lex_node);
@@ -241,7 +243,7 @@ t_quotes_part	*strpart_lstlast(t_quotes_part *lst);
 t_quotes_part	*strpart_lstnew(char *str, int quote_type, t_buffer *buffer);
 int				strpart_lst_size(t_quotes_part *node);
 
-void	try_expander(t_quotes_part **str_part_lst, t_buffer *buffer);
+void	try_expander(t_quotes_part **str_part_lst, t_buffer *buffer, char *line_point);
 int		try_env_expand_to_lex_nodes(t_insert_expand_tools	*tools, char	*expanded_str,
 		t_quotes_part	*latest_part, t_quotes_part **str_part_lst, t_buffer *buffer);
 void	insert_expanded_str(char	*expanded_str, t_quotes_part	*latest_part, t_insert_expand_tools	*tools, t_buffer *buffer);
