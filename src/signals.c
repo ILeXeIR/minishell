@@ -6,33 +6,33 @@
 /*   By: alpetukh <alpetukh@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/03/21 18:55:37 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/03/21 19:00:41 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/04/16 20:01:32 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "minishell.h"
 
-void	ctrl_backslash_handler(int signum)
+static void	ctrl_backslash_handler(int signum)
 {
 	(void)signum;
 	g_signal = 131;
 }
 
-void	ctrl_c_handler(int signum)
+static void	ctrl_c_handler(int signum)
 {
 	(void)signum;
 	g_signal = 130;
 	printf("\n");
 }
 
-void	ctrl_c_handler_heredoc(int signum)
+static void	ctrl_c_handler_heredoc(int signum)
 {
 	(void)signum;
 	g_signal = 130;
 	printf("^C\n");
 }
 
-void	ctrl_c_handler_inter(int signum)
+static void	ctrl_c_handler_inter(int signum)
 {
 	(void)signum;
 	g_signal = 130;

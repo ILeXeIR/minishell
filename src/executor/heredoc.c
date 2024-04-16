@@ -1,18 +1,18 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   heredoc.c                                          :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2024/03/15 16:15:49 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/03/21 16:03:24 by rverhoev         ###   ########.fr       */
+/*                                                        ::::::::            */
+/*   heredoc.c                                          :+:    :+:            */
+/*                                                     +:+                    */
+/*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
+/*                                                   +#+                      */
+/*   Created: 2024/03/15 16:15:49 by alpetukh      #+#    #+#                 */
+/*   Updated: 2024/04/16 19:59:56 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "minishell.h"
+#include "../minishell.h"
 
-int	open_tempfile(char *filename, t_buffer *buffer)
+static int	open_tempfile(char *filename, t_buffer *buffer)
 {
 	int	fd;
 
@@ -25,22 +25,7 @@ int	open_tempfile(char *filename, t_buffer *buffer)
 	return (fd);
 }
 
-char	*get_temp_filename(int i, t_buffer *buffer)
-{
-	char	*num;
-	char	*filename;
-
-	num = ft_itoa(i);
-	if (num == NULL)
-		clean_and_exit(MALLOC_ERROR, buffer);
-	filename = ft_strjoin_v2(".heredoc_", num);
-	free(num);
-	if (filename == NULL)
-		clean_and_exit(MALLOC_ERROR, buffer);
-	return (filename);
-}
-
-void	open_heredoc(t_lexer *lexer_hd, t_buffer *buffer, char *filename)
+static void	open_heredoc(t_lexer *lexer_hd, t_buffer *buffer, char *filename)
 {
 	char	*input;
 	int		fd;
@@ -69,7 +54,22 @@ void	open_heredoc(t_lexer *lexer_hd, t_buffer *buffer, char *filename)
 	clean_and_exit(SUCCESS, buffer);
 }
 
-void	heredoc_fork(t_lexer *lexer_hd, t_buffer *buffer, int i)
+static void	heredoc_parent(t_lexer *lexer_hd, t_buffer *buffer, pid_t pid, \
+	char *filename)
+{
+	get_last_child_status(pid, buffer);
+	if (lexer_hd->next == NULL
+		&& (buffer->exit_status == 0 || buffer->exit_status == 130))
+	{
+		free(lexer_hd->word);
+		lexer_hd->word = filename;
+		lexer_hd->token_type = HEREDOC_RESOLVED;
+	}
+	else
+		free(filename);
+}
+
+static void	heredoc_fork(t_lexer *lexer_hd, t_buffer *buffer, int i)
 {
 	pid_t	pid;
 	char	*filename;
@@ -88,18 +88,7 @@ void	heredoc_fork(t_lexer *lexer_hd, t_buffer *buffer, int i)
 		open_heredoc(lexer_hd, buffer, filename);
 	}
 	else
-	{
-		get_last_child_status(pid, buffer);
-		if (lexer_hd->next == NULL
-			&& (buffer->exit_status == 0 || buffer->exit_status == 130))
-		{
-			free(lexer_hd->word);
-			lexer_hd->word = filename;
-			lexer_hd->token_type = HEREDOC_RESOLVED;
-		}
-		else
-			free(filename);
-	}
+		heredoc_parent(lexer_hd, buffer, pid, filename);
 }
 
 void	resolve_heredocs(t_buffer *buffer)
