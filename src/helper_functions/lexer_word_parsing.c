@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   lexer_word_parsing.c                               :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/18 12:31:08 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/16 12:32:42 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/17 18:30:01 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -71,7 +71,7 @@ int	try_noquotes_str(char *line, int *i, t_quotes_part **str_part_lst, t_buffer 
 	return (SUCCESS);
 }
 
-int	strpart_strlen(t_quotes_part *cur_str_part)
+int	strpart_strlen(t_quotes_part *cur_str_part, int except_last)
 {
 	int	str_len;
 
@@ -79,11 +79,12 @@ int	strpart_strlen(t_quotes_part *cur_str_part)
 
 	while (cur_str_part != NULL)
 	{
+		if (cur_str_part->next == NULL && except_last)
+			return (str_len + SPACE_FOR_NULL_TERM);
 		str_len += ft_strlen(cur_str_part->part);
 		cur_str_part = cur_str_part->next;
 	}
-	str_len++;
-	return (str_len);
+	return (str_len + SPACE_FOR_NULL_TERM);
 }
 
 void	scan_part_on_wildcard_quote_check(t_quotes_part	*cur_str_part, int *wild_card_quotes_check)
@@ -105,7 +106,7 @@ char	*join_strparts(t_quotes_part *str_part_lst, t_buffer *buffer, int *wild_car
 	char			*total_str;
 	t_quotes_part	*cur_str_part;
 
-	str_len = strpart_strlen(str_part_lst);
+	str_len = strpart_strlen(str_part_lst, FALSE);
 	total_str = malloc(sizeof(char) * str_len);
 	if (!total_str)
 		clean_and_exit(MALLOC_ERROR, buffer);
@@ -126,7 +127,10 @@ char	*join_strparts_except_last(t_quotes_part *str_part_lst, t_buffer *buffer, i
 	char			*total_str;
 	t_quotes_part	*cur_str_part;
 
-	str_len = strpart_strlen(str_part_lst);
+	str_len = strpart_strlen(str_part_lst, TRUE);
+	printf("len = %d\n", str_len);
+	if (str_len <= 1)
+		return (NULL);
 	total_str = malloc(sizeof(char) * str_len);
 	if (!total_str)
 		clean_and_exit(MALLOC_ERROR, buffer);

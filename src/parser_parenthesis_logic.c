@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   parser_parenthesis_logic.c                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/15 11:11:42 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/15 11:28:23 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/17 17:34:20 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -70,7 +70,7 @@ int	decrement_all_cmd_cnts(t_buffer *buffer)
 	return (decr_bool);
 }
 
-int increment_all_open_groups_cnt(t_buffer *buffer)
+void increment_all_open_groups_cnt(t_buffer *buffer)
 {
 	int i;
 

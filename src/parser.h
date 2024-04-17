@@ -23,7 +23,7 @@ int             check_parenthesis_after_word(t_command	**current_cmd, t_lexer	**
 int	            try_beginning_group(t_command	**current_cmd, t_lexer	**lex_current, t_buffer *buffer);
 int	            try_ending_group(t_command	**current_cmd, t_lexer	**lex_current, t_buffer *buffer);
 int	            decrement_all_cmd_cnts(t_buffer *buffer);
-int             increment_all_open_groups_cnt(t_buffer *buffer);
+void             increment_all_open_groups_cnt(t_buffer *buffer);
 void	        increase_lenght_previous_groups(t_buffer *buffer);
 void	        update_cmd_array(t_buffer *buffer, t_command	*current_cmd);
 void	        try_add_cmd_to_ptr_array(t_command	*current_cmd, t_buffer *buffer);

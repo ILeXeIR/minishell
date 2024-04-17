@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        ::::::::            */
-/*   minishell.h                                        :+:    :+:            */
-/*                                                     +:+                    */
-/*   By: rikverhoeven <rikverhoeven@student.42.f      +#+                     */
-/*                                                   +#+                      */
-/*   Created: 2024/02/01 19:36:19 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/04/16 20:44:33 by alpetukh      ########   odam.nl         */
+/*                                                        :::      ::::::::   */
+/*   minishell.h                                        :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2024/02/01 19:36:19 by alpetukh          #+#    #+#             */
+/*   Updated: 2024/04/17 18:16:42 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -265,7 +265,7 @@ void	set_output(t_lexer *lexer_out, t_buffer *buffer, int fd_out);
 int				lexer(char *line, t_buffer *buffer);
 t_wildcard_code	scan_and_try_wildcard(char *total_expanded_str, t_buffer *buffer, t_bool str_is_from_a_lex);
 char			*join_strparts(t_quotes_part *str_part_lst, t_buffer *buffer, int *wild_card_quotes_check);
-int				strpart_strlen(t_quotes_part *cur_str_part);
+int				strpart_strlen(t_quotes_part *cur_str_part, int except_last);
 int				try_noquotes_str(char *line, int *i, t_quotes_part **str_part_lst, t_buffer *buffer);
 int				try_quotes_str(char *line, int *i, t_quotes_part **str_part_lst, t_buffer *buffer);
 void			expand_str(char	**target_to_expand_ptr, char *str2, t_buffer *buffer);

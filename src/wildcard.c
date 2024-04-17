@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   wildcard.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/03/21 14:38:41 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/16 13:27:36 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/17 17:33:28 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -81,7 +81,7 @@ int	only_one_node(char *wildcard_str, t_asterix_pattern **first_node, t_buffer *
 // 	return (add_to_first_node(wildcard_str, first_node, buffer, start, i));
 // }
 
-int build_pre_asterix_part(char *wildcard_str, t_asterix_pattern *node, t_buffer *buffer, int	start, int *i)
+void build_pre_asterix_part(char *wildcard_str, t_asterix_pattern *node, t_buffer *buffer, int	start, int *i)
 {
 	int	len;
 
@@ -109,6 +109,7 @@ int build_last_post_asterix_part(char *wildcard_str, t_asterix_pattern *node, t_
 		if (!node->last_post_asterix)
 			clean_and_exit(MALLOC_ERROR, buffer);
 	}
+	return (SUCCESS);
 }
 
 int	try_next_nodes(char *wildcard_str, t_asterix_pattern **current_node, t_buffer *buffer, int *i)

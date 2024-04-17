@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   expand_env_lexes.c                                 :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/07 10:04:38 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/16 13:20:15 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/17 18:12:50 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -121,11 +121,11 @@ void build_first_expanded_lex(t_insert_expand_tools	*tools, char	*expanded_subst
 	wild_card_from_within_a_quotes_part_present = 0;
 	//printf("normally joined\n");
 	total_str = join_strparts_except_last(*str_part_lst, buffer, &wild_card_from_within_a_quotes_part_present);
-	// printf("trimmed =%s\n", latest_part->part);
-	// printf("total =%s\n", total_str);
-	// printf("trimmed =%s\n", latest_part->part);
+	printf("trimmed =%s\n", latest_part->part);
+	printf("total =%s\n", total_str);
+	printf("trimmed =%s\n", latest_part->part);
 	insert_expanded_str(expanded_substr, latest_part, tools, buffer);
-	// printf("new part =%s\n", latest_part->part);
+	printf("new part =%s\n", latest_part->part);
 
 	//if it doesnt start with ' '
 	//lex new with old strparts
@@ -134,20 +134,23 @@ void build_first_expanded_lex(t_insert_expand_tools	*tools, char	*expanded_subst
 	{
 		char *tmp_str;
 
-		lex_lstadd_back(&buffer->lexer_list, lex_lstnew(total_str, WORD, buffer));
+		printf("total if start is ' ' =%s\n", total_str);
+		if (total_str != NULL)
+			lex_lstadd_back(&buffer->lexer_list, lex_lstnew(total_str, WORD, buffer));
 		tmp_str = ft_strdup(&latest_part->part[1]);
 		free(latest_part->part);
+		// latest_part->part
 		latest_part->part = tmp_str;
 		lex_lstadd_back(&buffer->lexer_list, lex_lstnew(ft_strdup(latest_part->part), WORD, buffer));
 		lex_lstlast(buffer->lexer_list)->expanded_from_env = TRUE;
-		free(total_str);
+		// free(total_str);
 	}
 	else
 	{
 		char *tmp_str = total_str;
 		total_str = ft_strjoin_v2(tmp_str, latest_part->part);
 		free(tmp_str);
-		// printf("total =%s\n", total_str);
+		printf("total =%s\n", total_str);
 		lex_lstadd_back(&buffer->lexer_list, lex_lstnew(total_str, WORD, buffer));
 		trim_str(0, latest_part->part);
 		lex_lstlast(buffer->lexer_list)->expanded_from_env = TRUE;
