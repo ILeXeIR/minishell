@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/10 16:01:42 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/17 17:36:24 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/18 12:46:29 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -155,7 +155,8 @@ int	try_pipe_or_logic_token(t_command	**current_cmd, t_lexer	**lex_current, t_bu
 	(echo aaaa || echo test && eco 3) || ((echo test && echo twee ) 			|| echo drie && (echo vier || echo 5 > out))
 
 	echo			tabstest		
-	
+	een			twee		drie				
+
 	at beginning parenthesis token, tmp_parentethis is incremented, the group_logic_cnt of each 'open' group is incremented,
 	this is personal for each group and the new group, which is assigned to the beginning cmd.
 

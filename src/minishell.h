@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/01 19:36:19 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/04/17 18:16:42 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/18 14:54:06 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -30,6 +30,7 @@
 # include <unistd.h>
 # include "../libft/libft.h"
 # include "debug_functions/debug.h"
+# include "lexer/lexer.h"
 
 # define END -10 // What is it?
 # define ALLOCFAIL -11 // What is it?
@@ -262,7 +263,6 @@ void	set_input(t_lexer *lexer_in, t_buffer *buffer);
 void	set_output(t_lexer *lexer_out, t_buffer *buffer, int fd_out);
 
 // Rik's functions
-int				lexer(char *line, t_buffer *buffer);
 t_wildcard_code	scan_and_try_wildcard(char *total_expanded_str, t_buffer *buffer, t_bool str_is_from_a_lex);
 char			*join_strparts(t_quotes_part *str_part_lst, t_buffer *buffer, int *wild_card_quotes_check);
 int				strpart_strlen(t_quotes_part *cur_str_part, int except_last);
