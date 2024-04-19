@@ -3,14 +3,14 @@
 /*                                                        :::      ::::::::   */
 /*   lexer_helper_functions.c                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/10 12:15:34 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/07 11:10:17 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/18 19:47:34 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "../minishell.h"
+#include "lexer.h"
 
 t_lexer	*lex_lstlast(t_lexer *lst)
 {

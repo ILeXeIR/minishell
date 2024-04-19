@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   parser.c                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/10 16:01:42 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/18 12:46:29 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/18 20:05:45 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -123,13 +123,9 @@ int	try_pipe_or_logic_token(t_command	**current_cmd, t_lexer	**lex_current, t_bu
 	if ((*lex_current)->token_type == PIPE || (*lex_current)->token_type == AND_OPERATOR || (*lex_current)->token_type == OR_OPERATOR)
 	{
 		if ((*lex_current)->next == NULL)
-		{
 			return (buffer->exit_status = SYNTAX_ERROR, check_cmd_position(current_cmd, buffer), error_message(SYNTAX_ERROR, (*lex_current)->token_type, *lex_current), SYNTAX_ERROR);
-		}
 		else if ((*current_cmd)->arg_lst == NULL || ((*lex_current)->next->token_type != WORD && (*lex_current)->next->token_type != PARENTHESIS_BEGIN))
-		{
 			return (buffer->exit_status = SYNTAX_ERROR, check_cmd_position(current_cmd, buffer), error_message(SYNTAX_ERROR, (*lex_current)->token_type, *lex_current), SYNTAX_ERROR);
-		}
 		(*current_cmd)->next = cmd_lstnew(NULL, (*lex_current)->token_type, buffer);
 		(*current_cmd) = (*current_cmd)->next;
 		(*lex_current) = (*lex_current)->next;
@@ -161,7 +157,6 @@ int	try_pipe_or_logic_token(t_command	**current_cmd, t_lexer	**lex_current, t_bu
 	this is personal for each group and the new group, which is assigned to the beginning cmd.
 
 	at the end all counters must be zero (equal amount of '('  and ')'). So all are closed.
-
 */
 void	parser(t_command **command_lst, t_lexer	**lex_lst, t_buffer *buffer)
 {

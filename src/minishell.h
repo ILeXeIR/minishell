@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   minishell.h                                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/01 19:36:19 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/04/18 14:54:06 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/19 10:03:03 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -31,6 +31,7 @@
 # include "../libft/libft.h"
 # include "debug_functions/debug.h"
 # include "lexer/lexer.h"
+# include "expander/expander.h"
 
 # define END -10 // What is it?
 # define ALLOCFAIL -11 // What is it?
@@ -115,13 +116,6 @@ typedef enum e_parenthesis
 	NONE_DECREMENTED = 0,
 	DECREMENTED = 1
 }	t_parenthesis;
-
-typedef struct s_insert_expand_tools
-{
-	int	len;
-	int	start;
-	int	i;
-}	t_insert_expand_tools;
 
 typedef struct s_quotes_part
 {
@@ -286,12 +280,6 @@ void			strpart_lstadd_back(t_quotes_part **lst, t_quotes_part *new);
 t_quotes_part	*strpart_lstlast(t_quotes_part *lst);
 t_quotes_part	*strpart_lstnew(char *str, int quote_type, t_buffer *buffer);
 int				strpart_lst_size(t_quotes_part *node);
-
-void	try_expander(t_quotes_part **str_part_lst, t_buffer *buffer, char *line_point);
-int		try_env_expand_to_lex_nodes(t_insert_expand_tools	*tools, char	*expanded_str,
-		t_quotes_part	*latest_part, t_quotes_part **str_part_lst, t_buffer *buffer);
-void	insert_expanded_str(char	*expanded_str, t_quotes_part	*latest_part, t_insert_expand_tools	*tools, t_buffer *buffer);
-void	init_index_tools(t_insert_expand_tools	*tools);
 
 void	parser(t_command **command_lst, t_lexer **lex_lst, t_buffer *buffer);
 int		check_group_cnts(t_buffer *buffer, t_lexer **lex_current);

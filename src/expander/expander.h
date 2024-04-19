@@ -1,0 +1,78 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   expander.h                                         :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2024/04/18 20:49:56 by rikverhoeve       #+#    #+#             */
+/*   Updated: 2024/04/19 11:13:51 by rikverhoeve      ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#ifndef EXPANDER_H
+# define EXPANDER_H
+# define EXTRA_SIZE_FOR_SPACE 1
+# define EXTRA_SIZE_FOR_TERMINATOR 1
+
+#include "../minishell.h"
+
+typedef struct 	s_lexer t_lexer;
+typedef struct 	s_command t_command;
+typedef struct 	s_buffer t_buffer;
+typedef struct 	s_quotes_part t_quotes_part;
+typedef enum 	e_expand_code t_expand_code;
+typedef enum 	e_bool t_bool;
+
+typedef enum e_expand_parse_code
+{
+	DONT_EXPAND_ALL,
+	DONT_EXPAND_ENV,
+	DO_EXPAND
+} t_expand_parse_code;
+
+typedef struct s_insert_expand_tools
+{
+	int		len;
+	int		start;
+	int		i;
+	int		eetl_build_lex_i;
+	int		space_preceding_first_lex;
+	int		space_after_last_lex;
+}	t_insert_expand_tools;
+
+typedef struct s_parameter_pts_holder
+{
+	t_buffer 				*buffer;
+	t_quotes_part			**str_part_lst;
+	t_quotes_part			*latest_part;
+	char					*expanded_str;
+	t_insert_expand_tools	*eetl_tools;
+	t_insert_expand_tools	*tools;
+} t_parameter_pts_holder;
+
+void    expand_home(t_insert_expand_tools *tools, t_quotes_part *latest_part,
+        t_quotes_part **str_part_lst, t_buffer *buffer);
+
+t_expand_code build_expanded_part(t_insert_expand_tools *tools,
+        t_quotes_part *latest_part, t_quotes_part **str_part_lst, t_buffer *buffer);
+
+int     check_char_after_dollar(char chr);
+
+void       insert_expanded_str(char *expanded_str, t_quotes_part *latest_part,
+        t_insert_expand_tools *tools, t_buffer *buffer);
+
+int     if_dollar_is_last_and_no_following_strparts(char *checking_strpart_point, char *line_point);
+
+void	try_expander(t_quotes_part **str_part_lst, t_buffer *buffer, char *line_point);
+int		try_env_expand_to_lex_nodes(t_insert_expand_tools	*tools, char	*expanded_str,
+		t_quotes_part	*latest_part, t_quotes_part **str_part_lst, t_buffer *buffer);
+void	insert_expanded_str(char	*expanded_str, t_quotes_part	*latest_part, t_insert_expand_tools	*tools, t_buffer *buffer);
+
+// helper functions
+void	    init_index_tools(t_insert_expand_tools	*tools);
+void        expand_errno_case(char **expanded_str, t_insert_expand_tools *tools, t_buffer *buffer);
+int         special_char_list(char check_char);
+
+
+#endif

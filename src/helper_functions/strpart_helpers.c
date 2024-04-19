@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/16 14:01:33 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/06 12:18:19 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/18 20:46:35 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -31,7 +31,7 @@ t_quotes_part	*strpart_lstlast(t_quotes_part *lst)
 	t_quotes_part	*current;
 
 	if (lst == NULL)
-		return (0);
+		return (NULL);
 	current = lst;
 	while (current->next != NULL)
 		current = current->next;

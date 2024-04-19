@@ -3,14 +3,14 @@
 /*                                                        :::      ::::::::   */
 /*   expand_env_lexes.c                                 :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/07 10:04:38 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/17 18:12:50 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/19 11:15:58 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "minishell.h"
+#include "expander.h"
 
 #define SKIP_SPACE_CHAR 1
 #define TRIM_EXPANDED_SINGLE_WORD -1
@@ -19,7 +19,7 @@
 /**
  * expand if spaces present
 */
-static int check_for_multiple_words_or_spaces(char	*expanded_str)
+int check_for_multiple_words_or_spaces(char	*expanded_str)
 {
 	int	expand_lexes_cnt;
 	int	i;
@@ -50,7 +50,7 @@ static int check_for_multiple_words_or_spaces(char	*expanded_str)
 /**
  * trim str starting from j
 */
-static void	trim_str(int j, char *str)
+void	trim_str(int j, char *str)
 {
 	while(str[j] != '\0')
 	{
@@ -166,11 +166,11 @@ void build_first_expanded_lex(t_insert_expand_tools	*tools, char	*expanded_subst
  * (exp_from_env=TRUE)
  * 
 */
-void build_more_expanded_lexes(t_insert_expand_tools	*more_tools, char	*expanded_str, t_buffer *buffer)
+void build_more_expanded_lexes(t_insert_expand_tools	*eetl_tools, char	*expanded_str, t_buffer *buffer)
 {
-	char	*expanded_substr = ft_substr(expanded_str, more_tools->start ,more_tools->len);
+	char	*expanded_substr = ft_substr(expanded_str, eetl_tools->start ,eetl_tools->len);
 
-	// printf("expanded 2nd %s %d %d\n", expanded_substr , more_tools->start ,more_tools->len);
+	// printf("expanded 2nd %s %d %d\n", expanded_substr , eetl_tools->start ,eetl_tools->len);
 	if (scan_and_try_wildcard(expanded_substr, buffer, FALSE) != MATCHING)
 		lex_lstadd_back(&buffer->lexer_list, lex_lstnew(expanded_substr, WORD, buffer));
 	lex_lstlast(buffer->lexer_list)->expanded_from_env = TRUE;
@@ -186,6 +186,76 @@ int	check_if_last_expansion(char *expand_str_point)
 	if (expand_str_point[i] == '\0')
 		return (TRUE);
 	return (FALSE);
+}
+
+
+/**
+ * preceding to first expanded lex
+*/
+void	parse_preceding_spaces(char	*expanded_str, t_insert_expand_tools	*eetl_tools)
+{
+	while (expanded_str[eetl_tools->i] == ' ' || expanded_str[eetl_tools->i] == '\t')
+	{
+		eetl_tools->i += SKIP_SPACE_CHAR;
+		eetl_tools->space_preceding_first_lex = TRUE;
+	}
+}
+
+/**
+ * between lexers and after the last one
+*/
+int	parse_between_and_after_spaces(char	*expanded_str, t_insert_expand_tools	*eetl_tools)
+{
+	while (expanded_str[eetl_tools->i] == ' ' || expanded_str[eetl_tools->i] == '\t')
+	{
+		eetl_tools->i += SKIP_SPACE_CHAR;
+	}
+	if (expanded_str[eetl_tools->i] == '\0')
+		return (END);
+	else
+		return (SUCCESS);
+}
+
+void	eetl_parse_word(char	*expanded_str, t_insert_expand_tools	*eetl_tools)
+{
+	while (expanded_str[eetl_tools->i] != ' ' && expanded_str[eetl_tools->i] != '\t' && expanded_str[eetl_tools->i] != '\0')
+		eetl_tools->i++;
+}
+
+void	eetl_build_lex(t_parameter_pts_holder *p)
+{
+	char	*expanded_substr;
+	char	*original_strpart;
+
+	if (p->eetl_tools->eetl_build_lex_i == 0)
+	{
+		expanded_substr = ft_substr(p->expanded_str, p->eetl_tools->start, p->eetl_tools->len);
+		original_strpart = ft_strdup(p->latest_part->part);
+		build_first_expanded_lex(p->tools, expanded_substr, original_strpart, p->latest_part, p->str_part_lst, p->buffer);
+		handle_remaining_str(p->tools, original_strpart, p->str_part_lst, p->buffer);
+	}
+	else
+		build_more_expanded_lexes(p->eetl_tools, p->expanded_str, p->buffer);
+}
+
+void	put_pointers_in_holder_1(t_parameter_pts_holder	*p, t_insert_expand_tools	*eetl_tools, t_quotes_part	*latest_part, t_quotes_part	**str_part_lst, t_buffer	*buffer)
+{
+	p->eetl_tools = eetl_tools;
+	p->latest_part = latest_part;
+	p->str_part_lst = str_part_lst;
+	p->buffer = buffer;
+}
+
+void	put_pointers_in_holder_2(t_parameter_pts_holder	*p, t_insert_expand_tools	*tools, char	*expanded_str)
+{
+	p->tools = tools;
+	p->expanded_str = expanded_str;
+}
+
+void	reset_eetl_conditions(t_insert_expand_tools *eetl_tools)
+{
+	eetl_tools->space_preceding_first_lex = FALSE;
+	eetl_tools->space_after_last_lex = FALSE;
 }
 
 /**
@@ -206,66 +276,35 @@ int	check_if_last_expansion(char *expand_str_point)
  * set env_exp_lexes bool so that a following strpart can be dynamicly joined
  * 
  * 
+ * env expand to lexes tools = eetl_tools
+ * space padding decided with bools instead of index shifting?
 */
 int	try_env_expand_to_lex_nodes(t_insert_expand_tools	*tools, char	*expanded_str, t_quotes_part	*latest_part, t_quotes_part **str_part_lst, t_buffer *buffer)
 {
-	t_insert_expand_tools	more_tools;
-	int						building_lex_i;
-	char					*expanded_substr;
-	char					*original_strpart;
+	t_insert_expand_tools	eetl_tools;
+	t_parameter_pts_holder	p;
 
-	init_index_tools(&more_tools);
 	if (check_for_multiple_words_or_spaces(expanded_str) == NO_ENV_EXPAND || latest_part->type == DOUBLE_QUOTE)
 		return (NOT_EXPANDED);
-	// printf("env lex expanding \n");
-	more_tools.i = 0;
-	building_lex_i = 0;
-	while (expanded_str[more_tools.i] != '\0')
+	init_index_tools(&eetl_tools);
+	put_pointers_in_holder_1(&p, &eetl_tools, latest_part, str_part_lst, buffer);
+	put_pointers_in_holder_2(&p, tools, expanded_str);
+	while (expanded_str[eetl_tools.i] != '\0')
 	{
-		// if first expanded
-		if (building_lex_i == 0)
-		{
-			while (expanded_str[more_tools.i + 1] == ' ' || expanded_str[more_tools.i + 1] == '\t')
-			{
-				// spaces_pre = TRUE;
-				more_tools.i += SKIP_SPACE_CHAR;
-			}
-			if (expanded_str[more_tools.i] == '\t')
-				expanded_str[more_tools.i] = ' ';
-		}
-		else
-		{
-			while (expanded_str[more_tools.i] == ' ' || expanded_str[more_tools.i] == '\t')
-			{
-				// spaces_pre = TRUE;
-				more_tools.i += SKIP_SPACE_CHAR;
-			}
-		}
-		if (expanded_str[more_tools.i] == '\0')
+		reset_eetl_conditions(&eetl_tools);
+		if (eetl_tools.eetl_build_lex_i == 0)
+			parse_preceding_spaces(expanded_str, &eetl_tools);
+		else if (parse_between_and_after_spaces(expanded_str, &eetl_tools) == END)
 			break ;
-		more_tools.start = more_tools.i;
-		if (expanded_str[more_tools.i] == ' ')
-			more_tools.i += SKIP_SPACE_CHAR;
-		while (expanded_str[more_tools.i] != ' ' && expanded_str[more_tools.i] != '\t' && expanded_str[more_tools.i] != '\0')
-			more_tools.i++;
-		if ((expanded_str[more_tools.i] == ' ' || expanded_str[more_tools.i] == '\t') && check_if_last_expansion(&expanded_str[more_tools.i]))
-			more_tools.i++;
-		more_tools.len = more_tools.i - more_tools.start;
-		if (building_lex_i == 0)
-		{
-			expanded_substr = ft_substr(expanded_str, more_tools.start ,more_tools.len);
-			original_strpart = ft_strdup(latest_part->part);
-			build_first_expanded_lex(tools, expanded_substr, original_strpart, latest_part, str_part_lst, buffer);
-			handle_remaining_str(tools, original_strpart, str_part_lst, buffer);
-		}
-		else
-			build_more_expanded_lexes(&more_tools, expanded_str, buffer);
-		building_lex_i++;
-		// while (expanded_str[more_tools.i] == ' ' || expanded_str[more_tools.i] == '\t')
-		// 	more_tools.i += SKIP_SPACE_CHAR;
+		eetl_tools.start = eetl_tools.i;
+		eetl_parse_word(expanded_str, &eetl_tools);
+		if ((expanded_str[eetl_tools.i] == ' ' || expanded_str[eetl_tools.i] == '\t') && check_if_last_expansion(&expanded_str[eetl_tools.i]))
+			eetl_tools.space_after_last_lex = TRUE;
+		eetl_tools.len = eetl_tools.i - eetl_tools.start;
+		eetl_build_lex(&p);
+		eetl_tools.eetl_build_lex_i++;
 	}
-	free(expanded_str);
-	return (EXPANDED);
+	return (free(expanded_str), EXPANDED);
 }
 
 // void try_env_expand_to_words_in_quotes(t_insert_expand_tools	*tools, char	*expanded_str, t_quotes_part	*latest_part, t_quotes_part **str_part_lst, t_buffer *buffer)
