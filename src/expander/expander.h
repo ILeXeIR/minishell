@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/18 20:49:56 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/19 11:13:51 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/20 20:22:58 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -14,11 +14,13 @@
 # define EXPANDER_H
 # define EXTRA_SIZE_FOR_SPACE 1
 # define EXTRA_SIZE_FOR_TERMINATOR 1
-
+# define SKIP_SPACE_CHAR 1
+# define TRIM_EXPANDED_SINGLE_WORD -1
+# define NO_ENV_EXPAND 0
 #include "../minishell.h"
 
 typedef struct 	s_lexer t_lexer;
-typedef struct 	s_command t_command;
+typedef struct 	s_command t_cmd;
 typedef struct 	s_buffer t_buffer;
 typedef struct 	s_quotes_part t_quotes_part;
 typedef enum 	e_expand_code t_expand_code;
@@ -51,28 +53,46 @@ typedef struct s_parameter_pts_holder
 	t_insert_expand_tools	*tools;
 } t_parameter_pts_holder;
 
-void    expand_home(t_insert_expand_tools *tools, t_quotes_part *latest_part,
-        t_quotes_part **str_part_lst, t_buffer *buffer);
+void	expand_home(t_parameter_pts_holder *p,
+		t_quotes_part *latest_part);
 
-t_expand_code build_expanded_part(t_insert_expand_tools *tools,
-        t_quotes_part *latest_part, t_quotes_part **str_part_lst, t_buffer *buffer);
+t_expand_code	build_expanded_part(t_parameter_pts_holder *p,
+		t_quotes_part *latest_part);
 
 int     check_char_after_dollar(char chr);
 
-void       insert_expanded_str(char *expanded_str, t_quotes_part *latest_part,
+void       insert_expanded_str_into_latest_part(char *expanded_str, t_quotes_part *latest_part,
         t_insert_expand_tools *tools, t_buffer *buffer);
 
 int     if_dollar_is_last_and_no_following_strparts(char *checking_strpart_point, char *line_point);
 
 void	try_expander(t_quotes_part **str_part_lst, t_buffer *buffer, char *line_point);
-int		try_env_expand_to_lex_nodes(t_insert_expand_tools	*tools, char	*expanded_str,
-		t_quotes_part	*latest_part, t_quotes_part **str_part_lst, t_buffer *buffer);
-void	insert_expanded_str(char	*expanded_str, t_quotes_part	*latest_part, t_insert_expand_tools	*tools, t_buffer *buffer);
 
 // helper functions
 void	    init_index_tools(t_insert_expand_tools	*tools);
 void        expand_errno_case(char **expanded_str, t_insert_expand_tools *tools, t_buffer *buffer);
 int         special_char_list(char check_char);
+int			check_if_strpart_will_expand(t_quotes_part *str_part_lst,
+				char *line_point, t_buffer *buffer);
+int			env_expand_check(t_insert_expand_tools	*tools,
+				t_quotes_part *latest_part, char *line_point, t_buffer *buffer);
+void		put_pointers_in_holder_1(t_parameter_pts_holder	*p,
+				t_insert_expand_tools *tools, t_quotes_part	**str_part_lst, t_buffer *buffer);
+void		put_pointers_in_holder_2(t_parameter_pts_holder	*p,
+				t_insert_expand_tools *eetl_tools,  t_quotes_part	*latest_part, char *expanded_str);
+
+// env expand to lexes -- eetl
+int		try_env_expand_to_lex_nodes(t_parameter_pts_holder *p,
+			char *expanded_str, t_quotes_part *latest_part);
+void	build_first_expanded_lex(t_parameter_pts_holder *p,
+			char *expanded_substr, char	*original_strpart);
+void	reset_eetl_conditions(t_insert_expand_tools *eetl_tools);
+int		parse_between_and_after_spaces(char	*expanded_str, t_insert_expand_tools	*eetl_tools);
+void	eetl_parse_word(char	*expanded_str, t_insert_expand_tools	*eetl_tools);
+void	trim_str(int j, char *str);
+int		check_for_multiple_words_or_spaces(char	*expanded_str);
+void	parse_preceding_spaces(char	*expanded_str, t_insert_expand_tools	*eetl_tools);
+int		check_if_last_expansion(char *expand_str_point);
 
 
 #endif

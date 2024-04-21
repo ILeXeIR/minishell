@@ -12,12 +12,24 @@
 
 #include "libft.h"
 
+void	build_str(char	**substr, char const *s, size_t	j, size_t len)
+{
+	size_t	i;
+
+	i = 0;
+	while (i < len && j < ft_strlen(s))
+	{
+		(*substr)[i] = s[j];
+		i++;
+		j++;
+	}
+	(*substr)[i] = '\0';
+}
+
 char	*ft_substr(char const *s, unsigned int start, size_t len)
 {
 	char	*substr;
-	size_t	i;
-	size_t	j;
-	
+
 	if (len == 0)
 		return (NULL);
 	if (start > ft_strlen(s))
@@ -31,15 +43,7 @@ char	*ft_substr(char const *s, unsigned int start, size_t len)
 	substr = (char *)malloc(sizeof(char) * (len + 1));
 	if (!substr)
 		return (NULL);
-	i = 0;
-	j = start;
-	while (i < len && j < ft_strlen(s))
-	{
-		substr[i] = s[j];
-		i++;
-		j++;
-	}
-	substr[i] = '\0';
+	build_str(&substr, s, start, len);
 	return (substr);
 }
 

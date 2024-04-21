@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   try_tokens.c                                       :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/18 13:18:03 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/18 14:53:45 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/20 10:29:03 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,12 +26,14 @@ static int	tokens_p1(char *line, int	*i, t_buffer *buffer)
 	}
 	else if (ft_strncmp(&line[*i], "&&", 2) == 0)
 	{
-		lex_lstadd_back(&buffer->lexer_list, lex_lstnew(NULL, AND_OPERATOR, buffer));
+		lex_lstadd_back(&buffer->lexer_list,
+			lex_lstnew(NULL, AND_OPERATOR, buffer));
 		*i += 2;
 	}
 	else if (line[*i] == '(')
 	{
-		lex_lstadd_back(&buffer->lexer_list, lex_lstnew(NULL, PARENTHESIS_BEGIN, buffer));
+		lex_lstadd_back(&buffer->lexer_list,
+			lex_lstnew(NULL, PARENTHESIS_BEGIN, buffer));
 		(*i)++;
 	}
 	else
@@ -43,12 +45,14 @@ static int	tokens_p2(char *line, int	*i, t_buffer *buffer)
 {
 	if (line[*i] == ')')
 	{
-		lex_lstadd_back(&buffer->lexer_list, lex_lstnew(NULL, PARENTHESIS_END, buffer));
+		lex_lstadd_back(&buffer->lexer_list,
+			lex_lstnew(NULL, PARENTHESIS_END, buffer));
 		(*i)++;
 	}
 	else if (ft_strncmp(&line[*i], "||", 2) == 0)
 	{
-		lex_lstadd_back(&buffer->lexer_list, lex_lstnew(NULL, OR_OPERATOR, buffer));
+		lex_lstadd_back(&buffer->lexer_list,
+			lex_lstnew(NULL, OR_OPERATOR, buffer));
 		*i += 2;
 	}
 	else if (line[*i] == '<')

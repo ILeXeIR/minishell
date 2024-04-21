@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/01 19:36:19 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/04/19 10:03:03 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/21 16:47:10 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,6 +32,7 @@
 # include "debug_functions/debug.h"
 # include "lexer/lexer.h"
 # include "expander/expander.h"
+# include "parser/parser.h"
 
 # define END -10 // What is it?
 # define ALLOCFAIL -11 // What is it?
@@ -123,6 +124,7 @@ typedef struct s_quotes_part
 	char					*part;
 	struct s_quotes_part	*next;
 	t_bool					shifted_due_to_env_lex_expand;
+	t_bool					built_expanded_into_latest_strpart;
 }	t_quotes_part;
 
 typedef struct s_env
@@ -139,6 +141,7 @@ typedef struct s_lexer
 	t_token_type	token_type;
 	struct s_lexer	*next;
 	t_bool			expanded_from_env;
+	t_bool			extra_space_if_new_strpart;
 }	t_lexer;
 
 typedef struct s_command
@@ -152,14 +155,14 @@ typedef struct s_command
 	int					cmd_group_len;
 	int					parenthesis_cnt_personal;
 	int					parenthesis_status;
-}	t_command;
+}	t_cmd;
 
 typedef struct s_buffer
 {
 	t_env				*env_list;
 	t_env				*backup_env_list;
 	t_lexer				*lexer_list;
-	t_command			*cmd_list;
+	t_cmd			*cmd_list;
 	int					std_in;
 	int					std_out;
 	int					pipefd_in;
@@ -167,10 +170,10 @@ typedef struct s_buffer
 	int					exit_status_saved;
 	char				*err_msg;
 	t_lexer				**lex_ptrs;
-	t_command			**starting_cmd_of_group_ptr_array;
+	t_cmd			**group_start_cmd;
 	int					cmd_group_logic_status;
-	int					cmd_group_temporary_cnt;
-	int					starting_cmd_of_groups_index;
+	int					cmd_group_temp_cnt;
+	int					group_cmds_i;
 	char				**envp;
 	int					is_pipe;
 	int					is_child;
@@ -232,10 +235,10 @@ void	env_shlvl_set(t_buffer *buffer, char *new_value);
 void	env_shlvl_export(t_buffer *buffer, char *str);
 
 // executor/command_execute.c
-pid_t	exec_command(t_lexer *lexer_arg, t_command *cmd, t_buffer *buffer);
+pid_t	exec_command(t_lexer *lexer_arg, t_cmd *cmd, t_buffer *buffer);
 
 // executor/command_prepare.c
-char	*get_command(char *cmd, t_buffer *buffer);
+char	*get_cmd(char *cmd, t_buffer *buffer);
 char	**get_args_array(t_lexer *lexer);
 void	cmd_malloc_error_check(t_buffer *buffer, char *cmd, char **cmd_args);
 
@@ -245,7 +248,7 @@ void	executor(t_buffer *buffer);
 // executor/executor_utils.c
 void	replace_std_fd(int fd, int std_fd, t_buffer *buffer);
 t_bool	get_last_child_status(pid_t pid, t_buffer *buffer);
-t_bool	is_cmd_in_pipe(t_command *cmd);
+t_bool	is_cmd_in_pipe(t_cmd *cmd);
 void	free_array(char **array);
 char	*get_temp_filename(int i, t_buffer *buffer);
 
@@ -274,17 +277,16 @@ char	*join_strparts_except_last(t_quotes_part *str_part_lst, t_buffer *buffer, i
 void	free_lex_ptrs(t_buffer *buffer);
 int		lex_size(t_lexer *lex_node);
 int		cmd_lex_size(t_lexer *lex_node);
-void	error_message(int error_type, int type, t_lexer *lex);
+void	set_err_and_msg(int type, t_lexer *lex, t_buffer *buffer);
 
 void			strpart_lstadd_back(t_quotes_part **lst, t_quotes_part *new);
 t_quotes_part	*strpart_lstlast(t_quotes_part *lst);
 t_quotes_part	*strpart_lstnew(char *str, int quote_type, t_buffer *buffer);
 int				strpart_lst_size(t_quotes_part *node);
 
-void	parser(t_command **command_lst, t_lexer **lex_lst, t_buffer *buffer);
-int		check_group_cnts(t_buffer *buffer, t_lexer **lex_current);
+int		check_group_cnts(t_buffer *buffer, t_lexer **lex_cur);
 
-void		lexnode_to_redir_lst(t_lexer **redir_lst, t_lexer **lex_current);
-t_command	*cmd_lstnew(char **args, int token, t_buffer *buffer);
+void		lexnode_to_redir_lst(t_lexer **redir_lst, t_lexer **lex_cur);
+t_cmd	*cmd_lstnew(char **args, int token, t_buffer *buffer);
 
 #endif

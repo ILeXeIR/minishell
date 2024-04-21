@@ -1,0 +1,159 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   eetl.c                                             :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2024/04/07 10:04:38 by rverhoev          #+#    #+#             */
+/*   Updated: 2024/04/21 16:50:00 by rikverhoeve      ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
+
+#include "expander.h"
+
+/**
+ * 	make expander loop have str_part_str resume correctly
+ * 
+ * aa$var$PWD
+ * $var ->   "echo test 123"
+ * "echo" -> "aaecho" --> <aaecho>
+ * 
+ * --> + <test> <123>
+ * (exp_from_env=TRUE)
+ * 
+ * "aa$var$PWD" -> remaining = "$PWD"
+ * 
+ * "$PWD" -> add strpart new
+ * (shifted due to env_lex_expand=TRUE)
+*/
+void	handle_remaining_str(t_insert_expand_tools	*tools,
+	char *original_strpart, t_quotes_part **str_part_lst, t_buffer *buffer)
+{
+	int		total_len;
+	int		new_start;
+	int		new_len;
+	char	*remaining_strpart;
+
+	total_len = ft_strlen(original_strpart);
+	new_start = tools->start + tools->len;
+	new_len = total_len - new_start;
+	if (new_len == 0)
+	{
+		free(original_strpart);
+		return ;
+	}
+	remaining_strpart = ft_substr(original_strpart, new_start, new_len);
+	if (!remaining_strpart)
+		clean_and_exit(MALLOC_ERROR, buffer);
+	free(original_strpart);
+	strpart_lstadd_back(str_part_lst,
+		strpart_lstnew(remaining_strpart, NOQUOTES, buffer));
+	tools->i = 0;
+	strpart_lstlast(*str_part_lst)->shifted_due_to_env_lex_expand = TRUE;
+}
+// printf("remaining %s\n", remaining_strpart);
+
+/**
+ * aa$var$PWD
+ * $var ->   "echo test 123"
+ * "echo" -> "aaecho" --> <aaecho>
+ * 
+ * --> + <test> <123>
+ * (exp_from_env=TRUE)
+ * 
+*/
+void	build_more_expanded_lexes(t_insert_expand_tools *eetl_tools,
+	char *expanded_str, t_buffer *buffer)
+{
+	char	*expanded_substr;
+
+	expanded_substr = ft_substr(expanded_str,
+			eetl_tools->start, eetl_tools->len);
+	if (scan_and_try_wildcard(expanded_substr, buffer, FALSE) != MATCHING)
+		lex_lstadd_back(&buffer->lexer_list,
+			lex_lstnew(expanded_substr, WORD, buffer));
+	lex_lstlast(buffer->lexer_list)->expanded_from_env = TRUE;
+	if (eetl_tools->space_after_last_lex == TRUE)
+		lex_lstlast(buffer->lexer_list)->
+			extra_space_if_new_strpart = TRUE;
+}
+//printf("expanded 2nd %s %d %d\n", expanded_substr,
+//	eetl_tools->start ,eetl_tools->len);
+
+void	eetl_build_lex(t_parameter_pts_holder *p)
+{
+	char	*expanded_substr;
+	char	*original_strpart;
+
+	if (p->eetl_tools->eetl_build_lex_i == 0)
+	{
+		if (p->eetl_tools->space_preceding_first_lex == TRUE)
+		{
+			p->eetl_tools->start--;
+			p->eetl_tools->len++;
+		}
+		expanded_substr = ft_substr(p->expanded_str,
+				p->eetl_tools->start, p->eetl_tools->len);
+		original_strpart = ft_strdup(p->latest_part->part);
+		build_first_expanded_lex(p, expanded_substr, original_strpart);
+		handle_remaining_str(p->tools, original_strpart,
+			p->str_part_lst, p->buffer);
+	}
+	else
+		build_more_expanded_lexes(p->eetl_tools, p->expanded_str, p->buffer);
+}
+
+/**
+ * 
+ * env expand to lexes = eetl
+ * 
+ * _______________________________________________________________________
+ * 
+ * first env expanded lex:
+ * if only 1 strpart? insert it
+ * if multiple previous strparts, concat it to last one and lexnew
+ * 
+ * 
+ * example: var="ls -l -a"
+ * $var$PWD    --->   <ls> <-l> <-a$PWD>
+ * 
+ * the remaining str after('$PWD') has to be concatted to last env expanded lex
+ * this $PWD will be expanded in next round of try_expander()
+ * after try_expander() it will be dynamicly concatted
+ * 
+ * second and consecutives env expanded lexes:
+ * lexnew and add with expanded str
+ * set env_exp_lexes bool so that a following strpart can be dynamicly joined
+ * 
+ * 
+ * env expand to lexes tools = eetl_tools
+ * space padding decided with bools instead of index shifting?
+*/
+int	try_env_expand_to_lex_nodes(t_parameter_pts_holder *p,
+	char *expanded_str, t_quotes_part *latest_part)
+{
+	t_insert_expand_tools	eetl_tools;
+
+	if (check_for_multiple_words_or_spaces(expanded_str) == NO_ENV_EXPAND
+		|| latest_part->type == DOUBLE_QUOTE)
+		return (NOT_EXPANDED);
+	init_index_tools(&eetl_tools);
+	put_pointers_in_holder_2(p, &eetl_tools, latest_part, expanded_str);
+	while (expanded_str[eetl_tools.i] != '\0')
+	{
+		reset_eetl_conditions(&eetl_tools);
+		if (eetl_tools.eetl_build_lex_i == 0)
+			parse_preceding_spaces(expanded_str, &eetl_tools);
+		else if (parse_between_and_after_spaces(expanded_str, &eetl_tools) == END)
+			break ;
+		eetl_tools.start = eetl_tools.i;
+		eetl_parse_word(expanded_str, &eetl_tools);
+		if ((expanded_str[eetl_tools.i] == ' ' || expanded_str[eetl_tools.i] == '\t') && check_if_last_expansion(&expanded_str[eetl_tools.i]))
+			eetl_tools.space_after_last_lex = TRUE;
+		eetl_tools.len = eetl_tools.i - eetl_tools.start;
+		eetl_build_lex(p);
+		eetl_tools.eetl_build_lex_i++;
+	}
+	return (free(expanded_str), EXPANDED);
+}

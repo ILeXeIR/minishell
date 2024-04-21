@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        ::::::::            */
-/*   heredoc.c                                          :+:    :+:            */
-/*                                                     +:+                    */
-/*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
-/*                                                   +#+                      */
-/*   Created: 2024/03/15 16:15:49 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/04/16 19:59:56 by alpetukh      ########   odam.nl         */
+/*                                                        :::      ::::::::   */
+/*   heredoc.c                                          :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2024/03/15 16:15:49 by alpetukh          #+#    #+#             */
+/*   Updated: 2024/04/21 14:35:05 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -93,7 +93,7 @@ static void	heredoc_fork(t_lexer *lexer_hd, t_buffer *buffer, int i)
 
 void	resolve_heredocs(t_buffer *buffer)
 {
-	t_command	*cmd;
+	t_cmd		*cmd;
 	t_lexer		*lexer_in;
 	int			i;
 

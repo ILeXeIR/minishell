@@ -6,13 +6,14 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/18 20:19:12 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/18 20:28:41 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/21 17:06:30 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "lexer.h"
 
-char	*join_strparts(t_quotes_part *str_part_lst, t_buffer *buffer, int *wild_card_quotes_check)
+char	*join_strparts(t_quotes_part *str_part_lst,
+	t_buffer *buffer, int *wild_card_quotes_check)
 {
 	int				str_len;
 	char			*total_str;
@@ -33,7 +34,8 @@ char	*join_strparts(t_quotes_part *str_part_lst, t_buffer *buffer, int *wild_car
 	return (total_str);
 }
 
-char	*join_strparts_except_last(t_quotes_part *str_part_lst, t_buffer *buffer, int *wild_card_quotes_check)
+char	*join_strparts_except_last(t_quotes_part *str_part_lst,
+	t_buffer *buffer, int *wild_card_quotes_check)
 {
 	int				str_len;
 	char			*total_str;
@@ -41,7 +43,7 @@ char	*join_strparts_except_last(t_quotes_part *str_part_lst, t_buffer *buffer, i
 
 	str_len = strpart_strlen(str_part_lst, TRUE);
 	if (str_len <= 1)
-		return (NULL);
+		return ((char *)FALSE);
 	total_str = malloc(sizeof(char) * str_len);
 	if (!total_str)
 		clean_and_exit(MALLOC_ERROR, buffer);
@@ -60,13 +62,32 @@ char	*join_strparts_except_last(t_quotes_part *str_part_lst, t_buffer *buffer, i
 
 /**
  * joins whole new str_part to last expanded lex(by way of env)
+ * 
+ * this is when a part has been expanded into multiple lexes
+ * 
 */
-void join_latest_str_part_to_last_lex(t_quotes_part *str_part_lst, t_buffer *buffer)
+void	join_latest_str_part_to_last_lex(t_quotes_part *str_part_lst,
+	t_buffer *buffer)
 {
 	t_lexer	*last_lex;
 
-	//printf("dynamicly joined\n");
 	last_lex = lex_lstlast(buffer->lexer_list);
-	expand_str(&last_lex->word, strpart_lstlast(str_part_lst)->part, buffer);
-	scan_and_try_wildcard(last_lex->word, buffer, TRUE);
+	if (!last_lex)
+		return ;
+	if (last_lex->extra_space_if_new_strpart == FALSE)
+	{
+		expand_str(&last_lex->word, strpart_lstlast(str_part_lst)->part, buffer);
+		scan_and_try_wildcard(last_lex->word, buffer, TRUE);
+	}
+	else
+	{
+		if (scan_and_try_wildcard(strpart_lstlast(str_part_lst)->part,
+			buffer, FALSE) != MATCHING)
+			lex_lstadd_back(&buffer->lexer_list,
+				lex_lstnew(
+					ft_strdup(strpart_lstlast(str_part_lst)->part),
+					WORD, buffer));
+	}
 }
+// if (last_lex->waiting_for_strpart)
+//printf("dynamicly joined\n");

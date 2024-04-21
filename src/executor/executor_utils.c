@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        ::::::::            */
-/*   executor_utils.c                                   :+:    :+:            */
-/*                                                     +:+                    */
-/*   By: alpetukh <alpetukh@student.codam.nl>         +#+                     */
-/*                                                   +#+                      */
-/*   Created: 2024/04/16 17:43:34 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/04/16 19:58:24 by alpetukh      ########   odam.nl         */
+/*                                                        :::      ::::::::   */
+/*   executor_utils.c                                   :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2024/04/16 17:43:34 by alpetukh          #+#    #+#             */
+/*   Updated: 2024/04/20 09:55:10 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -42,7 +42,7 @@ t_bool	get_last_child_status(pid_t pid, t_buffer *buffer)
 	return (FALSE);
 }
 
-t_bool	is_cmd_in_pipe(t_command *cmd)
+t_bool	is_cmd_in_pipe(t_cmd *cmd)
 {
 	if (cmd->operator == PIPE)
 		return (TRUE);

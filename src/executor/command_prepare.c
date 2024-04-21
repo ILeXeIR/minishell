@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        ::::::::            */
-/*   command_prepare.c                                  :+:    :+:            */
-/*                                                     +:+                    */
-/*   By: alpetukh <alpetukh@student.codam.nl>         +#+                     */
-/*                                                   +#+                      */
-/*   Created: 2024/04/16 17:39:06 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/04/16 19:01:10 by alpetukh      ########   odam.nl         */
+/*                                                        :::      ::::::::   */
+/*   command_prepare.c                                  :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2024/04/16 17:39:06 by alpetukh          #+#    #+#             */
+/*   Updated: 2024/04/20 09:55:10 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -29,7 +29,7 @@ static char	*create_path(char *s1, char *s2)
 	return (new_str);
 }
 
-char	*get_command(char *cmd, t_buffer *buffer)
+char	*get_cmd(char *cmd, t_buffer *buffer)
 {
 	char		*command;
 	char		**paths;

@@ -25,7 +25,7 @@ static size_t	nbr_len(int n)
 	return (i);
 }
 
-char	*zero_case()
+char	*zero_case(void)
 {
 	char		*str_num;
 

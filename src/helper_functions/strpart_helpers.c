@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/16 14:01:33 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/18 20:46:35 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/21 14:34:34 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,6 +23,7 @@ t_quotes_part	*strpart_lstnew(char *str, int quote_type, t_buffer *buffer)
 	rtn->type = quote_type;
 	rtn->next = NULL;
 	rtn->shifted_due_to_env_lex_expand = FALSE;
+	rtn->built_expanded_into_latest_strpart = FALSE;
 	return (rtn);
 }
 
@@ -55,7 +56,6 @@ int	strpart_lst_size(t_quotes_part *node)
 	i = 0;
 	while (node != NULL)
 	{
-		// printf("%p->word %s\n ", lex_node, lex_node->word);
 		node = node->next;
 		i++;
 	}

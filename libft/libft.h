@@ -97,7 +97,7 @@ int		ft_tolower(int c);
 
 //			Bases
 void	ft_putnbr_base(int nbr, char *base);
-int	ft_atoi_base(char *str, char *base);
-unsigned int	ft_uint_atoi_base(char *str, char *base);
+int		ft_atoi_base(char *str, char *base);
+size_t	ft_uint_atoi_base(char *str, char *base);
 
 #endif

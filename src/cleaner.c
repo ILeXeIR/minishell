@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        ::::::::            */
-/*   cleaner.c                                          :+:    :+:            */
-/*                                                     +:+                    */
-/*   By: alpetukh <alpetukh@student.codam.nl>         +#+                     */
-/*                                                   +#+                      */
-/*   Created: 2024/04/16 19:34:50 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/04/16 19:35:42 by alpetukh      ########   odam.nl         */
+/*                                                        :::      ::::::::   */
+/*   cleaner.c                                          :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2024/04/16 19:34:50 by alpetukh          #+#    #+#             */
+/*   Updated: 2024/04/20 09:55:10 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -28,7 +28,7 @@ void	print_error(t_exit_code code, char *err_msg)
 
 static void	free_cmd_list(t_buffer *buffer)
 {
-	t_command	*cmd;
+	t_cmd	*cmd;
 
 	while (buffer->cmd_list != NULL)
 	{
@@ -46,10 +46,10 @@ void	clean_and_exit(t_exit_code code, t_buffer *buffer)
 		free_env_list(buffer);
 	free_cmd_list(buffer);
 	free_lex_ptrs(buffer);
-	if (buffer->starting_cmd_of_group_ptr_array != NULL)
+	if (buffer->group_start_cmd != NULL)
 	{
-		free(buffer->starting_cmd_of_group_ptr_array);
-		buffer->starting_cmd_of_group_ptr_array = NULL;
+		free(buffer->group_start_cmd);
+		buffer->group_start_cmd = NULL;
 	}
 	buffer->lexer_list = NULL;
 	if (buffer->std_in != -1 && code != NOT_EXIT)

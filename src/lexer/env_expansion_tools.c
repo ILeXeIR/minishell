@@ -1,17 +1,20 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   env_expanded_tools.c                               :+:      :+:    :+:   */
+/*   env_expansion_tools.c                              :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/18 20:30:23 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/18 20:30:34 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/20 10:17:24 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "lexer.h"
 
+/**
+ * if last lex expanded from env
+*/
 int	check_last_lex_node_if_came_from_env(t_buffer *buffer)
 {
 	if (buffer->lexer_list != NULL)
@@ -34,7 +37,8 @@ int	last_strpart_shifted_for_env_expanded(t_quotes_part	*str_part_lst)
 {
 	if (str_part_lst != NULL)
 	{
-		if (strpart_lstlast(str_part_lst)->shifted_due_to_env_lex_expand == TRUE)
+		if (strpart_lstlast(str_part_lst)
+			->shifted_due_to_env_lex_expand == TRUE)
 			return (TRUE);
 		else
 			return (FALSE);

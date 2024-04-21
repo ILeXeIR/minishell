@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        ::::::::            */
-/*   command_execute.c                                  :+:    :+:            */
-/*                                                     +:+                    */
-/*   By: alpetukh <alpetukh@student.codam.nl>         +#+                     */
-/*                                                   +#+                      */
-/*   Created: 2024/04/16 17:39:26 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/04/16 18:59:58 by alpetukh      ########   odam.nl         */
+/*                                                        :::      ::::::::   */
+/*   command_execute.c                                  :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2024/04/16 17:39:26 by alpetukh          #+#    #+#             */
+/*   Updated: 2024/04/20 09:55:10 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -64,7 +64,7 @@ static void	check_command(t_buffer *buffer, char *command, char **cmd_args)
 		print_error(NOT_EXIT, command);
 }
 
-pid_t	exec_command(t_lexer *lexer_arg, t_command *cmd, t_buffer *buffer)
+pid_t	exec_command(t_lexer *lexer_arg, t_cmd *cmd, t_buffer *buffer)
 {
 	char	*command;
 	char	**cmd_args;
@@ -75,7 +75,7 @@ pid_t	exec_command(t_lexer *lexer_arg, t_command *cmd, t_buffer *buffer)
 		cmd->builtin(buffer, lexer_arg->next);
 		return (-1);
 	}
-	command = get_command(lexer_arg->word, buffer);
+	command = get_cmd(lexer_arg->word, buffer);
 	cmd_args = get_args_array(lexer_arg);
 	cmd_malloc_error_check(buffer, command, cmd_args);
 	check_command(buffer, command, cmd_args);

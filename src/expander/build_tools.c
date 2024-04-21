@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/18 21:16:19 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/18 21:18:01 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/19 13:40:54 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,9 +20,9 @@
  * and so expanded($PWD) comes at tools->i
  * '$PWD' text lenght is subtracted from total lenght
  *
- *
+ * concat expanded onto latest part
  */
-void insert_expanded_str(char *expanded_str, t_quotes_part *latest_part, t_insert_expand_tools *tools, t_buffer *buffer)
+void insert_expanded_str_into_latest_part(char *expanded_str, t_quotes_part *latest_part, t_insert_expand_tools *tools, t_buffer *buffer)
 {
 	char *new_str;
 	int len;

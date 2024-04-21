@@ -1,28 +1,28 @@
 
 #include "debug.h"
 
-void	print_cmd_lst(t_command	*cmd_lst)
+void	print_cmd_lst(t_cmd	*cmd_lst)
 {
-	t_command	*current_cmd;
-	t_lexer		*current_cmd_arg;
+	t_cmd	*cmd_cur;
+	t_lexer		*cmd_cur_arg;
 	t_lexer		*current_out;
 	t_lexer		*current_in;
 
-	current_cmd = cmd_lst;
-	while (current_cmd != NULL)
+	cmd_cur = cmd_lst;
+	while (cmd_cur != NULL)
 	{
-		if (current_cmd == NULL)
+		if (cmd_cur == NULL)
 			return ;
 		dprintf(2, "CMD:\targs=[");
-		current_cmd_arg = current_cmd->arg_lst;
-		while (current_cmd_arg != NULL)
+		cmd_cur_arg = cmd_cur->arg_lst;
+		while (cmd_cur_arg != NULL)
 		{
-			dprintf(2, "{%s}", current_cmd_arg->word);
-			current_cmd_arg = current_cmd_arg->next;
+			dprintf(2, "{%s}", cmd_cur_arg->word);
+			cmd_cur_arg = cmd_cur_arg->next;
 		}
 		dprintf(2, "]");
 		dprintf(2, "\tout lst=[");
-		current_out = current_cmd->out_lst;
+		current_out = cmd_cur->out_lst;
 		while (current_out != NULL)
 		{
 			dprintf(2, "{%s", current_out->word);
@@ -32,7 +32,7 @@ void	print_cmd_lst(t_command	*cmd_lst)
 		}
 		dprintf(2, "]");
 		dprintf(2, "\tin lst=[");
-		current_in = current_cmd->in_lst;
+		current_in = cmd_cur->in_lst;
 		while (current_in != NULL)
 		{
 			dprintf(2, "{%s", current_in->word);
@@ -41,55 +41,55 @@ void	print_cmd_lst(t_command	*cmd_lst)
 			current_in = current_in->next;
 		}
 		dprintf(2, "]\tPRE_OPERATOR_TYPE=[");
-		if (current_cmd->operator == AND_OPERATOR)
+		if (cmd_cur->operator == AND_OPERATOR)
 			dprintf(2, "AND");
-		else if (current_cmd->operator == OR_OPERATOR)
+		else if (cmd_cur->operator == OR_OPERATOR)
 			dprintf(2, "OR");
-		else if (current_cmd->operator == PIPE)
+		else if (cmd_cur->operator == PIPE)
 			dprintf(2, "PIPE");
 		else
 			dprintf(2, "NONE");
-		dprintf(2, "]\tLENGHT_OF_CMD_GROUP=[%d]", current_cmd->cmd_group_len);
-		if (current_cmd->parenthesis_status == OPEN)
+		dprintf(2, "]\tLENGHT_OF_CMD_GROUP=[%d]", cmd_cur->cmd_group_len);
+		if (cmd_cur->parenthesis_status == OPEN)
 			dprintf(2, "\tPARENTHESIS_STATUS= OPEN");
-		else if (current_cmd->parenthesis_status == CLOSED)
+		else if (cmd_cur->parenthesis_status == CLOSED)
 			dprintf(2, "\tPARENTHESIS_STATUS= CLOSED");
 		else
 			dprintf(2, "\tPARENTHESIS_STATUS= NONE");
-		dprintf(2, "\tbuiltin=[%p]\n", current_cmd->builtin);
-		current_cmd = current_cmd->next;
+		dprintf(2, "\tbuiltin=[%p]\n", cmd_cur->builtin);
+		cmd_cur = cmd_cur->next;
 	}
 }
 
 void	print_lex(t_lexer	*lex_lst)
 {
-	t_lexer	*lex_current;
+	t_lexer	*lex_cur;
 
 	dprintf(2,"LEX:\t");
-	lex_current = lex_lst;
-	while (lex_current != NULL)
+	lex_cur = lex_lst;
+	while (lex_cur != NULL)
 	{
-		if (lex_current->token_type == PIPE)
+		if (lex_cur->token_type == PIPE)
 			dprintf(2, "<PIPE>");
-		else if (lex_current->token_type == IN)
+		else if (lex_cur->token_type == IN)
 			dprintf(2, "<IN>");
-		else if (lex_current->token_type == OUT)
+		else if (lex_cur->token_type == OUT)
 			dprintf(2, "<OUT>");
-		else if (lex_current->token_type == HEREDOC)
+		else if (lex_cur->token_type == HEREDOC)
 			dprintf(2, "<HEREDOC>");
-		else if (lex_current->token_type == AND_OPERATOR)
+		else if (lex_cur->token_type == AND_OPERATOR)
 			dprintf(2, "<AND>");
-		else if (lex_current->token_type == OR_OPERATOR)
+		else if (lex_cur->token_type == OR_OPERATOR)
 			dprintf(2, "<OR>");
-		else if (lex_current->token_type == PARENTHESIS_BEGIN)
+		else if (lex_cur->token_type == PARENTHESIS_BEGIN)
 			dprintf(2, "< ( >");
-		else if (lex_current->token_type == PARENTHESIS_END)
+		else if (lex_cur->token_type == PARENTHESIS_END)
 			dprintf(2, "< ) >");
-		else if (lex_current->token_type == APPEND)
+		else if (lex_cur->token_type == APPEND)
 			dprintf(2, "<APPEND>");
 		else
-			dprintf(2, "<%s>", lex_current->word);
-		lex_current = lex_current->next;
+			dprintf(2, "<%s>", lex_cur->word);
+		lex_cur = lex_cur->next;
 	}
 	dprintf(2,"\n");
 }
@@ -105,10 +105,10 @@ void print_lex_ptrs(t_lexer **lex_arr)
 	}
 }
 
-void check_cmd_position(t_command	**cmd_current, t_buffer *buffer)
+void check_cmd_position(t_cmd	**cmd_current, t_buffer *buffer)
 {
 	int j = 0;
-	t_command *cmd_curry;
+	t_cmd *cmd_curry;
 
 	// if (cmd_current == NULL)
 	// {

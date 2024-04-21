@@ -1,18 +1,18 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        ::::::::            */
-/*   executor_main.c                                    :+:    :+:            */
-/*                                                     +:+                    */
-/*   By: alpetukh <alpetukh@student.codam.nl>         +#+                     */
-/*                                                   +#+                      */
-/*   Created: 2024/04/16 18:51:19 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/04/16 18:52:51 by alpetukh      ########   odam.nl         */
+/*                                                        :::      ::::::::   */
+/*   executor_main.c                                    :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2024/04/16 18:51:19 by alpetukh          #+#    #+#             */
+/*   Updated: 2024/04/20 09:55:10 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../minishell.h"
 
-static t_command	*handle_logical_operators(t_command *cmd, int exit_status)
+static t_cmd	*handle_logical_operators(t_cmd *cmd, int exit_status)
 {
 	int	skip_cmd;
 
@@ -52,7 +52,7 @@ static t_bool	wait_all_children(pid_t pid, t_buffer *buffer)
 	return (is_interrupted);
 }
 
-static void	executor_loop(t_buffer *buffer, t_command *cmd)
+static void	executor_loop(t_buffer *buffer, t_cmd *cmd)
 {
 	int			pipefd[2];
 	pid_t		pid;

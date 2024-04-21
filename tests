@@ -3,3 +3,22 @@
 
 
 export v="		een			twee			drie		"
+
+&& ||
+minishell> command_1 || (command_2 | command_3 && (infile < command_4 || command_5 > out))
+
+no |, <, > before () or after
+(echo aaaa || echo test && eco 3) || ((echo test && echo twee ) 			|| echo drie && (echo vier || echo 5 > out))
+
+echo			tabstest		
+een			twee		drie		
+
+
+
+
+minishell> export v="aaa bbb"
+LEX:	<export><v=aaa bbb>
+CMD:	args=[{export}{v=aaa bbb}]	out lst=[]	in lst=[]	PRE_OPERATOR_TYPE=[NONE]	LENGHT_OF_CMD_GROUP=[0]	PARENTHESIS_STATUS= NONE	builtin=[0x10d0ab]
+minishell> $v
+==9448== Invalid read of size 4
+==9448==    at 0x110793: build_first_expanded_lex (eetl_build_first_lex.c:67)

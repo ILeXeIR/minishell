@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   lexer_helper_functions.c                           :+:      :+:    :+:   */
+/*   lex_lst_std_functions.c                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/10 12:15:34 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/18 19:47:34 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/21 16:46:31 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -15,7 +15,6 @@
 t_lexer	*lex_lstlast(t_lexer *lst)
 {
 	t_lexer	*current;
-	//printf("oo\n");
 
 	if (lst == NULL)
 		return (0);
@@ -46,6 +45,7 @@ t_lexer	*lex_lstnew(char *word, int token, t_buffer *buffer)
 	rtn->token_type = token;
 	rtn->next = NULL;
 	rtn->expanded_from_env = FALSE;
+	rtn->extra_space_if_new_strpart = FALSE;
 	return (rtn);
 }
 

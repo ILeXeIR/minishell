@@ -6,14 +6,15 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/18 20:27:48 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/18 20:29:01 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/20 10:30:28 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "lexer.h"
 
 /**
- * normally apposed to during the while loop when a lex/ new lex is expanded from env
+ * normally apposed to during the while loop
+ * when a lex/ new lex is expanded from env
 */
 void	join_strparts_normally(t_quotes_part	*str_part_lst, t_buffer *buffer)
 {
@@ -21,18 +22,21 @@ void	join_strparts_normally(t_quotes_part	*str_part_lst, t_buffer *buffer)
 	int		wild_card_from_within_a_quotes_part_present;
 
 	wild_card_from_within_a_quotes_part_present = 0;
-	//printf("normally joined\n");
-	total_str = join_strparts(str_part_lst, buffer, &wild_card_from_within_a_quotes_part_present);
+	total_str = join_strparts(str_part_lst, buffer,
+			&wild_card_from_within_a_quotes_part_present);
 	if (!total_str)
 		return ;
 	if (wild_card_from_within_a_quotes_part_present)
-		lex_lstadd_back(&buffer->lexer_list, lex_lstnew(ft_strdup(total_str), WORD, buffer));
+		lex_lstadd_back(&buffer->lexer_list,
+			lex_lstnew(ft_strdup(total_str), WORD, buffer));
 	else if (scan_and_try_wildcard(total_str, buffer, FALSE) != MATCHING)
-		lex_lstadd_back(&buffer->lexer_list, lex_lstnew(ft_strdup(total_str), WORD, buffer));
+		lex_lstadd_back(&buffer->lexer_list,
+			lex_lstnew(ft_strdup(total_str), WORD, buffer));
 	free(total_str);
 }
 
-void	post_joining_and_clearing_parts(int *start, char *line, int	*i, t_quotes_part	*str_part_lst, t_buffer *buffer)
+void	post_joining_and_clearing_parts(int *start, int	*i,
+	t_quotes_part	*str_part_lst, t_buffer *buffer)
 {
 	if (*i > *start && check_last_lex_node_if_came_from_env(buffer) == FALSE)
 		join_strparts_normally(str_part_lst, buffer);

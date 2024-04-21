@@ -6,15 +6,15 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/10 12:20:06 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/14 10:31:10 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/20 09:55:10 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "../minishell.h"
 
-t_command	*cmd_lstlast(t_command *lst)
+t_cmd	*cmd_lstlast(t_cmd *lst)
 {
-	t_command	*current;
+	t_cmd	*current;
 
 	if (lst == NULL)
 		return (0);
@@ -24,7 +24,7 @@ t_command	*cmd_lstlast(t_command *lst)
 	return (current);
 }
 
-void	cmd_lstadd_back(t_command **lst, t_command *new)
+void	cmd_lstadd_back(t_cmd **lst, t_cmd *new)
 {
 	if (!lst || !new)
 		return ;
@@ -34,12 +34,12 @@ void	cmd_lstadd_back(t_command **lst, t_command *new)
 		cmd_lstlast(*lst)->next = new;
 }
 
-t_command	*cmd_lstnew(char **args, int token, t_buffer *buffer)
+t_cmd	*cmd_lstnew(char **args, int token, t_buffer *buffer)
 {
-	t_command	*rtn;
+	t_cmd	*rtn;
 
 	(void)args;
-	rtn = (t_command *)malloc(sizeof(t_command));
+	rtn = (t_cmd *)malloc(sizeof(t_cmd));
 	if (!rtn)
 		clean_and_exit(MALLOC_ERROR, buffer);
 	rtn->operator = token;
@@ -59,21 +59,21 @@ t_command	*cmd_lstnew(char **args, int token, t_buffer *buffer)
 	redir variable's node->next to NULL.
 	handling as seperate lists, otherwise it also has all next links.
 */
-void	lexnode_to_redir_lst(t_lexer **redir_lst, t_lexer **lex_current)
+void	lexnode_to_redir_lst(t_lexer **redir_lst, t_lexer **lex_cur)
 {
 	t_lexer	*tmp;
 
 	if (*redir_lst == NULL)
 	{
-		tmp = *lex_current;
-		(*lex_current) = (*lex_current)->next;
+		tmp = *lex_cur;
+		(*lex_cur) = (*lex_cur)->next;
 		tmp->next = NULL;
 		*redir_lst = tmp;
 	}
 	else
 	{
-		tmp = *lex_current;
-		(*lex_current) = (*lex_current)->next;
+		tmp = *lex_cur;
+		(*lex_cur) = (*lex_cur)->next;
 		tmp->next = NULL;
 		lex_lstlast(*redir_lst)->next = tmp;
 	}

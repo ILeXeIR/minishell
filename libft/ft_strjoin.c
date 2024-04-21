@@ -1,7 +1,7 @@
 /* ************************************************************************** */
 /*                                                                            */
 /*                                                        :::      ::::::::   */
-/*   ft_strjoin_v2.c                                     :+:         :+:    :+:  */
+/*   ft_strjoin_v2.c                                     :+:         :+:    :+*/
 /*                                                    +:+ +:+         +:+     */
 /*   By: rverhoev <marvin@42.fr>                    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
@@ -12,6 +12,25 @@
 
 #include "libft.h"
 
+static void	build_str(char **strjoined, char const *s1, char const *s2)
+{
+	unsigned int	i;
+	unsigned int	j;
+
+	i = 0;
+	while (s1[i])
+	{
+		(*strjoined)[i] = s1[i];
+		i++;
+	}
+	j = 0;
+	while (s2[j])
+	{
+		(*strjoined)[j + i] = s2[j];
+		j++;
+	}
+	(*strjoined)[j + i] = '\0';
+}
 
 /**
  * if s1 is NULL, builds new copy of s2 and returns it
@@ -20,8 +39,6 @@
 char	*ft_strjoin_v2(char const *s1, char const *s2)
 {
 	char			*strjoined;
-	unsigned int	i;
-	unsigned int	j;
 
 	if (!s1 && !s2)
 		return (NULL);
@@ -31,19 +48,7 @@ char	*ft_strjoin_v2(char const *s1, char const *s2)
 			* (ft_strlen((char *)s1) + ft_strlen((char *)s2) + 1));
 	if (strjoined == NULL)
 		return (NULL);
-	i = 0;
-	while (s1[i])
-	{
-		strjoined[i] = s1[i];
-		i++;
-	}
-	j = 0;
-	while (s2[j])
-	{
-		strjoined[j + i] = s2[j];
-		j++;
-	}
-	strjoined[j + i] = '\0';
+	build_str(&strjoined, s1, s2);
 	return (strjoined);
 }
 //int main()

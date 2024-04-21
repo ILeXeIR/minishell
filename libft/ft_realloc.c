@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   ft_realloc.c                                       :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/01/04 15:01:33 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/03/01 07:54:25 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/21 16:07:51 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -29,7 +29,6 @@ void	*ft_realloc(void *ptr, size_t size)
 		return (NULL);
 	new_ptr[0] = '\0';
 	ft_strlcpy(new_ptr, ptr, size);
-	// printf("%p\n",ptr);
 	free(ptr);
 	ptr = 0;
 	return ((void *)new_ptr);
