@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/18 20:27:48 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/20 10:30:28 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/21 21:26:37 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,8 +24,14 @@ void	join_strparts_normally(t_quotes_part	*str_part_lst, t_buffer *buffer)
 	wild_card_from_within_a_quotes_part_present = 0;
 	total_str = join_strparts(str_part_lst, buffer,
 			&wild_card_from_within_a_quotes_part_present);
+	printf("hello %s\n", total_str);
 	if (!total_str)
 		return ;
+	if (total_str[0] == '\0')
+	{
+		free(total_str);
+		return ;
+	}
 	if (wild_card_from_within_a_quotes_part_present)
 		lex_lstadd_back(&buffer->lexer_list,
 			lex_lstnew(ft_strdup(total_str), WORD, buffer));

@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/18 20:14:14 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/21 14:32:56 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/22 13:57:27 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -65,7 +65,8 @@ int	check_dynamic_join_pre_expansion(t_quotes_part	*str_part_lst,
 {
 	if (check_last_lex_node_if_came_from_env(buffer) == TRUE
 		&& check_if_strpart_will_expand(str_part_lst,
-			&line[*i], buffer) == FALSE)
+			&line[*i], buffer) == FALSE
+		&& strpart_lstlast(str_part_lst)->part[0] != '\0')
 		return (TRUE);
 	return (FALSE);
 }
@@ -79,7 +80,8 @@ int	check_dynamic_join_post_expansion(t_quotes_part	*str_part_lst,
 	if (last_strpart_shifted_for_env_expanded(str_part_lst) == TRUE
 		|| (strpart_lstlast(str_part_lst)
 			->built_expanded_into_latest_strpart == TRUE
-			&& check_last_lex_node_if_came_from_env(buffer) == TRUE))
+			&& check_last_lex_node_if_came_from_env(buffer) == TRUE)
+			&& strpart_lstlast(str_part_lst)->part[0] != '\0')
 		return (TRUE);
 	return (FALSE);
 }

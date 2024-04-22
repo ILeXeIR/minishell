@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/01 19:36:19 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/04/21 16:47:10 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/22 14:46:52 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,6 +33,7 @@
 # include "lexer/lexer.h"
 # include "expander/expander.h"
 # include "parser/parser.h"
+# include "wildcard/wildcard.h"
 
 # define END -10 // What is it?
 # define ALLOCFAIL -11 // What is it?
@@ -52,15 +53,6 @@ typedef enum e_expand_code
 	EXPANDED,
 	NOT_EXPANDED
 }	t_expand_code;
-
-typedef enum e_wildcard_code
-{
-	NOT_MATCHING,
-	MATCHING,
-	ONLY_CURRENT_DIRECTORY_PATTERN,
-	MULTI_DIRECTORY_PATTERN,
-	ABSOLUTE_DIRECTORY_PATTERN
-}	t_wildcard_code;
 
 typedef enum e_token_type
 {
@@ -260,7 +252,6 @@ void	set_input(t_lexer *lexer_in, t_buffer *buffer);
 void	set_output(t_lexer *lexer_out, t_buffer *buffer, int fd_out);
 
 // Rik's functions
-t_wildcard_code	scan_and_try_wildcard(char *total_expanded_str, t_buffer *buffer, t_bool str_is_from_a_lex);
 char			*join_strparts(t_quotes_part *str_part_lst, t_buffer *buffer, int *wild_card_quotes_check);
 int				strpart_strlen(t_quotes_part *cur_str_part, int except_last);
 int				try_noquotes_str(char *line, int *i, t_quotes_part **str_part_lst, t_buffer *buffer);
@@ -272,7 +263,6 @@ t_lexer	*lex_lstnew(char *word, int token, t_buffer *buffer);
 void	lex_lstadd_back(t_lexer **lst, t_lexer *new);
 t_lexer	*lex_lstlast(t_lexer *lst);
 void	join_strparts_normally(t_quotes_part	*str_part_lst, t_buffer *buffer);
-char	*join_strparts_except_last(t_quotes_part *str_part_lst, t_buffer *buffer, int *wild_card_quotes_check);
 
 void	free_lex_ptrs(t_buffer *buffer);
 int		lex_size(t_lexer *lex_node);

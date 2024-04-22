@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/21 14:50:56 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/21 16:25:07 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/22 14:47:29 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,6 +16,7 @@
 # include "../minishell.h"
 
 typedef struct s_asterix_pattern	t_asterix_pattern;
+typedef enum e_bool					t_bool;
 
 struct s_asterix_pattern
 {
@@ -25,6 +26,16 @@ struct s_asterix_pattern
 	int					type;
 };
 
+typedef enum e_wildcard_code
+{
+	NOT_MATCHING,
+	MATCHING,
+	ONLY_CURRENT_DIRECTORY_PATTERN,
+	MULTI_DIRECTORY_PATTERN,
+	ABSOLUTE_DIRECTORY_PATTERN,
+	HIDDEN_FILES
+}	t_wildcard_code;
+
 typedef struct s_index_tools
 {
 	int	start;
@@ -33,6 +44,8 @@ typedef struct s_index_tools
 	int	len;
 }	t_index_tools;
 
+int		scan_and_try_wildcard(char *total_expanded_str,
+			t_buffer *buffer, t_bool str_is_from_a_lex);
 // determine pattern
 int		determine_current_pattern(char *wildcard_str,
 			t_asterix_pattern **pattern_lst,
@@ -52,7 +65,7 @@ int		build_last_post_asterix_part(char *wildcard_str,
 
 // read directory into list
 void	read_current_directory_into_list(t_quotes_part **content_list,
-			t_buffer *buffer);
+			t_buffer *buffer, t_asterix_pattern	*pattern);
 void	sort_linked_list_alphabetical(t_quotes_part **content_list,
 			int i, int j, const int size);
 

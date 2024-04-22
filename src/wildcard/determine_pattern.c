@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/21 14:53:47 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/21 16:28:50 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/22 14:56:40 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,6 +20,7 @@ t_asterix_pattern	*pattern_node_new(void)
 	new_node->pre_asterix = NULL;
 	new_node->last_post_asterix = NULL;
 	new_node->next = NULL;
+	new_node->type = 0;
 	return (new_node);
 }
 
@@ -28,15 +29,16 @@ int	try_first_node(char *wildcard_str,
 {
 	int	len;
 
+	printf("firstnode : %s\n", wildcard_str);
 	if (wildcard_str[*i] == '\'')
-	{
-		(*first_node)->type = ABSOLUTE_DIRECTORY_PATTERN;
-		return (ERROR);
-	}
-	(*first_node)->type = ONLY_CURRENT_DIRECTORY_PATTERN;
+		return ((*first_node)->type = ABSOLUTE_DIRECTORY_PATTERN, ERROR);
+	if (wildcard_str[*i] == '.')
+		(*first_node)->type = HIDDEN_FILES;
 	while (wildcard_str[*i] != '*'
 		&& wildcard_str[*i] != '\0' && wildcard_str[*i] != '\'')
 		(*i)++;
+	printf("firstnode : %c\n", wildcard_str[*i]);
+
 	if (wildcard_str[*i] == '\'')
 		return (ERROR);
 	len = *i - 0;

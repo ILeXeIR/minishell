@@ -14,11 +14,13 @@ echo			tabstest
 een			twee		drie		
 
 
-
-
 minishell> export v="aaa bbb"
 LEX:	<export><v=aaa bbb>
 CMD:	args=[{export}{v=aaa bbb}]	out lst=[]	in lst=[]	PRE_OPERATOR_TYPE=[NONE]	LENGHT_OF_CMD_GROUP=[0]	PARENTHESIS_STATUS= NONE	builtin=[0x10d0ab]
 minishell> $v
 ==9448== Invalid read of size 4
 ==9448==    at 0x110793: build_first_expanded_lex (eetl_build_first_lex.c:67)
+
+
+echo *e*
+

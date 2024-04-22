@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/03/21 14:38:41 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/21 15:13:45 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/22 14:59:00 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -23,7 +23,7 @@ t_wildcard_code	expand_wildcard(char *wildcard_str, t_buffer *buffer,
 	if (determine_current_pattern(wildcard_str, &pattern, buffer,
 			asterix_groups_cnt) != ONLY_CURRENT_DIRECTORY_PATTERN)
 		return (NOT_MATCHING);
-	read_current_directory_into_list(&content_list, buffer);
+	read_current_directory_into_list(&content_list, buffer, pattern);
 	if (store_matching_list_in_str(pattern, &content_list, buffer,
 			str_is_from_a_lex) == MATCHING)
 		return (clean_up_wildcard(pattern, &content_list), MATCHING);
@@ -36,7 +36,7 @@ t_wildcard_code	expand_wildcard(char *wildcard_str, t_buffer *buffer,
 // if (pattern.match_pre_asterix != NULL)
 // 	printf("%s\n", pattern.match_post_asterix);
 
-t_wildcard_code	scan_and_try_wildcard(char *total_expanded_str,
+int	scan_and_try_wildcard(char *total_expanded_str,
 	t_buffer *buffer, t_bool str_is_from_a_lex)
 {
 	int	i;

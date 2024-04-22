@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/19 14:19:11 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/21 17:26:23 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/22 14:21:00 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -16,19 +16,15 @@ void	preceding_space_case_build_lex(t_quotes_part **str_part_lst,
 	t_quotes_part *latest_part, t_buffer *buffer)
 {
 	char	*tmp_str;
-	char	*total_str;
-	int		wild_card_from_within_a_quotes_part_present;
+	int		wild_card_quotes_check;
 
-	wild_card_from_within_a_quotes_part_present = 0;
-	total_str = join_strparts_except_last(*str_part_lst, buffer,
-			&wild_card_from_within_a_quotes_part_present);
-	if (total_str != (char *)FALSE)//!!!!!why
-		lex_lstadd_back(&buffer->lexer_list,
-			lex_lstnew(total_str, WORD, buffer));
+	wild_card_quotes_check = scan_strparts_quotes_for_wildcard_check
+		(*str_part_lst, buffer);
 	tmp_str = ft_strdup(&latest_part->part[1]);
+	printf("latest part %s\n", tmp_str);
 	free(latest_part->part);
 	latest_part->part = tmp_str;
-	if (!wild_card_from_within_a_quotes_part_present)
+	if (!wild_card_quotes_check)
 	{
 		if (scan_and_try_wildcard(latest_part->part, buffer, FALSE) != MATCHING)
 			lex_lstadd_back(&buffer->lexer_list,
@@ -38,6 +34,7 @@ void	preceding_space_case_build_lex(t_quotes_part **str_part_lst,
 		lex_lstadd_back(&buffer->lexer_list,
 			lex_lstnew(ft_strdup(latest_part->part), WORD, buffer));
 	lex_lstlast(buffer->lexer_list)->expanded_from_env = TRUE;
+	trim_str(0, latest_part->part);
 }
 // printf("total if start is ' ' =%s\n", total_str);
 
@@ -84,6 +81,8 @@ void	build_default_case(t_parameter_pts_holder *p)
 void	build_first_expanded_lex(t_parameter_pts_holder *p,
 	char *expanded_substr, char	*original_strpart)
 {
+	printf("latest =%s\n", p->latest_part->part);
+
 	trim_str(p->tools->start + p->tools->len, p->latest_part->part);
 	insert_expanded_str_into_latest_part(expanded_substr,
 		p->latest_part, p->tools, p->buffer);
@@ -107,7 +106,6 @@ void	build_first_expanded_lex(t_parameter_pts_holder *p,
 }
 // printf("total =%s\n", total_str);
 // printf("lexlast: =%s\n", lex_lstlast(buffer->lexer_list)->word);
-// printf("trimmed =%s\n", latest_part->part);
 // printf("total =%s\n", total_str);
 // printf("trimmed =%s\n", latest_part->part);
 // printf("new part =%s\n", latest_part->part);
