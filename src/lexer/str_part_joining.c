@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   str_part_joining.c                                 :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2024/04/18 20:19:12 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/22 21:23:18 by rikverhoeve      ###   ########.fr       */
+/*                                                        ::::::::            */
+/*   str_part_joining.c                                 :+:    :+:            */
+/*                                                     +:+                    */
+/*   By: rikverhoeven <rikverhoeven@student.42.f      +#+                     */
+/*                                                   +#+                      */
+/*   Created: 2024/04/18 20:19:12 by rikverhoeve   #+#    #+#                 */
+/*   Updated: 2024/04/23 18:56:58 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,8 +34,7 @@ char	*join_strparts(t_quotes_part *str_part_lst,
 	return (total_str);
 }
 
-int	scan_strparts_quotes_for_wildcard_check(t_quotes_part *str_part_lst,
-	t_buffer *buffer)
+int	scan_strparts_quotes_for_wildcard_check(t_quotes_part *str_part_lst)
 {
 	int				wild_card_quotes_check;
 	t_quotes_part	*cur_str_part;

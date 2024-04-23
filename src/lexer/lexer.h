@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   lexer.h                                            :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2024/04/18 13:16:44 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/22 14:21:11 by rikverhoeve      ###   ########.fr       */
+/*                                                        ::::::::            */
+/*   lexer.h                                            :+:    :+:            */
+/*                                                     +:+                    */
+/*   By: rikverhoeven <rikverhoeven@student.42.f      +#+                     */
+/*                                                   +#+                      */
+/*   Created: 2024/04/18 13:16:44 by rverhoev      #+#    #+#                 */
+/*   Updated: 2024/04/23 18:56:28 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -52,8 +52,7 @@ int		last_strpart_shifted_for_env_expanded(t_quotes_part	*str_part_lst);
 // joining
 void	join_strparts_normally(t_quotes_part	*str_part_lst,
 			t_buffer *buffer);
-int		scan_strparts_quotes_for_wildcard_check(t_quotes_part *str_part_lst,
-			t_buffer *buffer);
+int		scan_strparts_quotes_for_wildcard_check(t_quotes_part *str_part_lst);
 void	join_latest_str_part_to_last_lex(t_quotes_part *str_part_lst,
 			t_buffer *buffer);
 void	post_joining_and_clearing_parts(int *start, int	*i,

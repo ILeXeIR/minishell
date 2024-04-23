@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   eetl_build_first_lex.c                             :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2024/04/19 14:19:11 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/23 11:49:47 by rikverhoeve      ###   ########.fr       */
+/*                                                        ::::::::            */
+/*   eetl_build_first_lex.c                             :+:    :+:            */
+/*                                                     +:+                    */
+/*   By: rikverhoeven <rikverhoeven@student.42.f      +#+                     */
+/*                                                   +#+                      */
+/*   Created: 2024/04/19 14:19:11 by rikverhoeve   #+#    #+#                 */
+/*   Updated: 2024/04/23 19:10:07 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,10 +18,9 @@ void	preceding_space_case_build_lex(t_quotes_part **str_part_lst,
 	char	*tmp_str;
 	int		wild_card_quotes_check;
 
-	wild_card_quotes_check = scan_strparts_quotes_for_wildcard_check
-		(*str_part_lst, buffer);
+	wild_card_quotes_check = scan_strparts_quotes_for_wildcard_check(
+			*str_part_lst);
 	tmp_str = ft_strdup(&latest_part->part[1]);
-	printf("latest part %s\n", tmp_str);
 	if (!wild_card_quotes_check)
 	{
 		if (scan_and_try_wildcard(tmp_str, buffer, FALSE) != MATCHING)
@@ -35,6 +34,7 @@ void	preceding_space_case_build_lex(t_quotes_part **str_part_lst,
 	lex_lstlast(buffer->lexer_list)->expanded_from_env = TRUE;
 	trim_str(0, latest_part->part);
 }
+// printf("latest part %s\n", tmp_str);
 // printf("total if start is ' ' =%s\n", total_str);
 
 void	joining_strpart_to_env_expanded_lex(t_quotes_part *latest_part,
@@ -78,7 +78,7 @@ void	build_default_case(t_parameter_pts_holder *p)
  * (exp_from_env=TRUE)
 */
 void	build_first_expanded_lex(t_parameter_pts_holder *p,
-	char *expanded_substr, char	*original_strpart)
+	char *expanded_substr)
 {
 	trim_str(p->tools->start + p->tools->len, p->latest_part->part);
 	insert_expanded_str_into_latest_part(expanded_substr,

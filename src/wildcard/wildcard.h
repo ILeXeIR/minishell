@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   wildcard.h                                         :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2024/04/21 14:50:56 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/22 21:17:10 by rikverhoeve      ###   ########.fr       */
+/*                                                        ::::::::            */
+/*   wildcard.h                                         :+:    :+:            */
+/*                                                     +:+                    */
+/*   By: rikverhoeven <rikverhoeven@student.42.f      +#+                     */
+/*                                                   +#+                      */
+/*   Created: 2024/04/21 14:50:56 by rikverhoeve   #+#    #+#                 */
+/*   Updated: 2024/04/23 19:19:46 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -58,8 +58,7 @@ int		scan_and_try_wildcard(char *total_expanded_str,
 			t_buffer *buffer, t_bool str_is_from_a_lex);
 // determine pattern
 int		determine_current_pattern(char *wildcard_str,
-			t_asterix_pattern **pattern_lst,
-			t_buffer *buffer, int asterix_groups_cnt);
+			t_asterix_pattern **pattern_lst, t_buffer *buffer);
 int		try_first_node(char *wildcard_str,
 			t_asterix_pattern **first_node, t_buffer *buffer, int *i);
 int		try_next_nodes(char *wildcard_str,

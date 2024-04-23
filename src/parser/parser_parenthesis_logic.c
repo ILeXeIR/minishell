@@ -1,26 +1,25 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   parser_parenthesis_logic.c                         :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2024/04/15 11:11:42 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/20 09:55:10 by rikverhoeve      ###   ########.fr       */
+/*                                                        ::::::::            */
+/*   parser_parenthesis_logic.c                         :+:    :+:            */
+/*                                                     +:+                    */
+/*   By: rikverhoeven <rikverhoeven@student.42.f      +#+                     */
+/*                                                   +#+                      */
+/*   Created: 2024/04/15 11:11:42 by rikverhoeve   #+#    #+#                 */
+/*   Updated: 2024/04/23 19:13:03 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "parser.h"
 
-int	try_beginning_group(t_cmd	**cmd_cur,
-	t_lexer	**lex_cur, t_buffer *buffer)
+int	try_beginning_group(t_lexer **lex_cur, t_buffer *buffer)
 {
 	int	status;
 
 	status = PARENTHESIS_BEGIN;
 	while (status == PARENTHESIS_BEGIN)
 	{
-		status = try_parenthesis(cmd_cur, lex_cur, buffer);
+		status = try_parenthesis(lex_cur, buffer);
 		if (status == PARENTHESIS_END)
 		{
 			return (set_err_and_msg((*lex_cur)->token_type,
@@ -32,15 +31,14 @@ int	try_beginning_group(t_cmd	**cmd_cur,
 	return (SUCCESS);
 }
 
-int	try_ending_group(t_cmd	**cmd_cur,
-	t_lexer	**lex_cur, t_buffer *buffer)
+int	try_ending_group(t_lexer **lex_cur, t_buffer *buffer)
 {
 	int	status;
 
 	status = SUCCESS;
 	while (status != NONE && status != EXIT)
 	{
-		status = try_parenthesis(cmd_cur, lex_cur, buffer);
+		status = try_parenthesis(lex_cur, buffer);
 		if (status == PARENTHESIS_BEGIN)
 			return (set_err_and_msg((*lex_cur)->token_type,
 					*lex_cur, buffer), SYNTAX_ERROR);

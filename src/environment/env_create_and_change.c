@@ -6,7 +6,7 @@
 /*   By: alpetukh <alpetukh@student.codam.nl>         +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/04/15 19:12:16 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/04/15 20:06:27 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/04/23 18:52:52 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -93,7 +93,6 @@ static int	change_env(t_buffer *buffer, t_env *env, char *value, char *env_str)
 int	set_env(t_buffer *buffer, char *key, char *value, char *env_str)
 {
 	t_env	*env;
-	int		i;
 
 	env = get_env(buffer->env_list, key);
 	if (env == NULL)

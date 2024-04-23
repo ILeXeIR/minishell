@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   parser.c                                           :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2024/02/10 16:01:42 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/23 08:22:03 by rikverhoeve      ###   ########.fr       */
+/*                                                        ::::::::            */
+/*   parser.c                                           :+:    :+:            */
+/*                                                     +:+                    */
+/*   By: rikverhoeven <rikverhoeven@student.42.f      +#+                     */
+/*                                                   +#+                      */
+/*   Created: 2024/02/10 16:01:42 by rverhoev      #+#    #+#                 */
+/*   Updated: 2024/04/23 19:17:31 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -32,7 +32,7 @@ static int	try_in_out_token(t_cmd	**cmd_cur,
 		if (move_in_out_nodes2(&(*cmd_cur)->out_lst, lex_cur, buffer)
 			== SYNTAX_ERROR)
 			return (SYNTAX_ERROR);
-		status = try_ending_group(cmd_cur, lex_cur, buffer);
+		status = try_ending_group(lex_cur, buffer);
 		if (status == PARENTHESIS_END && check_if_operator(&(*lex_cur)->next)
 			== TRUE)
 			status = try_pipe_or_logic_token(cmd_cur, lex_cur, buffer);
@@ -51,10 +51,10 @@ static int	try_word_token(t_cmd	**cmd_cur,
 		return (EXIT);
 	if ((*lex_cur)->token_type == WORD)
 	{
-		(*cmd_cur)->builtin = find_builtin((*lex_cur));
+		(*cmd_cur)->builtin = find_builtin(*lex_cur);
 		while ((*lex_cur)->token_type == WORD)
 		{
-			if (check_parenthesis_after_word(cmd_cur, &(*lex_cur)->next, buffer)
+			if (check_parenthesis_after_word(&(*lex_cur)->next)
 				== SYNTAX_ERROR)
 				return (set_err_and_msg((*lex_cur)->token_type,
 						*lex_cur, buffer), SYNTAX_ERROR);
@@ -84,7 +84,7 @@ static int	try_word_token(t_cmd	**cmd_cur,
  * 
  * closes pare status if neccecary
 */
-int	try_parenthesis(t_cmd	**cmd_cur, t_lexer	**lex_cur, t_buffer *buffer)
+int	try_parenthesis(t_lexer	**lex_cur, t_buffer *buffer)
 {
 	if ((*lex_cur) == NULL)
 		return (EXIT);
@@ -140,7 +140,7 @@ int	try_pipe_or_logic_token(t_cmd	**cmd_cur,
 		(*cmd_cur)->next = cmd_lstnew(NULL, (*lex_cur)->token_type, buffer);
 		(*cmd_cur) = (*cmd_cur)->next;
 		(*lex_cur) = (*lex_cur)->next;
-		if (try_beginning_group(cmd_cur, lex_cur, buffer) == SYNTAX_ERROR)
+		if (try_beginning_group(lex_cur, buffer) == SYNTAX_ERROR)
 			return (SYNTAX_ERROR);
 		increment_all_open_groups_cnt(buffer);
 		(*cmd_cur)->parenthesis_cnt_personal = buffer->cmd_group_temp_cnt;
@@ -169,7 +169,7 @@ void	parser(t_cmd **command_lst, t_lexer	*lex_cur, t_buffer *buffer)
 	init_cmd_group_logic(buffer);
 	*command_lst = cmd_lstnew(NULL, NONE, buffer);
 	cmd_cur = *command_lst;
-	if (try_beginning_group(&cmd_cur, &lex_cur, buffer) == SYNTAX_ERROR)
+	if (try_beginning_group(&lex_cur, buffer) == SYNTAX_ERROR)
 		return ;
 	cmd_cur->parenthesis_cnt_personal = buffer->cmd_group_temp_cnt;
 	if (buffer->cmd_group_logic_status == PARENTHESIS_BEGIN)
@@ -178,7 +178,7 @@ void	parser(t_cmd **command_lst, t_lexer	*lex_cur, t_buffer *buffer)
 	{
 		if (try_in_out_token(&cmd_cur, &lex_cur, buffer) == SYNTAX_ERROR)
 			return ;
-		if (try_parenthesis(&cmd_cur, &lex_cur, buffer) == SYNTAX_ERROR)
+		if (try_parenthesis(&lex_cur, buffer) == SYNTAX_ERROR)
 			return ;
 		if (try_word_token(&cmd_cur, &lex_cur, buffer) == SYNTAX_ERROR)
 			return ;

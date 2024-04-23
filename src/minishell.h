@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   minishell.h                                        :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2024/02/01 19:36:19 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/04/23 08:11:57 by rikverhoeve      ###   ########.fr       */
+/*                                                        ::::::::            */
+/*   minishell.h                                        :+:    :+:            */
+/*                                                     +:+                    */
+/*   By: rikverhoeven <rikverhoeven@student.42.f      +#+                     */
+/*                                                   +#+                      */
+/*   Created: 2024/02/01 19:36:19 by alpetukh      #+#    #+#                 */
+/*   Updated: 2024/04/24 16:33:14 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -41,7 +41,10 @@
 # define SYNTAX_ERROR 2
 # define EXIT -10
 
-extern int	g_signal;
+// Builtin function pointer prototype
+typedef void	(*t_builtin)(t_buffer*, t_lexer*);
+
+extern int		g_signal;
 
 typedef enum e_bool
 {
@@ -143,7 +146,7 @@ typedef struct s_command
 	t_lexer				*in_lst;
 	t_lexer				*out_lst;
 	struct s_command	*next;
-	void				(*builtin)();
+	t_builtin			builtin;
 	t_token_type		operator;
 	int					cmd_group_len;
 	int					parenthesis_cnt_personal;

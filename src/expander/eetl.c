@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   eetl.c                                             :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2024/04/07 10:04:38 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/22 21:44:00 by rikverhoeve      ###   ########.fr       */
+/*                                                        ::::::::            */
+/*   eetl.c                                             :+:    :+:            */
+/*                                                     +:+                    */
+/*   By: rikverhoeven <rikverhoeven@student.42.f      +#+                     */
+/*                                                   +#+                      */
+/*   Created: 2024/04/07 10:04:38 by rverhoev      #+#    #+#                 */
+/*   Updated: 2024/04/23 19:20:22 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -95,7 +95,7 @@ void	eetl_build_lex(t_parameter_pts_holder *p)
 		expanded_substr = ft_substr(p->expanded_str,
 				p->eetl_tools->start, p->eetl_tools->len);
 		original_strpart = ft_strdup(p->latest_part->part);
-		build_first_expanded_lex(p, expanded_substr, original_strpart);
+		build_first_expanded_lex(p, expanded_substr);
 		handle_remaining_str(p->tools, original_strpart,
 			p->str_part_lst, p->buffer);
 	}

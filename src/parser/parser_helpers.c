@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   parser_helpers.c                                   :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2024/04/15 11:13:49 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/20 10:12:47 by rikverhoeve      ###   ########.fr       */
+/*                                                        ::::::::            */
+/*   parser_helpers.c                                   :+:    :+:            */
+/*                                                     +:+                    */
+/*   By: rikverhoeven <rikverhoeven@student.42.f      +#+                     */
+/*                                                   +#+                      */
+/*   Created: 2024/04/15 11:13:49 by rikverhoeve   #+#    #+#                 */
+/*   Updated: 2024/04/23 19:16:18 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -43,8 +43,7 @@ int	check_if_operator(t_lexer	**lex_cur)
 		return (FALSE);
 }
 
-int	check_parenthesis_after_word(t_cmd	**cmd_cur,
-	t_lexer	**lex_cur, t_buffer *buffer)
+int	check_parenthesis_after_word(t_lexer **lex_cur)
 {
 	if ((*lex_cur) == NULL)
 		return (EXIT);
@@ -56,7 +55,7 @@ int	check_parenthesis_after_word(t_cmd	**cmd_cur,
 		return (NONE);
 }
 
-void	(*find_builtin(t_lexer *try_arg))(void)
+t_builtin	find_builtin(t_lexer *try_arg)
 {
 	const void	*ptr_array[7][2] = {
 	{"echo", b_echo},
