@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/01 19:36:19 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/04/22 14:46:52 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/23 08:11:57 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,6 +34,7 @@
 # include "expander/expander.h"
 # include "parser/parser.h"
 # include "wildcard/wildcard.h"
+# include "helper_functions/helper_functions.h"
 
 # define END -10 // What is it?
 # define ALLOCFAIL -11 // What is it?
@@ -154,7 +155,7 @@ typedef struct s_buffer
 	t_env				*env_list;
 	t_env				*backup_env_list;
 	t_lexer				*lexer_list;
-	t_cmd			*cmd_list;
+	t_cmd				*cmd_list;
 	int					std_in;
 	int					std_out;
 	int					pipefd_in;
@@ -162,7 +163,7 @@ typedef struct s_buffer
 	int					exit_status_saved;
 	char				*err_msg;
 	t_lexer				**lex_ptrs;
-	t_cmd			**group_start_cmd;
+	t_cmd				**group_start_cmd;
 	int					cmd_group_logic_status;
 	int					cmd_group_temp_cnt;
 	int					group_cmds_i;
@@ -252,31 +253,21 @@ void	set_input(t_lexer *lexer_in, t_buffer *buffer);
 void	set_output(t_lexer *lexer_out, t_buffer *buffer, int fd_out);
 
 // Rik's functions
-char			*join_strparts(t_quotes_part *str_part_lst, t_buffer *buffer, int *wild_card_quotes_check);
-int				strpart_strlen(t_quotes_part *cur_str_part, int except_last);
-int				try_noquotes_str(char *line, int *i, t_quotes_part **str_part_lst, t_buffer *buffer);
-int				try_quotes_str(char *line, int *i, t_quotes_part **str_part_lst, t_buffer *buffer);
-void			expand_str(char	**target_to_expand_ptr, char *str2, t_buffer *buffer);
+char	*join_strparts(t_quotes_part *str_part_lst,
+			t_buffer *buffer, int *wild_card_quotes_check);
+int		strpart_strlen(t_quotes_part *cur_str_part, int except_last);
+int		try_noquotes_str(char *line, int *i,
+			t_quotes_part **str_part_lst, t_buffer *buffer);
+int		try_quotes_str(char *line, int *i,
+			t_quotes_part **str_part_lst, t_buffer *buffer);
+void	expand_str(char	**target_to_expand_ptr, char *str2, t_buffer *buffer);
 
 t_lexer	**save_lex_ptrs(t_lexer *lexer, t_buffer *buffer);
 t_lexer	*lex_lstnew(char *word, int token, t_buffer *buffer);
 void	lex_lstadd_back(t_lexer **lst, t_lexer *new);
 t_lexer	*lex_lstlast(t_lexer *lst);
-void	join_strparts_normally(t_quotes_part	*str_part_lst, t_buffer *buffer);
-
-void	free_lex_ptrs(t_buffer *buffer);
-int		lex_size(t_lexer *lex_node);
-int		cmd_lex_size(t_lexer *lex_node);
-void	set_err_and_msg(int type, t_lexer *lex, t_buffer *buffer);
-
-void			strpart_lstadd_back(t_quotes_part **lst, t_quotes_part *new);
-t_quotes_part	*strpart_lstlast(t_quotes_part *lst);
-t_quotes_part	*strpart_lstnew(char *str, int quote_type, t_buffer *buffer);
-int				strpart_lst_size(t_quotes_part *node);
+void	join_strparts_normally(t_quotes_part *str_part_lst, t_buffer *buffer);
 
 int		check_group_cnts(t_buffer *buffer, t_lexer **lex_cur);
-
-void		lexnode_to_redir_lst(t_lexer **redir_lst, t_lexer **lex_cur);
-t_cmd	*cmd_lstnew(char **args, int token, t_buffer *buffer);
 
 #endif

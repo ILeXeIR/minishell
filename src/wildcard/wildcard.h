@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/21 14:50:56 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/22 14:47:29 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/22 21:17:10 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -35,6 +35,16 @@ typedef enum e_wildcard_code
 	ABSOLUTE_DIRECTORY_PATTERN,
 	HIDDEN_FILES
 }	t_wildcard_code;
+
+typedef struct s_read_dir_ptrs
+{
+	char				*current_dir_of_process;
+	DIR					*dir_stream;
+	struct dirent		*dir_data;
+	t_asterix_pattern	*pattern;
+	t_quotes_part		**content_list;
+	t_buffer			*buffer;
+}	t_read_dir_ptrs;
 
 typedef struct s_index_tools
 {
@@ -73,6 +83,15 @@ void	sort_linked_list_alphabetical(t_quotes_part **content_list,
 int		store_matching_list_in_str(t_asterix_pattern *pattern_node,
 			t_quotes_part **content_list,
 			t_buffer *buffer, t_bool str_is_from_a_lex);
+int		scan_post_asterix(int *i, t_quotes_part *ls_current,
+			t_asterix_pattern *pattern_node);
+int		scan_first_pre_case(int	*i, t_quotes_part *ls_current,
+			t_asterix_pattern *pattern_node);
+int		scan_pre_asterix(int	*i, t_quotes_part *ls_current,
+			t_asterix_pattern *pattern_node);
+int		check_post_asterix(t_quotes_part *current_ls_node,
+			t_asterix_pattern *pattern_node, int *i);
+
 // helpers
 int		check_for_hidden_content(char *name);
 void	init_part_build_tools(t_index_tools *tools, int *i);

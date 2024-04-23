@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/10 16:01:42 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/20 09:58:26 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/23 08:22:03 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -133,7 +133,8 @@ int	try_pipe_or_logic_token(t_cmd	**cmd_cur,
 					*lex_cur, buffer), SYNTAX_ERROR);
 		else if ((*cmd_cur)->arg_lst == NULL
 			|| ((*lex_cur)->next->token_type != WORD
-				&& (*lex_cur)->next->token_type != PARENTHESIS_BEGIN))
+				&& (*lex_cur)->next->token_type != PARENTHESIS_BEGIN
+				&& (*lex_cur)->next->token_type != IN))
 			return (set_err_and_msg((*lex_cur)->token_type,
 					*lex_cur, buffer), SYNTAX_ERROR);
 		(*cmd_cur)->next = cmd_lstnew(NULL, (*lex_cur)->token_type, buffer);

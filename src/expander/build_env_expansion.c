@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/18 20:59:20 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/21 13:44:41 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/22 21:29:16 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -85,7 +85,7 @@ void	try_build_expanded_str(t_insert_expand_tools *tools,
  *
  * unless found a multiple word variable
  */
-t_expand_code	build_expanded_part(t_parameter_pts_holder *p,
+int	build_expanded_part(t_parameter_pts_holder *p,
 	t_quotes_part *latest_part)
 {
 	char	*expanded_str;

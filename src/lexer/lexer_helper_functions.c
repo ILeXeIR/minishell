@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/18 20:14:14 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/22 13:57:27 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/22 21:24:15 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -81,7 +81,7 @@ int	check_dynamic_join_post_expansion(t_quotes_part	*str_part_lst,
 		|| (strpart_lstlast(str_part_lst)
 			->built_expanded_into_latest_strpart == TRUE
 			&& check_last_lex_node_if_came_from_env(buffer) == TRUE)
-			&& strpart_lstlast(str_part_lst)->part[0] != '\0')
+		&& strpart_lstlast(str_part_lst)->part[0] != '\0')
 		return (TRUE);
 	return (FALSE);
 }

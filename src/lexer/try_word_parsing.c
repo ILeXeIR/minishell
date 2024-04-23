@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/18 13:24:48 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/22 13:57:44 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/22 21:23:58 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -100,24 +100,16 @@ void	try_word(int *start, char *line, int	*i, t_buffer *buffer)
 			try_quotes_str(line, i, &str_part_lst, buffer);
 		else
 			try_noquotes_str(line, i, &str_part_lst, buffer);
-		printf("after quotes strpart: %s\n", strpart_lstlast(str_part_lst)->part);
 		if (check_dynamic_join_pre_expansion(str_part_lst, line, i, buffer))
 		{
-			printf("print pre\n");
-			print_lex(buffer->lexer_list);
 			join_latest_str_part_to_last_lex(str_part_lst, buffer);
-			print_lex(buffer->lexer_list);
-
 		}
 		try_expander(&str_part_lst, buffer, &line[*i]);
 		if (check_dynamic_join_post_expansion(str_part_lst, buffer))
 		{
-			printf("print post\n");
-			print_lex(buffer->lexer_list);
 			join_latest_str_part_to_last_lex(str_part_lst, buffer);
 		}
 	}
-	printf("after\n");
 	print_lex(buffer->lexer_list);
 	post_joining_and_clearing_parts(start, i, str_part_lst, buffer);
 	while (line[*i] == ' ' || line[*i] == '\t')

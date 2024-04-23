@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/07 10:04:38 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/21 21:21:40 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/22 21:44:00 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -46,13 +46,13 @@ void	handle_remaining_str(t_insert_expand_tools	*tools,
 	remaining_strpart = ft_substr(original_strpart, new_start, new_len);
 	if (!remaining_strpart)
 		clean_and_exit(MALLOC_ERROR, buffer);
-	printf("remaining %s\n", remaining_strpart);
 	free(original_strpart);
 	strpart_lstadd_back(str_part_lst,
 		strpart_lstnew(remaining_strpart, NOQUOTES, buffer));
 	tools->i = 0;
 	strpart_lstlast(*str_part_lst)->shifted_due_to_env_lex_expand = TRUE;
 }
+// printf("remaining %s\n", remaining_strpart);
 
 /**
  * aa$var$PWD
@@ -70,22 +70,15 @@ void	build_more_expanded_lexes(t_insert_expand_tools *eetl_tools,
 
 	expanded_substr = ft_substr(expanded_str,
 			eetl_tools->start, eetl_tools->len);
-	// if (expanded_substr[0] == '\0')
-	// {
-	// 	free(expanded_substr);
-	// 	return ;
-	// }
-	printf("expanded 2nd %s\n", expanded_substr);
-	
 	if (scan_and_try_wildcard(expanded_substr, buffer, FALSE) != MATCHING)
 		lex_lstadd_back(&buffer->lexer_list,
 			lex_lstnew(expanded_substr, WORD, buffer));
 	lex_lstlast(buffer->lexer_list)->expanded_from_env = TRUE;
 	if (eetl_tools->space_after_last_lex == TRUE)
-		lex_lstlast(buffer->lexer_list)->
-			extra_space_if_new_strpart = TRUE;
+		lex_lstlast(buffer->lexer_list)->extra_space_if_new_strpart = TRUE;
 }
 //	eetl_tools->start ,eetl_tools->len);
+// printf("expanded 2nd %s\n", expanded_substr);
 
 void	eetl_build_lex(t_parameter_pts_holder *p)
 {
@@ -108,6 +101,17 @@ void	eetl_build_lex(t_parameter_pts_holder *p)
 	}
 	else
 		build_more_expanded_lexes(p->eetl_tools, p->expanded_str, p->buffer);
+}
+
+int	space_after_last_lex_check(char *expanded_str,
+	t_insert_expand_tools *eetl_tools)
+{
+	if ((expanded_str[eetl_tools->i] == ' '
+			|| expanded_str[eetl_tools->i] == '\t')
+		&& check_if_last_expansion(&expanded_str[eetl_tools->i]))
+		return (TRUE);
+	else
+		return (FALSE);
 }
 
 /**
@@ -151,11 +155,12 @@ int	try_env_expand_to_lex_nodes(t_parameter_pts_holder *p,
 		reset_eetl_conditions(&eetl_tools);
 		if (eetl_tools.eetl_build_lex_i == 0)
 			parse_preceding_spaces(expanded_str, &eetl_tools);
-		else if (parse_between_and_after_spaces(expanded_str, &eetl_tools) == END)
+		else if (parse_between_and_after_spaces(expanded_str,
+				&eetl_tools) == END)
 			break ;
 		eetl_tools.start = eetl_tools.i;
 		eetl_parse_word(expanded_str, &eetl_tools);
-		if ((expanded_str[eetl_tools.i] == ' ' || expanded_str[eetl_tools.i] == '\t') && check_if_last_expansion(&expanded_str[eetl_tools.i]))
+		if (space_after_last_lex_check(expanded_str, &eetl_tools))
 			eetl_tools.space_after_last_lex = TRUE;
 		eetl_tools.len = eetl_tools.i - eetl_tools.start;
 		eetl_build_lex(p);

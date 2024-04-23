@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/18 20:19:12 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/22 14:22:09 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/22 21:23:18 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -44,7 +44,8 @@ int	scan_strparts_quotes_for_wildcard_check(t_quotes_part *str_part_lst,
 	cur_str_part = str_part_lst;
 	while (cur_str_part != NULL)
 	{
-		scan_part_on_wildcard_quote_check(cur_str_part, &wild_card_quotes_check);
+		scan_part_on_wildcard_quote_check(cur_str_part,
+			&wild_card_quotes_check);
 		cur_str_part = cur_str_part->next;
 	}
 	return (wild_card_quotes_check);
@@ -66,7 +67,8 @@ void	join_latest_str_part_to_last_lex(t_quotes_part *str_part_lst,
 		return ;
 	if (last_lex->extra_space_if_new_strpart == FALSE)
 	{
-		expand_str(&last_lex->word, strpart_lstlast(str_part_lst)->part, buffer);
+		expand_str(&last_lex->word,
+			strpart_lstlast(str_part_lst)->part, buffer);
 		scan_and_try_wildcard(last_lex->word, buffer, TRUE);
 	}
 	else
@@ -74,7 +76,7 @@ void	join_latest_str_part_to_last_lex(t_quotes_part *str_part_lst,
 		if (strpart_lstlast(str_part_lst)->part[0] == '\0')
 			return ;
 		if (scan_and_try_wildcard(strpart_lstlast(str_part_lst)->part,
-			buffer, FALSE) != MATCHING)
+				buffer, FALSE) != MATCHING)
 			lex_lstadd_back(&buffer->lexer_list,
 				lex_lstnew(
 					ft_strdup(strpart_lstlast(str_part_lst)->part),

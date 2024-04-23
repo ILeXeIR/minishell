@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/18 21:16:19 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/19 13:40:54 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/22 21:32:35 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,13 +22,16 @@
  *
  * concat expanded onto latest part
  */
-void insert_expanded_str_into_latest_part(char *expanded_str, t_quotes_part *latest_part, t_insert_expand_tools *tools, t_buffer *buffer)
+void	insert_expanded_str_into_latest_part(char *expanded_str,
+	t_quotes_part *latest_part, t_insert_expand_tools *tools, t_buffer *buffer)
 {
-	char *new_str;
-	int len;
-	int i;
+	char	*new_str;
+	int		len;
+	int		i;
 
-	len = ((ft_strlen(expanded_str)) + ft_strlen(latest_part->part) + EXTRA_SIZE_FOR_TERMINATOR - tools->len);
+	len = ((ft_strlen(expanded_str))
+			+ ft_strlen(latest_part->part)
+			+ EXTRA_SIZE_FOR_TERMINATOR - tools->len);
 	new_str = malloc(sizeof(char) * len);
 	if (!new_str)
 		clean_and_exit(MALLOC_ERROR, buffer);

@@ -6,11 +6,11 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/16 09:53:09 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/21 14:33:52 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/23 08:03:54 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "../minishell.h"
+#include "helper_functions.h"
 
 int	cmd_lex_size(t_lexer	*lex_node)
 {

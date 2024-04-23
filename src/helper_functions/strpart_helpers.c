@@ -6,11 +6,11 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/16 14:01:33 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/21 14:34:34 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/23 08:03:42 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "../minishell.h"
+#include "helper_functions.h"
 
 t_quotes_part	*strpart_lstnew(char *str, int quote_type, t_buffer *buffer)
 {

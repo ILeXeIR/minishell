@@ -73,6 +73,7 @@ WILDCARD_SRC = $(addprefix $(SRCDIR), $(addprefix $(WILDCARD_DIR), \
 	wildcard.c \
 	read_directory.c \
 	scan_and_store_matching.c \
+	scan_helpers.c \
 	wildcard_cleaner.c \
 	wildcard_helpers.c \
 	sorting_list.c \

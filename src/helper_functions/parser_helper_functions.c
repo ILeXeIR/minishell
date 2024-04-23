@@ -6,11 +6,11 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/10 12:20:06 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/20 09:55:10 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/23 08:03:49 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
-#include "../minishell.h"
+#include "helper_functions.h"
 
 t_cmd	*cmd_lstlast(t_cmd *lst)
 {

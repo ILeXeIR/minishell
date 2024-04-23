@@ -1,3 +1,14 @@
+/* ************************************************************************** */
+/*                                                                            */
+/*                                                        :::      ::::::::   */
+/*   debug_functions.c                                  :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2024/04/22 21:21:46 by rikverhoeve       #+#    #+#             */
+/*   Updated: 2024/04/22 21:21:59 by rikverhoeve      ###   ########.fr       */
+/*                                                                            */
+/* ************************************************************************** */
 
 #include "debug.h"
 
@@ -110,23 +121,10 @@ void check_cmd_position(t_cmd	**cmd_current, t_buffer *buffer)
 	int j = 0;
 	t_cmd *cmd_curry;
 
-	// if (cmd_current == NULL)
-	// {
-	// 	printf("at position 0\t");
-	// 	return ;
-	// }
-	// else if (*cmd_current == NULL)
-	// {
-	// 	printf("at position 0\t");
-	// 	return ;
-	// }
 	cmd_curry = buffer->cmd_list;
 	while (cmd_curry != *cmd_current && cmd_curry != NULL)
 	{
 		j++;
 		cmd_curry = cmd_curry->next;
-		// if (cmd_curry->arg_lst->word != NULL)
-			// printf(" word: %s \n", cmd_curry->arg_lst->word);
 	}
-	// printf("at position %d\t", j);
 }

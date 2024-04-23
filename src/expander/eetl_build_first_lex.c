@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/19 14:19:11 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/22 14:21:00 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/23 11:49:47 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -22,17 +22,16 @@ void	preceding_space_case_build_lex(t_quotes_part **str_part_lst,
 		(*str_part_lst, buffer);
 	tmp_str = ft_strdup(&latest_part->part[1]);
 	printf("latest part %s\n", tmp_str);
-	free(latest_part->part);
-	latest_part->part = tmp_str;
 	if (!wild_card_quotes_check)
 	{
-		if (scan_and_try_wildcard(latest_part->part, buffer, FALSE) != MATCHING)
+		if (scan_and_try_wildcard(tmp_str, buffer, FALSE) != MATCHING)
 			lex_lstadd_back(&buffer->lexer_list,
-				lex_lstnew(ft_strdup(latest_part->part), WORD, buffer));
+				lex_lstnew(ft_strdup(tmp_str), WORD, buffer));
 	}
 	else
 		lex_lstadd_back(&buffer->lexer_list,
-			lex_lstnew(ft_strdup(latest_part->part), WORD, buffer));
+			lex_lstnew(ft_strdup(tmp_str), WORD, buffer));
+	free(tmp_str);
 	lex_lstlast(buffer->lexer_list)->expanded_from_env = TRUE;
 	trim_str(0, latest_part->part);
 }
@@ -81,8 +80,6 @@ void	build_default_case(t_parameter_pts_holder *p)
 void	build_first_expanded_lex(t_parameter_pts_holder *p,
 	char *expanded_substr, char	*original_strpart)
 {
-	printf("latest =%s\n", p->latest_part->part);
-
 	trim_str(p->tools->start + p->tools->len, p->latest_part->part);
 	insert_expanded_str_into_latest_part(expanded_substr,
 		p->latest_part, p->tools, p->buffer);
