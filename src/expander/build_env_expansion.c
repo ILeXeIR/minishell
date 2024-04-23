@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/18 20:59:20 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/22 21:29:16 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/23 12:07:09 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -84,6 +84,37 @@ void	try_build_expanded_str(t_insert_expand_tools *tools,
  * insert expanded str into strpart
  *
  * unless found a multiple word variable
+ * 
+ * 
+ * right now the basis of lexer works with strparts
+ * parsing the quotes and nonqoutes consequtively, but these parts
+ * get expanded parsed Dynamicly if neccecary
+ * ______________________________________________________
+ * Dynamicly
+ * ______________________________________________________
+ * if the $var gets expanded into multiple words.
+ * this is the eetl(env expand to lexes)
+ * 
+ * could be added to a previous lex(first part)
+ * a new lex created
+ * 
+ * After the expansion the following new strparts will also
+ * still be following the dynamic way.
+ * for instance; joining strpart to latest env expanded lex:
+ * $var ="hi hello"
+ * minishell>echo $var"cool"
+ * lexes: <echo> <hi> <hellocool>
+ *
+ * ______________________________________________________
+ * Staticly
+ * ______________________________________________________
+ * if dynamic expanding is not neccecary the parts will be joined
+ * together after the loop (' ' encounterd or end or token)
+ * this is the staticly joined way.
+ * 
+ * simple $var expansion is also with staticly
+ * 
+ * 
  */
 int	build_expanded_part(t_parameter_pts_holder *p,
 	t_quotes_part *latest_part)
