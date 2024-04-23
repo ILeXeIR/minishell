@@ -1,18 +1,16 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   expander.c                                         :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2024/02/21 13:26:29 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/21 14:08:43 by rikverhoeve      ###   ########.fr       */
+/*                                                        ::::::::            */
+/*   expander.c                                         :+:    :+:            */
+/*                                                     +:+                    */
+/*   By: rikverhoeven <rikverhoeven@student.42.f      +#+                     */
+/*                                                   +#+                      */
+/*   Created: 2024/02/21 13:26:29 by rverhoev      #+#    #+#                 */
+/*   Updated: 2024/04/23 19:20:16 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "expander.h"
-
-extern int	g_signal;
 
 /**
  * $(adf)   ->   into command "adf"
@@ -33,7 +31,7 @@ extern int	g_signal;
  *  implement own logic also because mimicing bash is not necceracy
  */
 int	env_expand_check(t_insert_expand_tools	*tools,
-	t_quotes_part *latest_part, char *line_point, t_buffer *buffer)
+	t_quotes_part *latest_part, char *line_point)
 {
 	if (latest_part->part[tools->i] == '$'
 		&& check_char_after_dollar
@@ -81,7 +79,7 @@ void	try_expander(t_quotes_part **str_part_lst,
 		if (latest_part->part[tools.i] == '~' && tools.i == 0
 			&& latest_part->type == NOQUOTES)
 			expand_home(&p, latest_part);
-		else if (env_expand_check(&tools, latest_part, line_point, buffer))
+		else if (env_expand_check(&tools, latest_part, line_point))
 			build_expanded_part(&p, latest_part);
 		else
 			tools.i++;

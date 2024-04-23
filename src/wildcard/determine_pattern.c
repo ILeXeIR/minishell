@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   determine_pattern.c                                :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2024/04/21 14:53:47 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/22 21:21:18 by rikverhoeve      ###   ########.fr       */
+/*                                                        ::::::::            */
+/*   determine_pattern.c                                :+:    :+:            */
+/*                                                     +:+                    */
+/*   By: rikverhoeven <rikverhoeven@student.42.f      +#+                     */
+/*                                                   +#+                      */
+/*   Created: 2024/04/21 14:53:47 by rikverhoeve   #+#    #+#                 */
+/*   Updated: 2024/04/23 19:18:32 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -50,7 +50,7 @@ int	try_first_node(char *wildcard_str,
 	return (SUCCESS);
 }
 
-int	wildcard_str_parse_loop(char *wildcard_str, t_index_tools *tools,
+void	wildcard_str_parse_loop(char *wildcard_str, t_index_tools *tools,
 	t_asterix_pattern **current_node, t_buffer *buffer)
 {
 	(*current_node)->next = pattern_node_new();
@@ -64,10 +64,10 @@ int	wildcard_str_parse_loop(char *wildcard_str, t_index_tools *tools,
 		&& wildcard_str[*tools->i_ptr] != '\'')
 		(*tools->i_ptr)++;
 	if (wildcard_str[*tools->i_ptr] == '\'')
-		return (ERROR);
+		return ;
 	if (wildcard_str[*tools->i_ptr] == '\0')
-		return (build_last_post_asterix_part(wildcard_str,
-				*current_node, buffer, tools));
+		build_last_post_asterix_part(wildcard_str, *current_node, buffer,
+			tools);
 }
 
 int	try_next_nodes(char *wildcard_str,
@@ -84,18 +84,15 @@ int	try_next_nodes(char *wildcard_str,
 	if (wildcard_str[*i] == '\0')
 		return (only_one_node(wildcard_str, current_node, buffer, &tools));
 	while (wildcard_str[*i] != '\0')
-	{
 		wildcard_str_parse_loop(wildcard_str, &tools, current_node, buffer);
-	}
 	return (SUCCESS);
 }
 
 int	determine_current_pattern(char *wildcard_str,
-	t_asterix_pattern **pattern_lst, t_buffer *buffer, int asterix_groups_cnt)
+	t_asterix_pattern **pattern_lst, t_buffer *buffer)
 {
 	int					j;
 	t_asterix_pattern	*first_node;
-	t_asterix_pattern	*last_node;
 	t_asterix_pattern	*current_node;
 
 	*pattern_lst = pattern_node_new();

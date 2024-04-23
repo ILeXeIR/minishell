@@ -97,7 +97,7 @@ NAME = minishell
 LINKING = #-fsanitize=address
 
 FLAGS = -g $(LINKING) \
-	# -Wall -Werror -Wextra
+	-Wall -Werror -Wextra
 
 all: $(OBJDIR) $(NAME)
 

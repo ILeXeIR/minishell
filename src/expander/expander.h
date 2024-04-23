@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   expander.h                                         :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2024/04/18 20:49:56 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/22 21:31:48 by rikverhoeve      ###   ########.fr       */
+/*                                                        ::::::::            */
+/*   expander.h                                         :+:    :+:            */
+/*                                                     +:+                    */
+/*   By: rikverhoeven <rikverhoeven@student.42.f      +#+                     */
+/*                                                   +#+                      */
+/*   Created: 2024/04/18 20:49:56 by rikverhoeve   #+#    #+#                 */
+/*   Updated: 2024/04/23 19:09:30 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -72,9 +72,9 @@ void	expand_errno_case(char **expanded_str,
 			t_insert_expand_tools *tools, t_buffer *buffer);
 int		special_char_list(char check_char);
 int		check_if_strpart_will_expand(t_quotes_part *str_part_lst,
-			char *line_point, t_buffer *buffer);
+			char *line_point);
 int		env_expand_check(t_insert_expand_tools	*tools,
-			t_quotes_part *latest_part, char *line_point, t_buffer *buffer);
+			t_quotes_part *latest_part, char *line_point);
 void	put_pointers_in_holder_1(t_parameter_pts_holder	*p,
 			t_insert_expand_tools *tools,
 			t_quotes_part	**str_part_lst, t_buffer *buffer);
@@ -86,7 +86,7 @@ void	put_pointers_in_holder_2(t_parameter_pts_holder	*p,
 int		try_env_expand_to_lex_nodes(t_parameter_pts_holder *p,
 			char *expanded_str, t_quotes_part *latest_part);
 void	build_first_expanded_lex(t_parameter_pts_holder *p,
-			char *expanded_substr, char	*original_strpart);
+			char *expanded_substr);
 void	reset_eetl_conditions(t_insert_expand_tools *eetl_tools);
 int		parse_between_and_after_spaces(char	*expanded_str,
 			t_insert_expand_tools	*eetl_tools);

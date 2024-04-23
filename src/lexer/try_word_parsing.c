@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   try_word_parsing.c                                 :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2024/04/18 13:24:48 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/22 21:23:58 by rikverhoeve      ###   ########.fr       */
+/*                                                        ::::::::            */
+/*   try_word_parsing.c                                 :+:    :+:            */
+/*                                                     +:+                    */
+/*   By: rikverhoeven <rikverhoeven@student.42.f      +#+                     */
+/*                                                   +#+                      */
+/*   Created: 2024/04/18 13:24:48 by rverhoev      #+#    #+#                 */
+/*   Updated: 2024/04/23 18:39:43 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -110,8 +110,8 @@ void	try_word(int *start, char *line, int	*i, t_buffer *buffer)
 			join_latest_str_part_to_last_lex(str_part_lst, buffer);
 		}
 	}
-	print_lex(buffer->lexer_list);
 	post_joining_and_clearing_parts(start, i, str_part_lst, buffer);
 	while (line[*i] == ' ' || line[*i] == '\t')
 		(*i)++;
 }
+// print_lex(buffer->lexer_list);

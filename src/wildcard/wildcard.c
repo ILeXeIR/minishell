@@ -1,27 +1,27 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   wildcard.c                                         :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2024/03/21 14:38:41 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/22 14:59:00 by rikverhoeve      ###   ########.fr       */
+/*                                                        ::::::::            */
+/*   wildcard.c                                         :+:    :+:            */
+/*                                                     +:+                    */
+/*   By: rikverhoeven <rikverhoeven@student.42.f      +#+                     */
+/*                                                   +#+                      */
+/*   Created: 2024/03/21 14:38:41 by rverhoev      #+#    #+#                 */
+/*   Updated: 2024/04/23 19:21:29 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "wildcard.h"
 
 t_wildcard_code	expand_wildcard(char *wildcard_str, t_buffer *buffer,
-	t_bool str_is_from_a_lex, int asterix_groups_cnt)
+	t_bool str_is_from_a_lex)
 {
 	t_asterix_pattern	*pattern;
 	t_quotes_part		*content_list;
 
 	content_list = NULL;
 	pattern = NULL;
-	if (determine_current_pattern(wildcard_str, &pattern, buffer,
-			asterix_groups_cnt) != ONLY_CURRENT_DIRECTORY_PATTERN)
+	if (determine_current_pattern(wildcard_str, &pattern, buffer
+		) != ONLY_CURRENT_DIRECTORY_PATTERN)
 		return (NOT_MATCHING);
 	read_current_directory_into_list(&content_list, buffer, pattern);
 	if (store_matching_list_in_str(pattern, &content_list, buffer,
@@ -56,7 +56,7 @@ int	scan_and_try_wildcard(char *total_expanded_str,
 	}
 	if (asterix_found)
 		return (expand_wildcard(total_expanded_str,
-				buffer, str_is_from_a_lex, asterix_groups_cnt));
+				buffer, str_is_from_a_lex));
 	else
 		return (NOT_MATCHING);
 }

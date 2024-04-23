@@ -1,20 +1,20 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   debug_functions.c                                  :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2024/04/22 21:21:46 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/22 21:21:59 by rikverhoeve      ###   ########.fr       */
+/*                                                        ::::::::            */
+/*   debug_functions.c                                  :+:    :+:            */
+/*                                                     +:+                    */
+/*   By: rikverhoeven <rikverhoeven@student.42.f      +#+                     */
+/*                                                   +#+                      */
+/*   Created: 2024/04/22 21:21:46 by rikverhoeve   #+#    #+#                 */
+/*   Updated: 2024/04/23 17:27:35 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "debug.h"
 
-void	print_cmd_lst(t_cmd	*cmd_lst)
+void	print_cmd_lst(t_cmd *cmd_lst)
 {
-	t_cmd	*cmd_cur;
+	t_cmd		*cmd_cur;
 	t_lexer		*cmd_cur_arg;
 	t_lexer		*current_out;
 	t_lexer		*current_in;
@@ -72,11 +72,11 @@ void	print_cmd_lst(t_cmd	*cmd_lst)
 	}
 }
 
-void	print_lex(t_lexer	*lex_lst)
+void	print_lex(t_lexer *lex_lst)
 {
 	t_lexer	*lex_cur;
 
-	dprintf(2,"LEX:\t");
+	dprintf(2, "LEX:\t");
 	lex_cur = lex_lst;
 	while (lex_cur != NULL)
 	{
@@ -102,13 +102,14 @@ void	print_lex(t_lexer	*lex_lst)
 			dprintf(2, "<%s>", lex_cur->word);
 		lex_cur = lex_cur->next;
 	}
-	dprintf(2,"\n");
+	dprintf(2, "\n");
 }
 
-void print_lex_ptrs(t_lexer **lex_arr)
+void	print_lex_ptrs(t_lexer **lex_arr)
 {
-	int i = 0;
+	int	i;
 
+	i = 0;
 	while (lex_arr[i])
 	{
 		dprintf(2, "%p->word %s\n", lex_arr[i], lex_arr[i]->word);
@@ -116,11 +117,12 @@ void print_lex_ptrs(t_lexer **lex_arr)
 	}
 }
 
-void check_cmd_position(t_cmd	**cmd_current, t_buffer *buffer)
+void	check_cmd_position(t_cmd **cmd_current, t_buffer *buffer)
 {
-	int j = 0;
-	t_cmd *cmd_curry;
+	int		j;
+	t_cmd	*cmd_curry;
 
+	j = 0;
 	cmd_curry = buffer->cmd_list;
 	while (cmd_curry != *cmd_current && cmd_curry != NULL)
 	{

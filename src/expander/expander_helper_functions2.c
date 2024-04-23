@@ -1,19 +1,18 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   expander_helper_functions2.c                       :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2024/04/19 12:44:43 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/20 20:22:51 by rikverhoeve      ###   ########.fr       */
+/*                                                        ::::::::            */
+/*   expander_helper_functions2.c                       :+:    :+:            */
+/*                                                     +:+                    */
+/*   By: rikverhoeven <rikverhoeven@student.42.f      +#+                     */
+/*                                                   +#+                      */
+/*   Created: 2024/04/19 12:44:43 by rikverhoeve   #+#    #+#                 */
+/*   Updated: 2024/04/23 19:07:34 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "expander.h"
 
-int	check_if_strpart_will_expand(t_quotes_part *str_part_lst,
-	char *line_point, t_buffer *buffer)
+int	check_if_strpart_will_expand(t_quotes_part *str_part_lst, char *line_point)
 {
 	t_quotes_part			*latest_part;
 	t_insert_expand_tools	tools;
@@ -24,7 +23,7 @@ int	check_if_strpart_will_expand(t_quotes_part *str_part_lst,
 		return (FALSE);
 	while (latest_part->part[tools.i] != '\0')
 	{
-		if (env_expand_check(&tools, latest_part, line_point, buffer))
+		if (env_expand_check(&tools, latest_part, line_point))
 			return (TRUE);
 		else
 			tools.i++;
