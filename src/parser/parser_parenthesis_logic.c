@@ -3,16 +3,16 @@
 /*                                                        :::      ::::::::   */
 /*   parser_parenthesis_logic.c                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/15 11:11:42 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/20 09:55:10 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/25 15:31:54 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "parser.h"
 
-int	try_beginning_group(t_cmd	**cmd_cur,
+int	try_beginning_group(
 	t_lexer	**lex_cur, t_buffer *buffer)
 {
 	int	status;
@@ -20,7 +20,7 @@ int	try_beginning_group(t_cmd	**cmd_cur,
 	status = PARENTHESIS_BEGIN;
 	while (status == PARENTHESIS_BEGIN)
 	{
-		status = try_parenthesis(cmd_cur, lex_cur, buffer);
+		status = try_parenthesis(lex_cur, buffer);
 		if (status == PARENTHESIS_END)
 		{
 			return (set_err_and_msg((*lex_cur)->token_type,
@@ -32,7 +32,7 @@ int	try_beginning_group(t_cmd	**cmd_cur,
 	return (SUCCESS);
 }
 
-int	try_ending_group(t_cmd	**cmd_cur,
+int	try_ending_group(
 	t_lexer	**lex_cur, t_buffer *buffer)
 {
 	int	status;
@@ -40,7 +40,7 @@ int	try_ending_group(t_cmd	**cmd_cur,
 	status = SUCCESS;
 	while (status != NONE && status != EXIT)
 	{
-		status = try_parenthesis(cmd_cur, lex_cur, buffer);
+		status = try_parenthesis(lex_cur, buffer);
 		if (status == PARENTHESIS_BEGIN)
 			return (set_err_and_msg((*lex_cur)->token_type,
 					*lex_cur, buffer), SYNTAX_ERROR);

@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/07 10:04:38 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/25 13:26:53 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/25 15:28:33 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -103,7 +103,7 @@ void	eetl_build_lex(t_parameter_pts_holder *p)
 		p->original_whole_str = ft_strdup(p->latest_part->part);
 		if (p->expanded_substr == NULL || p->original_pre_env == NULL)
 			clean_and_exit(MALLOC_ERROR, p->buffer);
-		build_first_expanded_lex(p, p->expanded_substr, p->original_pre_env);
+		build_first_expanded_lex(p, p->expanded_substr);
 		empty_and_reset_parts(*p->str_part_lst);
 		// p->tools->i = 0;
 		printf("after first built\n");

@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/18 20:59:20 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/25 15:16:58 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/25 15:29:52 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -125,15 +125,7 @@ void	try_build_expanded_str(t_insert_expand_tools *tools,
 void	handle_remaining_str_last(t_insert_expand_tools	*tools, t_parameter_pts_holder *p,
 	t_quotes_part **str_part_lst, t_buffer *buffer)
 {
-	int		total_len;
-	int		new_start;
-	int		new_len;
-
 	printf("remaining %s\n", p->remaining_new_env);
-	// total_len = ft_strlen(original_whole_str);
-	// new_start = tools->start + tools->len;
-	// new_len = total_len - new_start;
-	// remaining_strpart = ft_substr(original_whole_str, new_start, new_len);
 	if (!p->remaining_new_env)
 		clean_and_exit(MALLOC_ERROR, buffer);
 	strpart_lstadd_back(str_part_lst,

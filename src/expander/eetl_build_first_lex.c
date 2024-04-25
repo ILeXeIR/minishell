@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/19 14:19:11 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/25 15:23:41 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/25 15:28:04 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -86,10 +86,6 @@ void	build_preceding_strpart_into_lex(t_parameter_pts_holder *p)
 void	preceding_space_case_build_lex(t_parameter_pts_holder *p,
 	char *expanded_substr)
 {
-	int		wild_card_quotes_check;
-	char	*totalstr;
-	char	*tmpstr;
-
 	// printf("lexlen = %d\n", strpart_strlen(*p->str_part_lst, 0));
 	// if (*original_pre_strpart != '\0')
 	build_preceding_strpart_into_lex(p);
@@ -100,14 +96,12 @@ void	preceding_space_case_build_lex(t_parameter_pts_holder *p,
 // printf("total if start is ' ' =%s\n", total_str);
 
 void	joining_strpart_to_env_expanded_lex(t_parameter_pts_holder *p,
-	t_quotes_part *latest_part,
 	t_buffer *buffer)
 {
 	char	*total_str;
 
 	total_str = ft_strjoin_v2(lex_lstlast(buffer->lexer_list)->word,
 			p->expanded_substr);
-	printf("old %s\n", total_str);
 	if (!total_str)
 		clean_and_exit(MALLOC_ERROR, buffer);
 	// free(lex_lstlast(buffer->lexer_list)->word);
@@ -121,7 +115,6 @@ void	joining_strpart_to_env_expanded_lex(t_parameter_pts_holder *p,
 void	build_default_case(t_parameter_pts_holder *p)
 {
 	char	*total_str;
-	char	*tmp_str;
 	char	*total_str_2;
 	char	*total_str_3;
 	int		wild_card_quotes_check;
@@ -169,7 +162,7 @@ void	build_default_case(t_parameter_pts_holder *p)
  * (exp_from_env=TRUE)
 */
 void	build_first_expanded_lex(t_parameter_pts_holder *p,
-	char *expanded_substr, char	*original_pre_strpart)
+	char *expanded_substr)
 {
 	// trim_str(p->tools->start + p->tools->len, p->latest_part->part);
 	// insert_expanded_str_into_latest_part(expanded_substr,

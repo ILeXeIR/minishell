@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/21 14:53:47 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/25 10:47:11 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/25 15:34:33 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -89,11 +89,10 @@ int	try_next_nodes(char *wildcard_str,
 }
 
 int	determine_current_pattern(char *wildcard_str,
-	t_asterix_pattern **pattern_lst, t_buffer *buffer, int asterix_groups_cnt)
+	t_asterix_pattern **pattern_lst, t_buffer *buffer)
 {
 	int					j;
 	t_asterix_pattern	*first_node;
-	t_asterix_pattern	*last_node;
 	t_asterix_pattern	*current_node;
 
 	*pattern_lst = pattern_node_new();

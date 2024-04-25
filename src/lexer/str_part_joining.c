@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/18 20:19:12 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/25 15:20:48 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/25 15:38:41 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -73,19 +73,11 @@ void	join_latest_str_part_to_last_lex(t_quotes_part *str_part_lst,
 	tmp_str = join_strparts_except_last(str_part_lst, buffer);
 	printf("lateststrpart %s\n", strpart_lstlast(str_part_lst)->part);
 
-	// if (tmp_str == (char *)FALSE)
-	// 	return ;
-	// if (tmp_str == NULL)
-	// 	clean_and_exit(MALLOC_ERROR, buffer);
 	joined_strparts = ft_strjoin_v2(tmp_str, strpart_lstlast(str_part_lst)->part);
-	// if (joined_strparts == NULL)
-	// 	clean_and_exit(MALLOC_ERROR, buffer);
 	printf("join latest dynamic %s\n", joined_strparts);
 	empty_and_reset_parts(str_part_lst);
 	if (last_lex->extra_space_if_new_strpart == FALSE)
 	{
-		// build_preceding_strpart_into_lex()
-
 		expand_str(&last_lex->word,
 			joined_strparts, buffer);
 		scan_and_try_wildcard(last_lex->word, buffer, TRUE);
@@ -93,7 +85,10 @@ void	join_latest_str_part_to_last_lex(t_quotes_part *str_part_lst,
 	else
 	{
 		if (joined_strparts[0] == '\0')
+		{
+			free(joined_strparts);
 			return ;
+		}
 		if (scan_and_try_wildcard(joined_strparts,
 				buffer, FALSE) != MATCHING)
 			lex_lstadd_back(&buffer->lexer_list,

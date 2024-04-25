@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   wildcard.h                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/21 14:50:56 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/22 21:17:10 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/25 15:34:40 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -59,7 +59,7 @@ int		scan_and_try_wildcard(char *total_expanded_str,
 // determine pattern
 int		determine_current_pattern(char *wildcard_str,
 			t_asterix_pattern **pattern_lst,
-			t_buffer *buffer, int asterix_groups_cnt);
+			t_buffer *buffer);
 int		try_first_node(char *wildcard_str,
 			t_asterix_pattern **first_node, t_buffer *buffer, int *i);
 int		try_next_nodes(char *wildcard_str,

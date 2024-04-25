@@ -6,14 +6,14 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/19 12:44:43 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/25 15:22:32 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/25 15:29:03 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "expander.h"
 
 int	check_if_strpart_will_expand(t_quotes_part *str_part_lst,
-	char *line_point, t_buffer *buffer)
+	char *line_point)
 {
 	t_quotes_part			*latest_part;
 	t_insert_expand_tools	tools;

@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   parser.h                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/20 10:02:28 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/20 10:08:36 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/25 15:33:56 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -21,7 +21,7 @@ typedef struct s_buffer		t_buffer;
 
 // try tokens in parser
 void		parser(t_cmd **command_lst, t_lexer	*lex_cur, t_buffer *buffer);
-int			try_parenthesis(t_cmd	**cmd_cur,
+int			try_parenthesis(
 				t_lexer	**lex_cur, t_buffer *buffer);
 int			try_pipe_or_logic_token(t_cmd	**cmd_cur,
 				t_lexer	**lex_cur, t_buffer *buffer);
@@ -34,11 +34,11 @@ int			move_in_out_nodes2(t_lexer	**redir_lst,
 // parenthesis logic
 int			check_if_operator(t_lexer	**lex_cur);
 
-int			check_parenthesis_after_word(t_cmd	**cmd_cur,
+int			check_parenthesis_after_word(
+				t_lexer	**lex_cur);
+int			try_beginning_group(
 				t_lexer	**lex_cur, t_buffer *buffer);
-int			try_beginning_group(t_cmd	**cmd_cur,
-				t_lexer	**lex_cur, t_buffer *buffer);
-int			try_ending_group(t_cmd	**cmd_cur,
+int			try_ending_group(
 				t_lexer	**lex_cur, t_buffer *buffer);
 int			decrement_all_cmd_cnts(t_buffer *buffer);
 void		increment_all_open_groups_cnt(t_buffer *buffer);
