@@ -6,11 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f      +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/01 19:36:19 by alpetukh      #+#    #+#                 */
-<<<<<<< HEAD
-/*   Updated: 2024/04/24 16:33:14 by alpetukh      ########   odam.nl         */
-=======
-/*   Updated: 2024/04/23 18:20:47 by alpetukh      ########   odam.nl         */
->>>>>>> 04b9226a785b729e6a5307a4917ba9a98ab86588
+/*   Updated: 2024/04/25 17:28:35 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
