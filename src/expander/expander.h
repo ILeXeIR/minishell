@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   expander.h                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/18 20:49:56 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/24 20:38:01 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/25 13:03:52 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -41,6 +41,7 @@ typedef struct s_insert_expand_tools
 	int		eetl_build_lex_i;
 	int		space_preceding_first_lex;
 	int		space_after_last_lex;
+	int		cutoff_next_env_part_i;
 }	t_insert_expand_tools;
 
 typedef struct s_parameter_pts_holder
@@ -54,6 +55,7 @@ typedef struct s_parameter_pts_holder
 	char					*expanded_substr;
 	char					*original_pre_env;
 	char					*original_whole_str;
+	char					*remaining_new_env;
 }	t_parameter_pts_holder;
 
 void	expand_home(t_parameter_pts_holder *p,
@@ -90,7 +92,7 @@ void	empty_and_reset_parts(t_quotes_part *cur_part);
 
 // env expand to lexes -- eetl
 int		try_env_expand_to_lex_nodes(t_parameter_pts_holder *p,
-			char *expanded_str, t_quotes_part *latest_part);
+			t_quotes_part *latest_part);
 void	build_first_expanded_lex(t_parameter_pts_holder *p,
 			char *expanded_substr, char	*original_strpart);
 void	reset_eetl_conditions(t_insert_expand_tools *eetl_tools);

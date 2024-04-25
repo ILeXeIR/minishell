@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   lexer.h                                            :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/18 13:16:44 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/24 13:03:41 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/25 11:23:33 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -70,5 +70,6 @@ int		check_dynamic_join_last_part(t_quotes_part	*str_part_lst,
 			char *line, int	*i, t_buffer *buffer);
 int		check_dynamic_join_post_expansion(t_quotes_part	*str_part_lst,
 			t_buffer *buffer);
+void	print_strparts(t_quotes_part *cur_strpart);
 
 #endif

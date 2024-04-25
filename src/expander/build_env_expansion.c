@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   build_env_expansion.c                              :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/18 20:59:20 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/23 12:07:09 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/25 13:38:54 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -17,15 +17,56 @@
  * 
  * if expanded_str was empty, ?????
 */
-t_expand_code	build_expanded_into_latest_strpart(t_insert_expand_tools *tools,
+t_expand_code	build_expanded_into_latest_strpart(t_parameter_pts_holder *p,
+	t_insert_expand_tools *tools,
 	t_quotes_part *latest_part, char **expanded_str, t_buffer *buffer)
 {
+	// if (latest_part->built_expanded_into_latest_strpart == TRUE)
+	// {
+	// 	strpart_lstadd_back(&latest_part, strpart_lstnew(*expanded_str, NOQUOTES, buffer));
+	// 	tools->i = tools->start;//choose start for remaining carefully
+	// 	latest_part->built_expanded_into_latest_strpart = TRUE;
+	// 	print_strparts(latest_part);
+	// }
 	if ((*expanded_str)[0] != '\0')
 	{
 		insert_expanded_str_into_latest_part(*expanded_str,
 			latest_part, tools, buffer);
-		tools->i = tools->start;
+		tools->i = tools->start; // +
 		latest_part->built_expanded_into_latest_strpart = TRUE;
+		if (latest_part->type != NOQUOTES)
+			return (EXPANDED);
+
+		printf("%s cutoff point\n", &latest_part->part[ft_strlen(*expanded_str) + tools->start - 1]);
+		printf("%s strpart\n", &latest_part->part[0]);
+		tools->cutoff_next_env_part_i = ft_strlen(*expanded_str) + tools->start - 1;
+		// build_remaining_env_part(expanded_str)
+		int	i;
+		int	cutoff_new_env;
+	
+		i = 0;
+		cutoff_new_env = -1;
+		while (latest_part->part[i] != '\0')
+		{
+			if (latest_part->part[i] == '$' &&
+				(latest_part->part[i + 1] != ' ' || latest_part->part[i + 1] != '\t'))
+				{
+					cutoff_new_env = i;
+					break;
+				}
+			i++;
+		}
+		if (cutoff_new_env != -1)
+		{
+			int		len = ft_strlen(latest_part->part) - cutoff_new_env;
+
+			printf("len %d\n", len);
+			p->remaining_new_env = ft_substr(latest_part->part, cutoff_new_env, len);
+			trim_str(cutoff_new_env, latest_part->part);
+			printf("remaining %s\n", p->remaining_new_env);
+		}
+		// strpart_lstadd_back(&latest_part, strpart_lstnew(*expanded_str, NOQUOTES, buffer));
+		print_strparts(latest_part);
 	}
 	else
 	{
@@ -78,6 +119,28 @@ void	try_build_expanded_str(t_insert_expand_tools *tools,
 		free(compare_key);
 		compare_key = NULL;
 	}
+	printf("expanded %s\n", *expanded_str);
+}
+
+void	handle_remaining_str_last(t_insert_expand_tools	*tools, t_parameter_pts_holder *p,
+	t_quotes_part **str_part_lst, t_buffer *buffer)
+{
+	int		total_len;
+	int		new_start;
+	int		new_len;
+	char	*remaining_strpart;
+
+	printf("remaining %s\n", p->remaining_new_env);
+	// total_len = ft_strlen(original_whole_str);
+	// new_start = tools->start + tools->len;
+	// new_len = total_len - new_start;
+	// remaining_strpart = ft_substr(original_whole_str, new_start, new_len);
+	if (!remaining_strpart)
+		clean_and_exit(MALLOC_ERROR, buffer);
+	strpart_lstadd_back(str_part_lst,
+		strpart_lstnew(ft_strdup(p->remaining_new_env), NOQUOTES, buffer));
+	strpart_lstlast(*str_part_lst)->shifted_due_to_env_lex_expand = TRUE;
+	tools->i = 0;
 }
 
 /**
@@ -139,10 +202,21 @@ int	build_expanded_part(t_parameter_pts_holder *p,
 			p->tools->i++;
 	}
 	try_build_expanded_str(p->tools, latest_part, &expanded_str, p->buffer);
-	if (try_env_expand_to_lex_nodes(p, expanded_str, latest_part) == EXPANDED)
-		return (EXPANDED);
-	return (build_expanded_into_latest_strpart(p->tools,
-			latest_part, &expanded_str, p->buffer));
+	if (build_expanded_into_latest_strpart(p, p->tools,
+			latest_part, &expanded_str, p->buffer) == NOT_EXPANDED)
+		return (NOT_EXPANDED);
+	p->expanded_str = ft_strdup(strpart_lstlast(latest_part)->part);
+	try_env_expand_to_lex_nodes(p, latest_part);
+	free(p->expanded_str);
+	if (p->remaining_new_env != NULL)
+	{
+		handle_remaining_str_last(p->tools, p, p->str_part_lst, p->buffer);
+		free(p->remaining_new_env);
+		p->remaining_new_env = NULL;
+	}
+	//add leftover $PWD to stpartlst
+	return (EXPANDED);
+
 }
 //printf("compare str %s, i %d, len %d, start %d\n"
 // , compare_key, *i, len, start);

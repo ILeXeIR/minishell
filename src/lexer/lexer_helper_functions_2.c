@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   lexer_helper_functions_2.c                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/18 20:25:48 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/20 10:27:05 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/25 14:24:05 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -44,11 +44,12 @@ void	scan_part_on_wildcard_quote_check(t_quotes_part	*cur_str_part,
 }
 
 void	init_try_quotes_tools(t_try_quotes_tools *tools,
-		char *line, int i, int start)
+		char *line, int i, int *i_ptr)
 {
-	tools->start = start;
+	tools->start = *i_ptr;
 	tools->begin_quote = line[i];
 	tools->line = line;
+	tools->i_ptr = i_ptr;
 }
 
 int	check_to_continue(char *line, int	*i)

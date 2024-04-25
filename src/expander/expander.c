@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   expander.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/21 13:26:29 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/24 12:44:33 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/25 13:15:44 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -74,6 +74,7 @@ void	try_expander(t_quotes_part **str_part_lst,
 
 	put_pointers_in_holder_1(&p, &tools, str_part_lst, buffer);
 	init_index_tools(&tools);
+	p.remaining_new_env = NULL;
 	latest_part = strpart_lstlast(*str_part_lst);
 	if (latest_part == NULL)
 		return ;
@@ -91,8 +92,8 @@ void	try_expander(t_quotes_part **str_part_lst,
 		else
 			tools.i++;
 		latest_part = strpart_lstlast(*str_part_lst);
-		print_lex(buffer->lexer_list);
-
+		// printf("now %s", &latest_part->part[tools.i]);
+		// print_lex(buffer->lexer_list);
 	}
 }
 // printf("string %s\n", &latest_part->part[tools.i]);

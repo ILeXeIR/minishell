@@ -25,3 +25,8 @@ minishell> $v
 echo *e*
 
 export v=" ls -l "
+
+
+if(joining_parts check)-> line{*i} == '\0'??
+
+echo $v"aa"$PWD$v

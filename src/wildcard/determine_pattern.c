@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   determine_pattern.c                                :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/21 14:53:47 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/22 21:21:18 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/25 10:47:11 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -50,7 +50,7 @@ int	try_first_node(char *wildcard_str,
 	return (SUCCESS);
 }
 
-int	wildcard_str_parse_loop(char *wildcard_str, t_index_tools *tools,
+void	wildcard_str_parse_loop(char *wildcard_str, t_index_tools *tools,
 	t_asterix_pattern **current_node, t_buffer *buffer)
 {
 	(*current_node)->next = pattern_node_new();
@@ -63,11 +63,9 @@ int	wildcard_str_parse_loop(char *wildcard_str, t_index_tools *tools,
 		&& wildcard_str[*tools->i_ptr] != '\0'
 		&& wildcard_str[*tools->i_ptr] != '\'')
 		(*tools->i_ptr)++;
-	if (wildcard_str[*tools->i_ptr] == '\'')
-		return (ERROR);
 	if (wildcard_str[*tools->i_ptr] == '\0')
-		return (build_last_post_asterix_part(wildcard_str,
-				*current_node, buffer, tools));
+		build_last_post_asterix_part(wildcard_str,
+				*current_node, buffer, tools);
 }
 
 int	try_next_nodes(char *wildcard_str,

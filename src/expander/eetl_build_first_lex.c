@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   eetl_build_first_lex.c                             :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/19 14:19:11 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/24 21:20:28 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/25 13:30:44 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -129,12 +129,28 @@ void	build_default_case(t_parameter_pts_holder *p)
 	int		wild_card_quotes_check;
 
 	if (join_previous_parts_to_str(p, &total_str, &wild_card_quotes_check) == ERROR)
+	{
+		total_str_2 = ft_strdup(p->expanded_substr);
+		if (!total_str_2)
+			clean_and_exit(MALLOC_ERROR, p->buffer);
+		if (lex_lstlast(p->buffer->lexer_list) == NULL
+			|| lex_lstlast(p->buffer->lexer_list)->extra_space_if_new_strpart == TRUE
+			|| lex_lstlast(p->buffer->lexer_list)->dynamic_joining == FALSE)
+			build_new_lex(p, &wild_card_quotes_check, total_str_2);
+		else
+		{
+			total_str_3 = ft_strjoin_v2(lex_lstlast(p->buffer->lexer_list)->word, total_str_2);
+			free(lex_lstlast(p->buffer->lexer_list)->word);
+			lex_lstlast(p->buffer->lexer_list)->word = total_str_3;
+		}
 		return ;
+	}
 	total_str_2 = ft_strjoin_v2(total_str, p->expanded_substr);
+	if (!total_str_2)
+		clean_and_exit(MALLOC_ERROR, p->buffer);
 	free(total_str);
-	if (lex_lstlast(p->buffer->lexer_list) == NULL)
-		build_new_lex(p, &wild_card_quotes_check, total_str_2);
-	else if (lex_lstlast(p->buffer->lexer_list)->extra_space_if_new_strpart == TRUE
+	if (lex_lstlast(p->buffer->lexer_list) == NULL
+		|| lex_lstlast(p->buffer->lexer_list)->extra_space_if_new_strpart == TRUE
 		|| lex_lstlast(p->buffer->lexer_list)->dynamic_joining == FALSE)
 		build_new_lex(p, &wild_card_quotes_check, total_str_2);
 	else
@@ -161,18 +177,24 @@ void	build_first_expanded_lex(t_parameter_pts_holder *p,
 
 	if (p->eetl_tools->space_preceding_first_lex == TRUE)
 	{
+		printf("case1\n");
 		preceding_space_case_build_lex(p, original_pre_strpart, expanded_substr);
 	}
 	else if (lex_lstlast(p->buffer->lexer_list) == NULL)
 	{
+		printf("case2\n");
 		build_default_case(p);
 	}
-	else if (lex_lstlast(p->buffer->lexer_list)->dynamic_joining == TRUE)
+	else if (lex_lstlast(p->buffer->lexer_list)->dynamic_joining == TRUE
+		&& lex_lstlast(p->buffer->lexer_list)->extra_space_if_new_strpart == FALSE)
 	{
-		joining_strpart_to_env_expanded_lex(p, p->latest_part, p->buffer);
+		printf("case3\n");
+		build_default_case(p);
+		// joining_strpart_to_env_expanded_lex(p, p->latest_part, p->buffer);
 	}
 	else
 	{
+		printf("case4\n");
 		build_default_case(p);
 	}
 }
