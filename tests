@@ -30,3 +30,8 @@ export v=" ls -l "
 if(joining_parts check)-> line{*i} == '\0'??
 
 echo $v"aa"$PWD$v
+
+echo $v"aa"$PWD"xxxx"$?
+no error code but its ok
+
+echo $v"aa"$PWD"xxxx"$v$v$PWD && echo .* && echo *e*l* && test | echo gello && echo $ a aa a a aa

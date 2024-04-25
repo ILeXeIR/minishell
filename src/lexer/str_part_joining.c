@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/18 20:19:12 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/25 11:03:16 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/25 15:20:48 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -34,8 +34,7 @@ char	*join_strparts(t_quotes_part *str_part_lst,
 	return (total_str);
 }
 
-int	scan_strparts_quotes_for_wildcard_check(t_quotes_part *str_part_lst,
-	t_buffer *buffer)
+int	scan_strparts_quotes_for_wildcard_check(t_quotes_part *str_part_lst)
 {
 	int				wild_card_quotes_check;
 	t_quotes_part	*cur_str_part;
@@ -70,7 +69,7 @@ void	join_latest_str_part_to_last_lex(t_quotes_part *str_part_lst,
 	char	*tmp_str;
 
 	wild_card_quotes_check = scan_strparts_quotes_for_wildcard_check
-		(str_part_lst, buffer);
+		(str_part_lst);
 	tmp_str = join_strparts_except_last(str_part_lst, buffer);
 	printf("lateststrpart %s\n", strpart_lstlast(str_part_lst)->part);
 

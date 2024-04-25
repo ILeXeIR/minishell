@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/18 20:59:20 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/25 13:38:54 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/25 15:16:58 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -37,9 +37,9 @@ t_expand_code	build_expanded_into_latest_strpart(t_parameter_pts_holder *p,
 		if (latest_part->type != NOQUOTES)
 			return (EXPANDED);
 
-		printf("%s cutoff point\n", &latest_part->part[ft_strlen(*expanded_str) + tools->start - 1]);
-		printf("%s strpart\n", &latest_part->part[0]);
-		tools->cutoff_next_env_part_i = ft_strlen(*expanded_str) + tools->start - 1;
+		// printf("%s cutoff point\n", &latest_part->part[ft_strlen(*expanded_str) + tools->start - 1]);
+		// printf("%s strpart\n", &latest_part->part[0]);
+		// tools->cutoff_next_env_part_i = ft_strlen(*expanded_str) + tools->start - 1;
 		// build_remaining_env_part(expanded_str)
 		int	i;
 		int	cutoff_new_env;
@@ -128,14 +128,13 @@ void	handle_remaining_str_last(t_insert_expand_tools	*tools, t_parameter_pts_hol
 	int		total_len;
 	int		new_start;
 	int		new_len;
-	char	*remaining_strpart;
 
 	printf("remaining %s\n", p->remaining_new_env);
 	// total_len = ft_strlen(original_whole_str);
 	// new_start = tools->start + tools->len;
 	// new_len = total_len - new_start;
 	// remaining_strpart = ft_substr(original_whole_str, new_start, new_len);
-	if (!remaining_strpart)
+	if (!p->remaining_new_env)
 		clean_and_exit(MALLOC_ERROR, buffer);
 	strpart_lstadd_back(str_part_lst,
 		strpart_lstnew(ft_strdup(p->remaining_new_env), NOQUOTES, buffer));
@@ -184,7 +183,9 @@ int	build_expanded_part(t_parameter_pts_holder *p,
 {
 	char	*expanded_str;
 
-	p->tools->i++;
+	if (latest_part->part[++p->tools->i] == '\0')
+		return (NOT_EXPANDED);
+	// printf("test %d\n", latest_part->part[p->tools->i]);
 	p->tools->start = p->tools->i;
 	if (latest_part->part[p->tools->i] == '?')
 	{

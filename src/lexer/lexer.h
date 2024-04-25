@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/18 13:16:44 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/25 11:23:33 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/25 15:20:56 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -52,8 +52,7 @@ int		last_strpart_shifted_for_env_expanded(t_quotes_part	*str_part_lst);
 // joining
 void	join_strparts_normally(t_quotes_part	*str_part_lst,
 			t_buffer *buffer);
-int		scan_strparts_quotes_for_wildcard_check(t_quotes_part *str_part_lst,
-			t_buffer *buffer);
+int		scan_strparts_quotes_for_wildcard_check(t_quotes_part *str_part_lst);
 void	join_latest_str_part_to_last_lex(t_quotes_part *str_part_lst,
 			t_buffer *buffer);
 void	post_joining_and_clearing_parts(int *start, int	*i,
@@ -64,7 +63,7 @@ int		check_non_printable(char *line);
 void	scan_part_on_wildcard_quote_check(t_quotes_part	*cur_str_part,
 			int *wild_card_quotes_check);
 void	init_try_quotes_tools(t_try_quotes_tools *tools,
-			char *line, int i, int start);
+			char *line, int i, int *i_ptr);
 int		check_to_continue(char *line, int	*i);
 int		check_dynamic_join_last_part(t_quotes_part	*str_part_lst,
 			char *line, int	*i, t_buffer *buffer);

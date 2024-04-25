@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/18 20:49:56 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/25 13:03:52 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/25 15:22:25 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -79,7 +79,7 @@ int		special_char_list(char check_char);
 int		check_if_strpart_will_expand(t_quotes_part *str_part_lst,
 			char *line_point, t_buffer *buffer);
 int		env_expand_check(t_insert_expand_tools	*tools,
-			t_quotes_part *latest_part, char *line_point, t_buffer *buffer);
+			t_quotes_part *latest_part, char *line_point);
 void	put_pointers_in_holder_1(t_parameter_pts_holder	*p,
 			t_insert_expand_tools *tools,
 			t_quotes_part	**str_part_lst, t_buffer *buffer);

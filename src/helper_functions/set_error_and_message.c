@@ -13,7 +13,7 @@
 #include "helper_functions.h"
 
 void	try_set_message1(char	**message, int type,
-	t_lexer *lex, t_buffer *buffer)
+	t_buffer *buffer)
 {
 	if (type == IN)
 		*message = ft_strdup("<");
@@ -64,7 +64,7 @@ void	set_err_and_msg(int type, t_lexer *lex, t_buffer *buffer)
 
 	buffer->exit_status = SYNTAX_ERROR;
 	message = NULL;
-	try_set_message1(&message, type, lex, buffer);
+	try_set_message1(&message, type, buffer);
 	try_set_message2(&message, type, lex, buffer);
 	if (message != NULL)
 	{

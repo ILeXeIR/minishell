@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/18 20:14:14 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/25 11:32:23 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/25 15:21:47 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -80,8 +80,6 @@ int	check_dynamic_join_last_part(t_quotes_part	*str_part_lst,
 int	check_dynamic_join_post_expansion(t_quotes_part	*str_part_lst,
 	t_buffer *buffer)
 {
-
-	t_quotes_part	*latest_strpart = strpart_lstlast(str_part_lst);
 	if (last_strpart_shifted_for_env_expanded(str_part_lst) == TRUE
 		|| ((strpart_lstlast(str_part_lst)
 			->built_expanded_into_latest_strpart == TRUE

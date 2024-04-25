@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        ::::::::            */
-/*   env_create_and_change.c                            :+:    :+:            */
-/*                                                     +:+                    */
-/*   By: alpetukh <alpetukh@student.codam.nl>         +#+                     */
-/*                                                   +#+                      */
-/*   Created: 2024/04/15 19:12:16 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/04/15 20:06:27 by alpetukh      ########   odam.nl         */
+/*                                                        :::      ::::::::   */
+/*   env_create_and_change.c                            :+:      :+:    :+:   */
+/*                                                    +:+ +:+         +:+     */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*                                                +#+#+#+#+#+   +#+           */
+/*   Created: 2024/04/15 19:12:16 by alpetukh          #+#    #+#             */
+/*   Updated: 2024/04/25 15:20:05 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -93,7 +93,6 @@ static int	change_env(t_buffer *buffer, t_env *env, char *value, char *env_str)
 int	set_env(t_buffer *buffer, char *key, char *value, char *env_str)
 {
 	t_env	*env;
-	int		i;
 
 	env = get_env(buffer->env_list, key);
 	if (env == NULL)

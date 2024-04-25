@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/21 13:26:29 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/25 13:15:44 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/25 15:22:27 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,11 +33,11 @@ extern int	g_signal;
  *  implement own logic also because mimicing bash is not necceracy
  */
 int	env_expand_check(t_insert_expand_tools	*tools,
-	t_quotes_part *latest_part, char *line_point, t_buffer *buffer)
+	t_quotes_part *latest_part, char *line_point)
 {
 	if (latest_part->part[tools->i] == '$' 
 		&& latest_part->part[tools->i + 1] == '\0')
-		return (tools->i++, FALSE);
+		return (FALSE);
 	else if (latest_part->part[tools->i] == '$'
 		&& check_char_after_dollar
 		(latest_part->part[tools->i + 1]) == DO_EXPAND
@@ -82,17 +82,18 @@ void	try_expander(t_quotes_part **str_part_lst,
 		return ;
 	while (latest_part->part[tools.i] != '\0')
 	{
+		// printf("now %d\n", latest_part->part[tools.i]);
 		if (latest_part->part[tools.i] == '~' && tools.i == 0
 			&& latest_part->type == NOQUOTES)
 			expand_home(&p, latest_part);
-		else if (env_expand_check(&tools, latest_part, line_point, buffer))
+		else if (env_expand_check(&tools, latest_part, line_point))
 		{
 			build_expanded_part(&p, latest_part);
 		}
 		else
 			tools.i++;
 		latest_part = strpart_lstlast(*str_part_lst);
-		// printf("now %s", &latest_part->part[tools.i]);
+		// printf("now %d\n", latest_part->part[tools.i]);
 		// print_lex(buffer->lexer_list);
 	}
 }

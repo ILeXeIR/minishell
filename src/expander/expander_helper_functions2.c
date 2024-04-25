@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   expander_helper_functions2.c                       :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/19 12:44:43 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/20 20:22:51 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/25 15:22:32 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -24,7 +24,7 @@ int	check_if_strpart_will_expand(t_quotes_part *str_part_lst,
 		return (FALSE);
 	while (latest_part->part[tools.i] != '\0')
 	{
-		if (env_expand_check(&tools, latest_part, line_point, buffer))
+		if (env_expand_check(&tools, latest_part, line_point))
 			return (TRUE);
 		else
 			tools.i++;

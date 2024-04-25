@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/19 14:19:11 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/25 13:30:44 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/25 15:23:41 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -43,7 +43,7 @@ int	join_previous_parts_to_str(t_parameter_pts_holder *p,
 	char	*tmpstr;
 
 	*wild_card_quotes_check = scan_strparts_quotes_for_wildcard_check
-		(*p->str_part_lst, p->buffer);
+		(*p->str_part_lst);
 	tmpstr = join_strparts_except_last(*p->str_part_lst, p->buffer);
 	if (tmpstr == (char *)FALSE && *p->original_pre_env == '\0')
 		return (ERROR);
@@ -69,8 +69,7 @@ void	build_new_lex(t_parameter_pts_holder *p,
 			lex_lstnew(totalstr, WORD, p->buffer));
 }
 
-void	build_preceding_strpart_into_lex(t_parameter_pts_holder *p,
-	char	*original_pre_strpart)
+void	build_preceding_strpart_into_lex(t_parameter_pts_holder *p)
 {
 	int		wild_card_quotes_check;
 	char	*totalstr;
@@ -85,16 +84,15 @@ void	build_preceding_strpart_into_lex(t_parameter_pts_holder *p,
 //join preceding except expanded part and lexnew
 //lexnew with expanded part
 void	preceding_space_case_build_lex(t_parameter_pts_holder *p,
-	char	*original_pre_strpart, char *expanded_substr)
+	char *expanded_substr)
 {
 	int		wild_card_quotes_check;
 	char	*totalstr;
 	char	*tmpstr;
 
 	// printf("lexlen = %d\n", strpart_strlen(*p->str_part_lst, 0));
-	printf("pre = %s\n", original_pre_strpart);
 	// if (*original_pre_strpart != '\0')
-	build_preceding_strpart_into_lex(p, original_pre_strpart);
+	build_preceding_strpart_into_lex(p);
 	lex_lstadd_back(&p->buffer->lexer_list,
 		lex_lstnew(ft_strdup(expanded_substr), WORD, p->buffer));
 	lex_lstlast(p->buffer->lexer_list)->dynamic_joining = TRUE;
@@ -140,6 +138,7 @@ void	build_default_case(t_parameter_pts_holder *p)
 		else
 		{
 			total_str_3 = ft_strjoin_v2(lex_lstlast(p->buffer->lexer_list)->word, total_str_2);
+			free(total_str_2);
 			free(lex_lstlast(p->buffer->lexer_list)->word);
 			lex_lstlast(p->buffer->lexer_list)->word = total_str_3;
 		}
@@ -156,6 +155,7 @@ void	build_default_case(t_parameter_pts_holder *p)
 	else
 	{
 		total_str_3 = ft_strjoin_v2(lex_lstlast(p->buffer->lexer_list)->word, total_str_2);
+		free(total_str_2);
 		free(lex_lstlast(p->buffer->lexer_list)->word);
 		lex_lstlast(p->buffer->lexer_list)->word = total_str_3;
 	}
@@ -178,7 +178,7 @@ void	build_first_expanded_lex(t_parameter_pts_holder *p,
 	if (p->eetl_tools->space_preceding_first_lex == TRUE)
 	{
 		printf("case1\n");
-		preceding_space_case_build_lex(p, original_pre_strpart, expanded_substr);
+		preceding_space_case_build_lex(p, expanded_substr);
 	}
 	else if (lex_lstlast(p->buffer->lexer_list) == NULL)
 	{
