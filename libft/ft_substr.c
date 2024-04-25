@@ -30,9 +30,7 @@ char	*ft_substr(char const *s, unsigned int start, size_t len)
 {
 	char	*substr;
 
-	if (len == 0)
-		return (NULL);
-	if (start > ft_strlen(s))
+	if (start > ft_strlen(s) || len == 0)
 	{
 		substr = (char *)malloc(sizeof(char) * 1);
 		substr[0] = '\0';

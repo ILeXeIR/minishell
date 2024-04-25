@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/18 20:27:48 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/21 21:26:37 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/24 13:31:36 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -47,6 +47,6 @@ void	post_joining_and_clearing_parts(int *start, int	*i,
 	if (*i > *start && check_last_lex_node_if_came_from_env(buffer) == FALSE)
 		join_strparts_normally(str_part_lst, buffer);
 	if (buffer->lexer_list != NULL)
-		lex_lstlast(buffer->lexer_list)->expanded_from_env = FALSE;
+		lex_lstlast(buffer->lexer_list)->dynamic_joining = FALSE;
 	clear_part_lst(str_part_lst);
 }

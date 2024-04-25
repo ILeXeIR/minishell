@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/10 12:15:34 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/21 16:46:31 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/24 13:31:36 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -44,7 +44,7 @@ t_lexer	*lex_lstnew(char *word, int token, t_buffer *buffer)
 	rtn->word = word;
 	rtn->token_type = token;
 	rtn->next = NULL;
-	rtn->expanded_from_env = FALSE;
+	rtn->dynamic_joining = FALSE;
 	rtn->extra_space_if_new_strpart = FALSE;
 	return (rtn);
 }

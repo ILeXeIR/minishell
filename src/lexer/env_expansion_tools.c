@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/18 20:30:23 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/20 10:17:24 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/24 13:31:36 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -19,7 +19,7 @@ int	check_last_lex_node_if_came_from_env(t_buffer *buffer)
 {
 	if (buffer->lexer_list != NULL)
 	{
-		if (lex_lstlast(buffer->lexer_list)->expanded_from_env == TRUE)
+		if (lex_lstlast(buffer->lexer_list)->dynamic_joining == TRUE)
 			return (TRUE);
 		else
 			return (FALSE);

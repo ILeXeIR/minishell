@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/18 20:49:56 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/22 21:31:48 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/24 20:38:01 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -48,9 +48,12 @@ typedef struct s_parameter_pts_holder
 	t_buffer				*buffer;
 	t_quotes_part			**str_part_lst;
 	t_quotes_part			*latest_part;
-	char					*expanded_str;
 	t_insert_expand_tools	*eetl_tools;
 	t_insert_expand_tools	*tools;
+	char					*expanded_str;
+	char					*expanded_substr;
+	char					*original_pre_env;
+	char					*original_whole_str;
 }	t_parameter_pts_holder;
 
 void	expand_home(t_parameter_pts_holder *p,
@@ -81,6 +84,9 @@ void	put_pointers_in_holder_1(t_parameter_pts_holder	*p,
 void	put_pointers_in_holder_2(t_parameter_pts_holder	*p,
 			t_insert_expand_tools *eetl_tools,
 			t_quotes_part	*latest_part, char *expanded_str);
+char	*join_strparts_except_last(t_quotes_part *str_part_lst,
+			t_buffer *buffer);
+void	empty_and_reset_parts(t_quotes_part *cur_part);
 
 // env expand to lexes -- eetl
 int		try_env_expand_to_lex_nodes(t_parameter_pts_holder *p,

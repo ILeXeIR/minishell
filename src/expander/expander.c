@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/21 13:26:29 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/21 14:08:43 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/24 12:44:33 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -35,7 +35,10 @@ extern int	g_signal;
 int	env_expand_check(t_insert_expand_tools	*tools,
 	t_quotes_part *latest_part, char *line_point, t_buffer *buffer)
 {
-	if (latest_part->part[tools->i] == '$'
+	if (latest_part->part[tools->i] == '$' 
+		&& latest_part->part[tools->i + 1] == '\0')
+		return (tools->i++, FALSE);
+	else if (latest_part->part[tools->i] == '$'
 		&& check_char_after_dollar
 		(latest_part->part[tools->i + 1]) == DO_EXPAND
 		&& latest_part->part[tools->i + 1] != ' '
@@ -82,10 +85,14 @@ void	try_expander(t_quotes_part **str_part_lst,
 			&& latest_part->type == NOQUOTES)
 			expand_home(&p, latest_part);
 		else if (env_expand_check(&tools, latest_part, line_point, buffer))
+		{
 			build_expanded_part(&p, latest_part);
+		}
 		else
 			tools.i++;
 		latest_part = strpart_lstlast(*str_part_lst);
+		print_lex(buffer->lexer_list);
+
 	}
 }
 // printf("string %s\n", &latest_part->part[tools.i]);

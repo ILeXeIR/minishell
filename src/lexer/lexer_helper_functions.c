@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/18 20:14:14 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/22 21:24:15 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/24 13:02:04 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -37,7 +37,10 @@ void	clear_part_lst(t_quotes_part *str_part_lst)
 	{
 		tmp = str_part_lst->next;
 		if (str_part_lst->part != NULL)
+		{
 			free(str_part_lst->part);
+			str_part_lst->part = NULL;
+		}
 		free(str_part_lst);
 		str_part_lst = tmp;
 	}
@@ -60,13 +63,14 @@ void	expand_str(char	**target_to_expand_ptr, char *str2, t_buffer *buffer)
 /**
  * 
 */
-int	check_dynamic_join_pre_expansion(t_quotes_part	*str_part_lst,
+int	check_dynamic_join_last_part(t_quotes_part	*str_part_lst,
 	char *line, int	*i, t_buffer *buffer)
 {
 	if (check_last_lex_node_if_came_from_env(buffer) == TRUE
 		&& check_if_strpart_will_expand(str_part_lst,
 			&line[*i], buffer) == FALSE
-		&& strpart_lstlast(str_part_lst)->part[0] != '\0')
+		&& strpart_lstlast(str_part_lst)->part[0] != '\0'
+		&& line[*i] == '\0')
 		return (TRUE);
 	return (FALSE);
 }
@@ -78,10 +82,13 @@ int	check_dynamic_join_post_expansion(t_quotes_part	*str_part_lst,
 	t_buffer *buffer)
 {
 	if (last_strpart_shifted_for_env_expanded(str_part_lst) == TRUE
-		|| (strpart_lstlast(str_part_lst)
+		|| ((strpart_lstlast(str_part_lst)
 			->built_expanded_into_latest_strpart == TRUE
 			&& check_last_lex_node_if_came_from_env(buffer) == TRUE)
-		&& strpart_lstlast(str_part_lst)->part[0] != '\0')
+		&& strpart_lstlast(str_part_lst)->part[0] != '\0'))
+	{
+		printf("last one %s\n", strpart_lstlast(str_part_lst)->part);
 		return (TRUE);
+	}
 	return (FALSE);
 }

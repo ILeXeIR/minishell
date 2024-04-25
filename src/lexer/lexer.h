@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/18 13:16:44 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/22 14:21:11 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/24 13:03:41 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -66,7 +66,7 @@ void	scan_part_on_wildcard_quote_check(t_quotes_part	*cur_str_part,
 void	init_try_quotes_tools(t_try_quotes_tools *tools,
 			char *line, int i, int start);
 int		check_to_continue(char *line, int	*i);
-int		check_dynamic_join_pre_expansion(t_quotes_part	*str_part_lst,
+int		check_dynamic_join_last_part(t_quotes_part	*str_part_lst,
 			char *line, int	*i, t_buffer *buffer);
 int		check_dynamic_join_post_expansion(t_quotes_part	*str_part_lst,
 			t_buffer *buffer);

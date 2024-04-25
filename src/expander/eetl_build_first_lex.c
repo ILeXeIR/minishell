@@ -6,49 +6,114 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/19 14:19:11 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/23 11:49:47 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/24 21:20:28 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "expander.h"
 
-void	preceding_space_case_build_lex(t_quotes_part **str_part_lst,
-	t_quotes_part *latest_part, t_buffer *buffer)
+char	*join_strparts_except_last(t_quotes_part *str_part_lst,
+	t_buffer *buffer)
 {
-	char	*tmp_str;
-	int		wild_card_quotes_check;
+	int				str_len;
+	char			*total_str;
+	t_quotes_part	*cur_str_part;
 
-	wild_card_quotes_check = scan_strparts_quotes_for_wildcard_check
-		(*str_part_lst, buffer);
-	tmp_str = ft_strdup(&latest_part->part[1]);
-	printf("latest part %s\n", tmp_str);
-	if (!wild_card_quotes_check)
+	str_len = strpart_strlen(str_part_lst, TRUE);
+	if (str_len <= 1)
+		return ((char *)FALSE);
+	total_str = malloc(sizeof(char) * str_len);
+	if (!total_str)
+		clean_and_exit(MALLOC_ERROR, buffer);
+	total_str[0] = '\0';
+	cur_str_part = str_part_lst;
+	while (cur_str_part != NULL)
 	{
-		if (scan_and_try_wildcard(tmp_str, buffer, FALSE) != MATCHING)
-			lex_lstadd_back(&buffer->lexer_list,
-				lex_lstnew(ft_strdup(tmp_str), WORD, buffer));
+		if (cur_str_part->next == NULL)
+			break ;
+		ft_strcat(total_str, cur_str_part->part);
+		cur_str_part = cur_str_part->next;
+	}
+	return (total_str);
+}
+
+int	join_previous_parts_to_str(t_parameter_pts_holder *p,
+	char	**totalstr, int *wild_card_quotes_check)
+{
+	char	*tmpstr;
+
+	*wild_card_quotes_check = scan_strparts_quotes_for_wildcard_check
+		(*p->str_part_lst, p->buffer);
+	tmpstr = join_strparts_except_last(*p->str_part_lst, p->buffer);
+	if (tmpstr == (char *)FALSE && *p->original_pre_env == '\0')
+		return (ERROR);
+	*totalstr = ft_strjoin_v2(tmpstr, p->original_pre_env);
+	if (tmpstr != (char *)FALSE)
+		free(tmpstr);
+	if (!*totalstr)
+		clean_and_exit(MALLOC_ERROR, p->buffer);
+	return (SUCCESS);
+}
+
+void	build_new_lex(t_parameter_pts_holder *p, 
+	int *wild_card_quotes_check, char	*totalstr)
+{
+	if (!*wild_card_quotes_check)
+	{
+		if (scan_and_try_wildcard(totalstr, p->buffer, FALSE) != MATCHING)
+			lex_lstadd_back(&p->buffer->lexer_list,
+				lex_lstnew(totalstr, WORD, p->buffer));
 	}
 	else
-		lex_lstadd_back(&buffer->lexer_list,
-			lex_lstnew(ft_strdup(tmp_str), WORD, buffer));
-	free(tmp_str);
-	lex_lstlast(buffer->lexer_list)->expanded_from_env = TRUE;
-	trim_str(0, latest_part->part);
+		lex_lstadd_back(&p->buffer->lexer_list,
+			lex_lstnew(totalstr, WORD, p->buffer));
+}
+
+void	build_preceding_strpart_into_lex(t_parameter_pts_holder *p,
+	char	*original_pre_strpart)
+{
+	int		wild_card_quotes_check;
+	char	*totalstr;
+
+	if (join_previous_parts_to_str(p, &totalstr, &wild_card_quotes_check) == ERROR)
+		return ;
+	build_new_lex(p, &wild_card_quotes_check, totalstr);
+	printf("lexlast =%s\n", lex_lstlast(p->buffer->lexer_list)->word);
+}
+
+
+//join preceding except expanded part and lexnew
+//lexnew with expanded part
+void	preceding_space_case_build_lex(t_parameter_pts_holder *p,
+	char	*original_pre_strpart, char *expanded_substr)
+{
+	int		wild_card_quotes_check;
+	char	*totalstr;
+	char	*tmpstr;
+
+	// printf("lexlen = %d\n", strpart_strlen(*p->str_part_lst, 0));
+	printf("pre = %s\n", original_pre_strpart);
+	// if (*original_pre_strpart != '\0')
+	build_preceding_strpart_into_lex(p, original_pre_strpart);
+	lex_lstadd_back(&p->buffer->lexer_list,
+		lex_lstnew(ft_strdup(expanded_substr), WORD, p->buffer));
+	lex_lstlast(p->buffer->lexer_list)->dynamic_joining = TRUE;
 }
 // printf("total if start is ' ' =%s\n", total_str);
 
-void	joining_strpart_to_env_expanded_lex(t_quotes_part *latest_part,
+void	joining_strpart_to_env_expanded_lex(t_parameter_pts_holder *p,
+	t_quotes_part *latest_part,
 	t_buffer *buffer)
 {
 	char	*total_str;
 
 	total_str = ft_strjoin_v2(lex_lstlast(buffer->lexer_list)->word,
-			latest_part->part);
+			p->expanded_substr);
+	printf("old %s\n", total_str);
 	if (!total_str)
 		clean_and_exit(MALLOC_ERROR, buffer);
-	free(lex_lstlast(buffer->lexer_list)->word);
+	// free(lex_lstlast(buffer->lexer_list)->word);
 	lex_lstlast(buffer->lexer_list)->word = total_str;
-	trim_str(0, latest_part->part);
 }
 
 /**
@@ -57,17 +122,27 @@ void	joining_strpart_to_env_expanded_lex(t_quotes_part *latest_part,
 */
 void	build_default_case(t_parameter_pts_holder *p)
 {
-	if (p->latest_part->type == NOQUOTES)
-	{
-		if (scan_and_try_wildcard(p->latest_part->part,
-				p->buffer, FALSE) != MATCHING)
-			lex_lstadd_back(&p->buffer->lexer_list,
-				lex_lstnew(ft_strdup(p->latest_part->part),
-					WORD, p->buffer));
-	}
+	char	*total_str;
+	char	*tmp_str;
+	char	*total_str_2;
+	char	*total_str_3;
+	int		wild_card_quotes_check;
+
+	if (join_previous_parts_to_str(p, &total_str, &wild_card_quotes_check) == ERROR)
+		return ;
+	total_str_2 = ft_strjoin_v2(total_str, p->expanded_substr);
+	free(total_str);
+	if (lex_lstlast(p->buffer->lexer_list) == NULL)
+		build_new_lex(p, &wild_card_quotes_check, total_str_2);
+	else if (lex_lstlast(p->buffer->lexer_list)->extra_space_if_new_strpart == TRUE
+		|| lex_lstlast(p->buffer->lexer_list)->dynamic_joining == FALSE)
+		build_new_lex(p, &wild_card_quotes_check, total_str_2);
 	else
-		lex_lstadd_back(&p->buffer->lexer_list,
-			lex_lstnew(ft_strdup(p->latest_part->part), WORD, p->buffer));
+	{
+		total_str_3 = ft_strjoin_v2(lex_lstlast(p->buffer->lexer_list)->word, total_str_2);
+		free(lex_lstlast(p->buffer->lexer_list)->word);
+		lex_lstlast(p->buffer->lexer_list)->word = total_str_3;
+	}
 }
 
 /**
@@ -78,23 +153,23 @@ void	build_default_case(t_parameter_pts_holder *p)
  * (exp_from_env=TRUE)
 */
 void	build_first_expanded_lex(t_parameter_pts_holder *p,
-	char *expanded_substr, char	*original_strpart)
+	char *expanded_substr, char	*original_pre_strpart)
 {
-	trim_str(p->tools->start + p->tools->len, p->latest_part->part);
-	insert_expanded_str_into_latest_part(expanded_substr,
-		p->latest_part, p->tools, p->buffer);
-	if (p->latest_part->part[0] == ' ')
+	// trim_str(p->tools->start + p->tools->len, p->latest_part->part);
+	// insert_expanded_str_into_latest_part(expanded_substr,
+	// 	p->latest_part, p->tools, p->buffer);
+
+	if (p->eetl_tools->space_preceding_first_lex == TRUE)
 	{
-		preceding_space_case_build_lex(p->str_part_lst,
-			p->latest_part, p->buffer);
+		preceding_space_case_build_lex(p, original_pre_strpart, expanded_substr);
 	}
 	else if (lex_lstlast(p->buffer->lexer_list) == NULL)
 	{
 		build_default_case(p);
 	}
-	else if (lex_lstlast(p->buffer->lexer_list)->expanded_from_env == TRUE)
+	else if (lex_lstlast(p->buffer->lexer_list)->dynamic_joining == TRUE)
 	{
-		joining_strpart_to_env_expanded_lex(p->latest_part, p->buffer);
+		joining_strpart_to_env_expanded_lex(p, p->latest_part, p->buffer);
 	}
 	else
 	{

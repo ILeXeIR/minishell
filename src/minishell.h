@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/01 19:36:19 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/04/23 08:11:57 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/24 13:31:36 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -133,7 +133,7 @@ typedef struct s_lexer
 	char			*word;
 	t_token_type	token_type;
 	struct s_lexer	*next;
-	t_bool			expanded_from_env;
+	t_bool			dynamic_joining;
 	t_bool			extra_space_if_new_strpart;
 }	t_lexer;
 

@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/18 13:24:48 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/22 21:23:58 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/24 13:31:36 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -49,6 +49,23 @@ int	try_quotes_str(char *line, int	*i,
 	return (SUCCESS);
 }
 
+int	check_if_continue_noquotes(char *line, int *i)
+{
+	if (line[*i] == '\0')
+		return (FALSE);
+	if (line[*i] == '$' && line[*i + 1] == ' ')
+		return (TRUE);
+	else if (ft_strchr(" <>|&()\t", line[*i]) != NULL)
+		return (FALSE);
+	else if (line[*i] == SINGLE_QUOTE
+			|| line[*i] == DOUBLE_QUOTE)
+		return (FALSE);
+	else if (line[*i] == '\0'
+			|| ft_strncmp(&line[*i], "&&", 2) == 0)
+		return (FALSE);
+	return (TRUE);
+}
+
 int	try_noquotes_str(char *line, int *i,
 	t_quotes_part **str_part_lst, t_buffer *buffer)
 {
@@ -57,15 +74,13 @@ int	try_noquotes_str(char *line, int *i,
 	char	*new_str;
 
 	start = *i;
-	while (ft_strchr(" <>|&()\t", line[*i]) == NULL
-		&& !(line[*i] == SINGLE_QUOTE
-			|| line[*i] == DOUBLE_QUOTE) && line[*i] != '\0'
-		&& ft_strncmp(&line[*i], "&&", 2) != 0)
+	while (check_if_continue_noquotes(line, i) == TRUE)
 		(*i)++;
 	len = *i - start;
 	if (len != 0)
 	{
 		new_str = ft_substr(line, start, len);
+		printf("new str %s\n", new_str);
 		if (!new_str)
 			clean_and_exit(MALLOC_ERROR, buffer);
 		strpart_lstadd_back(str_part_lst,
@@ -77,7 +92,7 @@ int	try_noquotes_str(char *line, int *i,
 // printf("new %s\n", new_str);
 
 /**
- * resetting last_lex->expanded_from_env to FALSE 
+ * resetting last_lex->dynamic_joining to FALSE 
  * when done. so next round may make fresh
  * new lexes(instead of concating strpart to last lex)
  * 
@@ -100,11 +115,12 @@ void	try_word(int *start, char *line, int	*i, t_buffer *buffer)
 			try_quotes_str(line, i, &str_part_lst, buffer);
 		else
 			try_noquotes_str(line, i, &str_part_lst, buffer);
-		if (check_dynamic_join_pre_expansion(str_part_lst, line, i, buffer))
+		if (check_dynamic_join_last_part(str_part_lst, line, i, buffer))
 		{
 			join_latest_str_part_to_last_lex(str_part_lst, buffer);
 		}
 		try_expander(&str_part_lst, buffer, &line[*i]);
+		print_lex(buffer->lexer_list);
 		if (check_dynamic_join_post_expansion(str_part_lst, buffer))
 		{
 			join_latest_str_part_to_last_lex(str_part_lst, buffer);

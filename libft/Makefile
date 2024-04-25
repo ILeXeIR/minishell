@@ -1,6 +1,6 @@
 
 NAME = libft.a
-FLAGS = -Wall -Wextra -Werror
+FLAGS = -g -Wall -Wextra -Werror
 LIBFT = libft.h
 
 SRCS = ft_atoi.c \

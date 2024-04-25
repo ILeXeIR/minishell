@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/18 20:19:12 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/22 21:23:18 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/24 21:29:16 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -65,23 +65,43 @@ void	join_latest_str_part_to_last_lex(t_quotes_part *str_part_lst,
 	last_lex = lex_lstlast(buffer->lexer_list);
 	if (!last_lex)
 		return ;
+	int		wild_card_quotes_check;
+	char	*joined_strparts;
+	char	*tmp_str;
+
+	wild_card_quotes_check = scan_strparts_quotes_for_wildcard_check
+		(str_part_lst, buffer);
+	tmp_str = join_strparts_except_last(str_part_lst, buffer);
+	// if (tmp_str == (char *)FALSE)
+	// 	return ;
+	// if (tmp_str == NULL)
+	// 	clean_and_exit(MALLOC_ERROR, buffer);
+	joined_strparts = ft_strjoin_v2(tmp_str, strpart_lstlast(str_part_lst)->part);
+	// if (joined_strparts == NULL)
+	// 	clean_and_exit(MALLOC_ERROR, buffer);
+	empty_and_reset_parts(str_part_lst);
 	if (last_lex->extra_space_if_new_strpart == FALSE)
 	{
+		printf("join latest dynamic %s\n", joined_strparts);
+		// build_preceding_strpart_into_lex()
+
 		expand_str(&last_lex->word,
-			strpart_lstlast(str_part_lst)->part, buffer);
+			joined_strparts, buffer);
 		scan_and_try_wildcard(last_lex->word, buffer, TRUE);
 	}
 	else
 	{
-		if (strpart_lstlast(str_part_lst)->part[0] == '\0')
+		if (joined_strparts[0] == '\0')
 			return ;
-		if (scan_and_try_wildcard(strpart_lstlast(str_part_lst)->part,
+		if (scan_and_try_wildcard(joined_strparts,
 				buffer, FALSE) != MATCHING)
 			lex_lstadd_back(&buffer->lexer_list,
 				lex_lstnew(
-					ft_strdup(strpart_lstlast(str_part_lst)->part),
+					ft_strdup(joined_strparts),
 					WORD, buffer));
 	}
+	free(joined_strparts);
+	lex_lstlast(buffer->lexer_list)->dynamic_joining = TRUE;
 }
 // if (last_lex->waiting_for_strpart)
 //printf("dynamicly joined\n");
