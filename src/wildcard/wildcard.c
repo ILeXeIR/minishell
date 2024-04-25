@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/03/21 14:38:41 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/25 15:35:03 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/25 19:12:57 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -20,7 +20,8 @@ t_wildcard_code	expand_wildcard(char *wildcard_str, t_buffer *buffer,
 
 	content_list = NULL;
 	pattern = NULL;
-	if (determine_current_pattern(wildcard_str, &pattern, buffer) != ONLY_CURRENT_DIRECTORY_PATTERN)
+	if (determine_current_pattern(wildcard_str, &pattern, buffer)
+		!= ONLY_CURRENT_DIRECTORY_PATTERN)
 		return (NOT_MATCHING);
 	read_current_directory_into_list(&content_list, buffer, pattern);
 	if (store_matching_list_in_str(pattern, &content_list, buffer,

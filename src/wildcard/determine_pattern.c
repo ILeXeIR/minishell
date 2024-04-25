@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/21 14:53:47 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/25 15:34:33 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/25 19:12:51 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -65,7 +65,7 @@ void	wildcard_str_parse_loop(char *wildcard_str, t_index_tools *tools,
 		(*tools->i_ptr)++;
 	if (wildcard_str[*tools->i_ptr] == '\0')
 		build_last_post_asterix_part(wildcard_str,
-				*current_node, buffer, tools);
+			*current_node, buffer, tools);
 }
 
 int	try_next_nodes(char *wildcard_str,

@@ -3,14 +3,27 @@
 /*                                                        :::      ::::::::   */
 /*   normal_lex_strparts_build.c                        :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/18 20:27:48 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/24 13:31:36 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/25 18:59:22 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "lexer.h"
+
+static void	build_lexes(int wild_card_quotes_check, char *new_str,
+	char *total_str, t_buffer *buffer)
+{
+	if (wild_card_quotes_check)
+		lex_lstadd_back(&buffer->lexer_list,
+			lex_lstnew(new_str, WORD, buffer));
+	else if (scan_and_try_wildcard(total_str, buffer, FALSE) == MATCHING)
+		free(new_str);
+	else
+		lex_lstadd_back(&buffer->lexer_list,
+			lex_lstnew(new_str, WORD, buffer));
+}
 
 /**
  * normally apposed to during the while loop
@@ -19,12 +32,12 @@
 void	join_strparts_normally(t_quotes_part	*str_part_lst, t_buffer *buffer)
 {
 	char	*total_str;
-	int		wild_card_from_within_a_quotes_part_present;
+	int		wild_card_quotes_check;
+	char	*new_str;
 
-	wild_card_from_within_a_quotes_part_present = 0;
+	wild_card_quotes_check = 0;
 	total_str = join_strparts(str_part_lst, buffer,
-			&wild_card_from_within_a_quotes_part_present);
-	printf("hello %s\n", total_str);
+			&wild_card_quotes_check);
 	if (!total_str)
 		return ;
 	if (total_str[0] == '\0')
@@ -32,12 +45,10 @@ void	join_strparts_normally(t_quotes_part	*str_part_lst, t_buffer *buffer)
 		free(total_str);
 		return ;
 	}
-	if (wild_card_from_within_a_quotes_part_present)
-		lex_lstadd_back(&buffer->lexer_list,
-			lex_lstnew(ft_strdup(total_str), WORD, buffer));
-	else if (scan_and_try_wildcard(total_str, buffer, FALSE) != MATCHING)
-		lex_lstadd_back(&buffer->lexer_list,
-			lex_lstnew(ft_strdup(total_str), WORD, buffer));
+	new_str = ft_strdup(total_str);
+	if (!new_str)
+		clean_and_exit(MALLOC_ERROR, buffer);
+	build_lexes(wild_card_quotes_check, new_str, total_str, buffer);
 	free(total_str);
 }
 

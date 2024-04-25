@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   eetl_tools2.c                                      :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/19 14:16:20 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/20 19:48:47 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/25 18:51:34 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -79,4 +79,14 @@ void	trim_str(int j, char *str)
 		str[j] = '\0';
 		j++;
 	}
+}
+
+void	build_empty_str(char **expanded_str, t_buffer *buffer)
+{
+	char	*found_str;
+
+	found_str = "";
+	*expanded_str = ft_strdup(found_str);
+	if (!*expanded_str)
+		clean_and_exit(MALLOC_ERROR, buffer);
 }

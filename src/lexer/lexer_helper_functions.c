@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/18 20:14:14 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/25 15:29:17 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/25 18:56:09 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -55,8 +55,12 @@ void	expand_str(char	**target_to_expand_ptr, char *str2, t_buffer *buffer)
 
 	(void)buffer;
 	target_tmp_str = ft_strdup(*target_to_expand_ptr);
+	if (!target_tmp_str)
+		clean_and_exit(MALLOC_ERROR, buffer);
 	free(*target_to_expand_ptr);
 	*target_to_expand_ptr = ft_strjoin_v2(target_tmp_str, str2);
+	if (!*target_to_expand_ptr)
+		clean_and_exit(MALLOC_ERROR, buffer);
 	free(target_tmp_str);
 }
 
@@ -82,12 +86,12 @@ int	check_dynamic_join_post_expansion(t_quotes_part	*str_part_lst,
 {
 	if (last_strpart_shifted_for_env_expanded(str_part_lst) == TRUE
 		|| ((strpart_lstlast(str_part_lst)
-			->built_expanded_into_latest_strpart == TRUE
-			&& check_last_lex_node_if_came_from_env(buffer) == TRUE)
-		&& strpart_lstlast(str_part_lst)->part[0] != '\0'))
+				->built_expanded_into_latest_strpart == TRUE
+				&& check_last_lex_node_if_came_from_env(buffer) == TRUE)
+			&& strpart_lstlast(str_part_lst)->part[0] != '\0'))
 	{
-		printf("last one %s\n", strpart_lstlast(str_part_lst)->part);
 		return (TRUE);
 	}
 	return (FALSE);
 }
+// printf("last one %s\n", strpart_lstlast(str_part_lst)->part);

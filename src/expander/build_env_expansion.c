@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/18 20:59:20 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/25 15:29:52 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/25 18:53:22 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -18,76 +18,30 @@
  * if expanded_str was empty, ?????
 */
 t_expand_code	build_expanded_into_latest_strpart(t_parameter_pts_holder *p,
-	t_insert_expand_tools *tools,
 	t_quotes_part *latest_part, char **expanded_str, t_buffer *buffer)
 {
-	// if (latest_part->built_expanded_into_latest_strpart == TRUE)
-	// {
-	// 	strpart_lstadd_back(&latest_part, strpart_lstnew(*expanded_str, NOQUOTES, buffer));
-	// 	tools->i = tools->start;//choose start for remaining carefully
-	// 	latest_part->built_expanded_into_latest_strpart = TRUE;
-	// 	print_strparts(latest_part);
-	// }
 	if ((*expanded_str)[0] != '\0')
 	{
 		insert_expanded_str_into_latest_part(*expanded_str,
-			latest_part, tools, buffer);
-		tools->i = tools->start; // +
+			latest_part, p->tools, buffer);
+		p->tools->i = p->tools->start;
 		latest_part->built_expanded_into_latest_strpart = TRUE;
 		if (latest_part->type != NOQUOTES)
 			return (EXPANDED);
-
-		// printf("%s cutoff point\n", &latest_part->part[ft_strlen(*expanded_str) + tools->start - 1]);
-		// printf("%s strpart\n", &latest_part->part[0]);
-		// tools->cutoff_next_env_part_i = ft_strlen(*expanded_str) + tools->start - 1;
-		// build_remaining_env_part(expanded_str)
-		int	i;
-		int	cutoff_new_env;
-	
-		i = 0;
-		cutoff_new_env = -1;
-		while (latest_part->part[i] != '\0')
-		{
-			if (latest_part->part[i] == '$' &&
-				(latest_part->part[i + 1] != ' ' || latest_part->part[i + 1] != '\t'))
-				{
-					cutoff_new_env = i;
-					break;
-				}
-			i++;
-		}
-		if (cutoff_new_env != -1)
-		{
-			int		len = ft_strlen(latest_part->part) - cutoff_new_env;
-
-			printf("len %d\n", len);
-			p->remaining_new_env = ft_substr(latest_part->part, cutoff_new_env, len);
-			trim_str(cutoff_new_env, latest_part->part);
-			printf("remaining %s\n", p->remaining_new_env);
-		}
-		// strpart_lstadd_back(&latest_part, strpart_lstnew(*expanded_str, NOQUOTES, buffer));
-		print_strparts(latest_part);
+		cutoff_and_move_new_env(p, latest_part);
 	}
 	else
 	{
-		ft_strcpy(&latest_part->part[tools->start - 1],
-			&latest_part->part[tools->i]);
-		tools->i = tools->start - 1;
+		ft_strcpy(&latest_part->part[p->tools->start - 1],
+			&latest_part->part[p->tools->i]);
+		p->tools->i = p->tools->start - 1;
 		free(*expanded_str);
 		return (NOT_EXPANDED);
 	}
 	return (EXPANDED);
 }
-
-void	build_empty_str(char **expanded_str, t_buffer *buffer)
-{
-	char	*found_str;
-
-	found_str = "";
-	*expanded_str = ft_strdup(found_str);
-	if (!*expanded_str)
-		clean_and_exit(MALLOC_ERROR, buffer);
-}
+// printf("len %d\n", len);
+// printf("remaining %s\n", p->remaining_new_env);
 
 /**
  * if len after '$' == 0, create build empty string
@@ -119,19 +73,45 @@ void	try_build_expanded_str(t_insert_expand_tools *tools,
 		free(compare_key);
 		compare_key = NULL;
 	}
-	printf("expanded %s\n", *expanded_str);
 }
+// printf("expanded %s\n", *expanded_str);
 
-void	handle_remaining_str_last(t_insert_expand_tools	*tools, t_parameter_pts_holder *p,
+void	handle_remaining_str_last(t_insert_expand_tools	*tools,
+	t_parameter_pts_holder *p,
 	t_quotes_part **str_part_lst, t_buffer *buffer)
 {
-	printf("remaining %s\n", p->remaining_new_env);
-	if (!p->remaining_new_env)
+	char	*new_str;
+
+	new_str = ft_strdup(p->remaining_new_env);
+	if (!new_str)
 		clean_and_exit(MALLOC_ERROR, buffer);
 	strpart_lstadd_back(str_part_lst,
-		strpart_lstnew(ft_strdup(p->remaining_new_env), NOQUOTES, buffer));
+		strpart_lstnew(new_str, NOQUOTES, buffer));
 	strpart_lstlast(*str_part_lst)->shifted_due_to_env_lex_expand = TRUE;
 	tools->i = 0;
+}
+// printf("remaining %s\n", p->remaining_new_env);
+
+int	building(t_parameter_pts_holder *p,
+	t_quotes_part *latest_part, char *expanded_str_old_ptr)
+{
+	try_build_expanded_str(p->tools, latest_part,
+		&expanded_str_old_ptr, p->buffer);
+	if (build_expanded_into_latest_strpart(p,
+			latest_part, &expanded_str_old_ptr, p->buffer) == NOT_EXPANDED)
+		return (NOT_EXPANDED);
+	p->expanded_str = ft_strdup(strpart_lstlast(latest_part)->part);
+	if (!p->expanded_str)
+		clean_and_exit(MALLOC_ERROR, p->buffer);
+	try_env_expand_to_lex_nodes(p, latest_part);
+	free(p->expanded_str);
+	if (p->remaining_new_env != NULL)
+	{
+		handle_remaining_str_last(p->tools, p, p->str_part_lst, p->buffer);
+		free(p->remaining_new_env);
+		p->remaining_new_env = NULL;
+	}
+	return (EXPANDED);
 }
 
 /**
@@ -175,9 +155,9 @@ int	build_expanded_part(t_parameter_pts_holder *p,
 {
 	char	*expanded_str;
 
+	expanded_str = NULL;
 	if (latest_part->part[++p->tools->i] == '\0')
 		return (NOT_EXPANDED);
-	// printf("test %d\n", latest_part->part[p->tools->i]);
 	p->tools->start = p->tools->i;
 	if (latest_part->part[p->tools->i] == '?')
 	{
@@ -194,22 +174,7 @@ int	build_expanded_part(t_parameter_pts_holder *p,
 			&& latest_part->part[p->tools->i] != '\0')
 			p->tools->i++;
 	}
-	try_build_expanded_str(p->tools, latest_part, &expanded_str, p->buffer);
-	if (build_expanded_into_latest_strpart(p, p->tools,
-			latest_part, &expanded_str, p->buffer) == NOT_EXPANDED)
-		return (NOT_EXPANDED);
-	p->expanded_str = ft_strdup(strpart_lstlast(latest_part)->part);
-	try_env_expand_to_lex_nodes(p, latest_part);
-	free(p->expanded_str);
-	if (p->remaining_new_env != NULL)
-	{
-		handle_remaining_str_last(p->tools, p, p->str_part_lst, p->buffer);
-		free(p->remaining_new_env);
-		p->remaining_new_env = NULL;
-	}
-	//add leftover $PWD to stpartlst
-	return (EXPANDED);
-
+	return (building(p, latest_part, expanded_str));
 }
 //printf("compare str %s, i %d, len %d, start %d\n"
 // , compare_key, *i, len, start);

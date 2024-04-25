@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/18 13:16:44 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/25 15:20:56 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/25 19:12:15 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -29,6 +29,14 @@ typedef struct s_try_quotes_tools
 	char	*line;
 	char	*new_str;
 }	t_try_quotes_tools;
+
+typedef struct s_joining_vars
+{
+	t_lexer	*last_lex;
+	int		wild_card_quotes_check;
+	char	*joined_strparts;
+	char	*tmp_str;
+}	t_joining_vars;
 
 int		lexer(char *line, t_buffer *buffer);
 void	try_tokens(char *line, int	*i, t_buffer *buffer);
@@ -56,8 +64,13 @@ int		scan_strparts_quotes_for_wildcard_check(t_quotes_part *str_part_lst);
 void	join_latest_str_part_to_last_lex(t_quotes_part *str_part_lst,
 			t_buffer *buffer);
 void	post_joining_and_clearing_parts(int *start, int	*i,
-			t_quotes_part	*str_part_lst, t_buffer *buffer);
-
+			t_quotes_part *str_part_lst, t_buffer *buffer);
+void	normal_new_node_lex(char *joined_strparts,
+			t_buffer *buffer);
+int		fresh_lex_node_build(char *joined_strparts,
+			t_buffer *buffer, int wild_card_quotes_check);
+void	glue_str_to_part(t_lexer *last_lex, char *joined_strparts,
+			t_buffer *buffer, int wild_card_quotes_check);
 // helpers
 int		check_non_printable(char *line);
 void	scan_part_on_wildcard_quote_check(t_quotes_part	*cur_str_part,
@@ -69,6 +82,5 @@ int		check_dynamic_join_last_part(t_quotes_part	*str_part_lst,
 			char *line, int	*i, t_buffer *buffer);
 int		check_dynamic_join_post_expansion(t_quotes_part	*str_part_lst,
 			t_buffer *buffer);
-void	print_strparts(t_quotes_part *cur_strpart);
 
 #endif

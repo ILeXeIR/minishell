@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   scan_and_store_matching.c                          :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/21 15:05:32 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/22 21:16:05 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/25 16:19:42 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -41,16 +41,20 @@ t_wildcard_code	check_for_matching(t_quotes_part *current_ls_node,
 void	add_matching(t_quotes_part *current_ls_node,
 	int i, t_bool str_is_from_a_lex, t_buffer *buffer)
 {
+	char	*new_str;
+
+	new_str = ft_strdup(current_ls_node->part);
+	if (!new_str)
+		clean_and_exit(MALLOC_ERROR, buffer);
 	if (i == 0 && str_is_from_a_lex == TRUE)
 	{
-		lex_lstlast(buffer->lexer_list)->word
-		= ft_strdup(current_ls_node->part);
+		lex_lstlast(buffer->lexer_list)->word = new_str;
 		if (lex_lstlast(buffer->lexer_list)->word == NULL)
 			clean_and_exit(MALLOC_ERROR, buffer);
 	}
 	else
 		lex_lstadd_back(&buffer->lexer_list,
-			lex_lstnew(ft_strdup(current_ls_node->part), WORD, buffer));
+			lex_lstnew(new_str, WORD, buffer));
 }
 
 /**

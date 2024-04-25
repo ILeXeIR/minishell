@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   debug_functions.c                                  :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/22 21:21:46 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/22 21:21:59 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/25 15:45:23 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -70,6 +70,18 @@ void	print_cmd_lst(t_cmd	*cmd_lst)
 		dprintf(2, "\tbuiltin=[%p]\n", cmd_cur->builtin);
 		cmd_cur = cmd_cur->next;
 	}
+}
+
+void	print_strparts(t_quotes_part *cur_strpart)
+{
+	printf("_____________\n");
+
+	while (cur_strpart != NULL)
+	{
+		printf("part:%s\t", cur_strpart->part);
+		cur_strpart = cur_strpart->next;
+	}
+	printf("\n_____________\n");
 }
 
 void	print_lex(t_lexer	*lex_lst)

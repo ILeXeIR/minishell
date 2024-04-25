@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/18 20:49:56 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/25 15:29:15 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/25 19:08:54 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -89,12 +89,30 @@ void	put_pointers_in_holder_2(t_parameter_pts_holder	*p,
 char	*join_strparts_except_last(t_quotes_part *str_part_lst,
 			t_buffer *buffer);
 void	empty_and_reset_parts(t_quotes_part *cur_part);
+void	cutoff_and_move_new_env(t_parameter_pts_holder *p,
+			t_quotes_part *latest_part);
+void	build_empty_str(char **expanded_str, t_buffer *buffer);
 
 // env expand to lexes -- eetl
 int		try_env_expand_to_lex_nodes(t_parameter_pts_holder *p,
 			t_quotes_part *latest_part);
+// build first expanded lexes
 void	build_first_expanded_lex(t_parameter_pts_holder *p,
 			char *expanded_substr);
+void	preceding_space_case_build_lex(t_parameter_pts_holder *p,
+			char *expanded_substr);
+void	joining_strpart_to_env_expanded_lex(t_parameter_pts_holder *p,
+			t_buffer *buffer);
+void	build_case_no_parts_to_join(t_parameter_pts_holder *p,
+			int wild_card_quotes_check);
+void	build_case_glue_to_last_lex(t_parameter_pts_holder *p,
+			char *total_str_2);
+void	build_preceding_strpart_into_lex(t_parameter_pts_holder *p);
+void	build_new_lex(t_parameter_pts_holder *p,
+			int *wild_card_quotes_check, char *totalstr);
+int		join_previous_parts_to_str(t_parameter_pts_holder *p,
+			char	**totalstr, int *wild_card_quotes_check);
+//
 void	reset_eetl_conditions(t_insert_expand_tools *eetl_tools);
 int		parse_between_and_after_spaces(char	*expanded_str,
 			t_insert_expand_tools	*eetl_tools);

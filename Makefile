@@ -49,6 +49,7 @@ LEXER_SRC = $(addprefix $(SRCDIR), $(addprefix $(LEXER_DIR), \
 	env_expansion_tools.c \
 	normal_lex_strparts_build.c \
 	str_part_joining.c \
+	str_part_joining_helpers.c \
 	lex_lst_std_functions.c \
 	lexer_helper_functions.c \
 	lexer_helper_functions_2.c))
@@ -57,6 +58,8 @@ EXPANDER_SRC = $(addprefix $(SRCDIR), $(addprefix $(EXPANDER_DIR), \
 	expand_home.c \
 	eetl.c \
 	eetl_build_first_lex.c \
+	eetl_build_first_lex_p2.c \
+	eetl_create_cutoff_new_env.c \
 	eetl_tools1.c \
 	eetl_tools2.c \
 	expander_helper_functions.c \

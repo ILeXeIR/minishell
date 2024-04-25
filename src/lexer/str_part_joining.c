@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/18 20:19:12 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/25 15:38:41 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/25 19:11:08 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -50,6 +50,24 @@ int	scan_strparts_quotes_for_wildcard_check(t_quotes_part *str_part_lst)
 	return (wild_card_quotes_check);
 }
 
+void	assemble_together_parts(t_joining_vars *v,
+	t_quotes_part *str_part_lst, t_buffer *buffer)
+{
+	v->last_lex = lex_lstlast(buffer->lexer_list);
+	if (!v->last_lex)
+		return ;
+	v->wild_card_quotes_check = scan_strparts_quotes_for_wildcard_check
+		(str_part_lst);
+	v->tmp_str = join_strparts_except_last(str_part_lst, buffer);
+	v->joined_strparts = ft_strjoin_v2(v->tmp_str,
+			strpart_lstlast(str_part_lst)->part);
+	if (!v->joined_strparts)
+		clean_and_exit(MALLOC_ERROR, buffer);
+	if (v->tmp_str != (char *)FALSE)
+		free(v->tmp_str);
+	empty_and_reset_parts(str_part_lst);
+}
+
 /**
  * joins whole new str_part to last expanded lex(by way of env)
  * 
@@ -59,45 +77,22 @@ int	scan_strparts_quotes_for_wildcard_check(t_quotes_part *str_part_lst)
 void	join_latest_str_part_to_last_lex(t_quotes_part *str_part_lst,
 	t_buffer *buffer)
 {
-	t_lexer	*last_lex;
+	t_joining_vars	v;
 
-	last_lex = lex_lstlast(buffer->lexer_list);
-	if (!last_lex)
-		return ;
-	int		wild_card_quotes_check;
-	char	*joined_strparts;
-	char	*tmp_str;
-
-	wild_card_quotes_check = scan_strparts_quotes_for_wildcard_check
-		(str_part_lst);
-	tmp_str = join_strparts_except_last(str_part_lst, buffer);
-	printf("lateststrpart %s\n", strpart_lstlast(str_part_lst)->part);
-
-	joined_strparts = ft_strjoin_v2(tmp_str, strpart_lstlast(str_part_lst)->part);
-	printf("join latest dynamic %s\n", joined_strparts);
-	empty_and_reset_parts(str_part_lst);
-	if (last_lex->extra_space_if_new_strpart == FALSE)
-	{
-		expand_str(&last_lex->word,
-			joined_strparts, buffer);
-		scan_and_try_wildcard(last_lex->word, buffer, TRUE);
-	}
+	assemble_together_parts(&v, str_part_lst, buffer);
+	if (v.last_lex->extra_space_if_new_strpart == FALSE)
+		glue_str_to_part(v.last_lex, v.joined_strparts, buffer,
+			v.wild_card_quotes_check);
 	else
 	{
-		if (joined_strparts[0] == '\0')
-		{
-			free(joined_strparts);
+		if (fresh_lex_node_build(v.joined_strparts, buffer,
+				v.wild_card_quotes_check) == NONE)
 			return ;
-		}
-		if (scan_and_try_wildcard(joined_strparts,
-				buffer, FALSE) != MATCHING)
-			lex_lstadd_back(&buffer->lexer_list,
-				lex_lstnew(
-					ft_strdup(joined_strparts),
-					WORD, buffer));
 	}
-	free(joined_strparts);
+	free(v.joined_strparts);
 	lex_lstlast(buffer->lexer_list)->dynamic_joining = TRUE;
 }
+// printf("join latest dynamic %s\n", joined_strparts);
+// printf("lateststrpart %s\n", strpart_lstlast(str_part_lst)->part);
 // if (last_lex->waiting_for_strpart)
 //printf("dynamicly joined\n");
