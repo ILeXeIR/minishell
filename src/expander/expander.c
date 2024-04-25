@@ -6,13 +6,11 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/21 13:26:29 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/25 18:45:16 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/25 19:25:21 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "expander.h"
-
-extern int	g_signal;
 
 /**
  * $(adf)   ->   into command "adf"

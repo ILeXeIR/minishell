@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/15 11:13:49 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/25 15:33:47 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/25 19:29:38 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -56,7 +56,7 @@ int	check_parenthesis_after_word(
 		return (NONE);
 }
 
-void	(*find_builtin(t_lexer *try_arg))(void)
+t_builtin	find_builtin(t_lexer *try_arg)
 {
 	const void	*ptr_array[7][2] = {
 	{"echo", b_echo},

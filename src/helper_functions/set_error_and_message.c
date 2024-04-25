@@ -68,9 +68,11 @@ void	set_err_and_msg(int type, t_lexer *lex, t_buffer *buffer)
 	try_set_message2(&message, type, lex, buffer);
 	if (message != NULL)
 	{
-		printf("minishell: syntax error near '%s'\n", message);
+		ft_putstr_fd("minishell: syntax error near '", 2);
+		ft_putstr_fd(message, 2);
+		ft_putstr_fd("'\n", 2);
 		free(message);
 	}
 	else
-		printf("minishell: syntax error\n");
+		ft_putstr_fd("minishell: syntax error\n", 2);
 }

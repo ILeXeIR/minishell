@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/10 16:01:42 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/25 15:33:50 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/25 19:27:11 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -51,7 +51,7 @@ static int	try_word_token(t_cmd	**cmd_cur,
 		return (EXIT);
 	if ((*lex_cur)->token_type == WORD)
 	{
-		(*cmd_cur)->builtin = find_builtin((*lex_cur));
+		(*cmd_cur)->builtin = find_builtin(*lex_cur);
 		while ((*lex_cur)->token_type == WORD)
 		{
 			if (check_parenthesis_after_word(&(*lex_cur)->next)

@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/21 14:53:47 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/25 19:12:51 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/25 19:27:54 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -82,9 +82,7 @@ int	try_next_nodes(char *wildcard_str,
 	if (wildcard_str[*i] == '\0')
 		return (only_one_node(wildcard_str, current_node, buffer, &tools));
 	while (wildcard_str[*i] != '\0')
-	{
 		wildcard_str_parse_loop(wildcard_str, &tools, current_node, buffer);
-	}
 	return (SUCCESS);
 }
 
