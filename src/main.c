@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/01 19:15:59 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/04/26 18:44:04 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/04/26 19:38:20 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -59,7 +59,7 @@ static void	loop(t_buffer *buffer)
 		buffer->is_pipe = FALSE;
 		define_signals(buffer, INTERACTIVE);
 		read_input(buffer);
-		if (buffer->input_line[0] == '\0')
+		if (buffer->input_line == NULL)
 			continue ;
 		add_history(buffer->input_line);
 		buffer->exit_status = 0;
