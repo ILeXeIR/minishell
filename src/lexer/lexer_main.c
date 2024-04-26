@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/04/18 13:15:47 by rverhoev      #+#    #+#                 */
-/*   Updated: 2024/04/26 18:39:43 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/04/26 18:53:28 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,8 +26,11 @@ int	lexer(char *line, t_buffer *buffer)
 	int		start;
 
 	if (check_non_printable(line) == TRUE)
+	{
+		free(line);
+		buffer->input_line = NULL;
 		return (ERROR);
-	buffer->lexer_list = NULL;
+	}
 	i = 0;
 	len = ft_strlen(line);
 	while (i <= len)
