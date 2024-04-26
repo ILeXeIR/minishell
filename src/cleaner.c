@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f      +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/04/16 19:34:50 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/04/26 16:45:10 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/04/26 18:38:24 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -38,6 +38,22 @@ static void	free_cmd_list(t_buffer *buffer)
 	}
 }
 
+static void	free_buffer_pointers(t_buffer *buffer)
+{
+	if (buffer->input_line != NULL)
+	{
+		free(buffer->input_line);
+		buffer->input_line = NULL;
+	}
+	if (buffer->group_start_cmd != NULL)
+	{
+		free(buffer->group_start_cmd);
+		buffer->group_start_cmd = NULL;
+	}
+	buffer->lexer_list = NULL;
+	buffer->err_msg = NULL;
+}
+
 void	clean_and_exit(t_exit_code code, t_buffer *buffer)
 {
 	if (code > 0)
@@ -46,19 +62,13 @@ void	clean_and_exit(t_exit_code code, t_buffer *buffer)
 		free_env_list(buffer);
 	free_cmd_list(buffer);
 	free_lex_ptrs(buffer);
-	if (buffer->group_start_cmd != NULL)
-	{
-		free(buffer->group_start_cmd);
-		buffer->group_start_cmd = NULL;
-	}
-	buffer->lexer_list = NULL;
+	free_buffer_pointers(buffer);
 	if (buffer->std_in != -1 && code != NOT_EXIT)
 		close(buffer->std_in);
 	if (buffer->std_out != -1 && code != NOT_EXIT)
 		close(buffer->std_out);
 	if (buffer->pipefd_in > 0)
 		close(buffer->pipefd_in);
-	buffer->err_msg = NULL;
 	if (code != NOT_EXIT)
 		rl_clear_history();
 	if (code >= 0)
