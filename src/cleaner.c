@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   cleaner.c                                          :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2024/04/16 19:34:50 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/04/20 09:55:10 by rikverhoeve      ###   ########.fr       */
+/*                                                        ::::::::            */
+/*   cleaner.c                                          :+:    :+:            */
+/*                                                     +:+                    */
+/*   By: rikverhoeven <rikverhoeven@student.42.f      +#+                     */
+/*                                                   +#+                      */
+/*   Created: 2024/04/16 19:34:50 by alpetukh      #+#    #+#                 */
+/*   Updated: 2024/04/26 16:45:10 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -59,6 +59,8 @@ void	clean_and_exit(t_exit_code code, t_buffer *buffer)
 	if (buffer->pipefd_in > 0)
 		close(buffer->pipefd_in);
 	buffer->err_msg = NULL;
+	if (code != NOT_EXIT)
+		rl_clear_history();
 	if (code >= 0)
 		exit(code);
 	else if (code == EXIT_BUILTIN)
