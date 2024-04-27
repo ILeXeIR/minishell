@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/25 18:50:41 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/27 14:10:33 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/27 17:15:43 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -38,10 +38,9 @@ void	cutoff_and_move_new_env(t_parameter_pts_holder *p,
 	{
 		if (latest_part->part[i] == '$'
 			&& (latest_part->part[i + 1] != ' '
-				&& latest_part->part[i + 1] != '\t')) // && latest_part->part[i + 1] != '\0'
+				&& latest_part->part[i + 1] != '\t')) //&& latest_part->part[i + 1] != '\0'
 		{
 			printf("check_cutoff: %s \n", latest_part->part);
-
 			cutoff_new_env = i;
 			break ;
 		}

@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/10 16:01:42 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/27 16:49:00 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/27 17:16:17 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -129,6 +129,10 @@ int	try_parenthesis(t_lexer **lex_cur, t_buffer *buffer)
 		if (decrement_all_cmd_cnts(buffer) == NONE_DECREMENTED)
 			return (set_err_and_msg((*lex_cur)->token_type,
 					*lex_cur, buffer), SYNTAX_ERROR);
+		if ((*lex_cur)->next != NULL)
+			if ((*lex_cur)->next->token_type == WORD)
+				return (set_err_and_msg((*lex_cur)->token_type,
+						*lex_cur, buffer), SYNTAX_ERROR);
 		buffer->cmd_group_logic_status = PARENTHESIS_END;
 		return ((*lex_cur) = (*lex_cur)->next, PARENTHESIS_END);
 	}

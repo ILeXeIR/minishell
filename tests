@@ -7,6 +7,15 @@ minishell> command_1 || (command_2 | command_3 && (infile < command_4 || command
 no |, <, > before () or after
 (echo aaaa || echo test && eco 3) || ((echo test && echo twee ) 			|| echo drie && (echo vier || echo 5 > out))
 
+
+echo eeen
+echo twee
+echo drie
+
+echo hallo && (echo twee && echo drie)
+
+
+
 echo			tabstest		
 een			twee		drie		
 

@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/19 14:19:11 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/27 14:43:23 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/27 17:15:50 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -98,7 +98,6 @@ void	build_default_case(t_parameter_pts_holder *p)
 		build_new_lex(p, &wild_card_quotes_check, total_str_2);
 	else
 		build_case_glue_to_last_lex(p, total_str_2);
-	// free(total_str_2);
 }
 
 /**

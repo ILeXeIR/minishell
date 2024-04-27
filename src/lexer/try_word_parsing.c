@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/18 13:24:48 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/27 16:50:11 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/27 17:07:01 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -135,6 +135,8 @@ void	try_word(int *start, char *line, int	*i, t_buffer *buffer)
 	post_joining_and_clearing_parts(start, i, str_part_lst, buffer);
 	while (line[*i] == ' ' || line[*i] == '\t')
 		(*i)++;
+	print_lex(buffer->lexer_list);
+	printf("_____________________\n");
 }
 // printf("pre expander %s\n", strpart_lstlast(str_part_lst)->part);
 // printf("post expander %s\n", strpart_lstlast(str_part_lst)->part);

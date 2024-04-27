@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/18 20:49:56 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/27 16:08:25 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/27 17:14:07 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -117,7 +117,6 @@ void	build_new_lex(t_parameter_pts_holder *p,
 			int *wild_card_quotes_check, char *totalstr);
 int		join_previous_parts_to_str(t_parameter_pts_holder *p,
 			char	**totalstr, int *wild_card_quotes_check);
-			
 //
 void	reset_eetl_conditions(t_insert_expand_tools *eetl_tools);
 int		parse_between_and_after_spaces(char	*expanded_str,
