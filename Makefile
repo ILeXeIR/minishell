@@ -23,7 +23,8 @@ HELPERSRC = $(addprefix $(SRCDIR), $(addprefix $(HELPERDIR), \
 	set_error_and_message.c \
 	strpart_helpers.c))
 DEBUGSRC = $(addprefix $(SRCDIR), $(addprefix $(DEBUGDIR), \
-	debug_functions.c))
+	debug_functions.c \
+	print_cmd_lst.c))
 ENV_SRC = $(addprefix $(SRCDIR), $(addprefix $(ENV_DIR), \
 	env_create_and_change.c \
 	env_delete_and_free.c \
@@ -145,6 +146,8 @@ clean:
 fclean: clean
 	make fclean -C $(LIBFTLIB)
 	rm $(NAME)
+
+bonus: all
 
 re:
 	make clean

@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/22 21:16:06 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/22 21:16:27 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/26 11:42:49 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -36,8 +36,6 @@ int	scan_post_asterix(int *i, t_quotes_part *ls_current,
 	return (MATCHING);
 }
 // printf("post: %s\n", pattern_node->last_post_asterix);
-// printf("scan; %s----%s \t",
-// &ls_current->part[start + i], &pattern->match_post_asterix[i]);
 
 int	scan_first_pre_case(int	*i, t_quotes_part *ls_current,
 	t_asterix_pattern *pattern_node)
@@ -98,12 +96,13 @@ int	check_post_asterix(t_quotes_part *current_ls_node,
 		return (MATCHING);
 	while (current_ls_node->part[*i] != '\0')
 	{
+		if (current_ls_node->part[*i] != pattern_node->last_post_asterix[0]
+			&& current_ls_node->part[*i] != '\0')
+			(*i)++;
 		if (scan_post_asterix(i, current_ls_node, pattern_node) == MATCHING)
 			return (MATCHING);
-		if (current_ls_node->part[*i] == '\0')
-			break ;
-		(*i)++;
 	}
 	return (NOT_MATCHING);
 }
-// printf("failcase : %s %d\n\n", current_ls_node->part, *i);
+// printf("failcase : %s %d\n\n", &current_ls_node->part[*i], *i);
+// printf("post : %s %d\n", &current_ls_node->part[*i], *i);
