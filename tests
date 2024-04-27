@@ -86,6 +86,11 @@ $42$
 rikverhoeven@rikverhoeven-N56VM:~$ /bin/echo $"42$"
 42$
 
+echo $"PWD"
+should output:
+PWD
+
+
 !!!
 minishell> echo $HOME$NOTHING$USER$
 minishell: echo/home/rikverhoevenrikverhoeven$: No such file or directory
@@ -94,3 +99,6 @@ because $ at the end
 cd --
 goes to home
 
+// echo $v$PWD$v
+// with export v="ls -l"
+echo $HOME$v$PWD$

@@ -66,7 +66,8 @@ EXPANDER_SRC = $(addprefix $(SRCDIR), $(addprefix $(EXPANDER_DIR), \
 	expander_helper_functions.c \
 	expander_helper_functions2.c \
 	build_tools.c \
-	build_env_expansion.c))
+	build_env_expansion.c \
+	build_env_expansion_p2.c))
 PARSER_SRC = $(addprefix $(SRCDIR), $(addprefix $(PARSER_DIR), \
 	parser.c \
 	parser_parenthesis_logic.c \

@@ -3,15 +3,23 @@
 /*                                                        :::      ::::::::   */
 /*   parser_parenthesis_logic.c                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/15 11:11:42 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/25 19:26:50 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/27 16:15:21 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
 #include "parser.h"
 
+/**
+ * parses a pottentially multitude of 
+ * beginning parenthesis '('
+ * 
+ * checks wrongly placed
+ * ending parenthesis syntax error:  ( ) ( (
+ * among other syntax checks
+*/
 int	try_beginning_group(
 	t_lexer	**lex_cur, t_buffer *buffer)
 {
@@ -32,6 +40,14 @@ int	try_beginning_group(
 	return (SUCCESS);
 }
 
+/**
+ * parses a pottentially multitude of 
+ * beginning parenthesis ')'
+ * 
+ * checks wrongly placed
+ * beginning parenthesis syntax error:  ) ) ( (
+ * among other syntax checks
+*/
 int	try_ending_group(
 	t_lexer	**lex_cur, t_buffer *buffer)
 {

@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   str_part_joining.c                                 :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/18 20:19:12 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/25 19:26:21 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/27 14:39:04 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -80,7 +80,8 @@ void	join_latest_str_part_to_last_lex(t_quotes_part *str_part_lst,
 	t_joining_vars	v;
 
 	assemble_together_parts(&v, str_part_lst, buffer);
-	if (v.last_lex->extra_space_if_new_strpart == FALSE)
+	if (v.last_lex->extra_space_if_new_strpart == FALSE
+		&& v.last_lex->dynamic_joining == TRUE)
 		glue_str_to_part(v.last_lex, v.joined_strparts, buffer,
 			v.wild_card_quotes_check);
 	else

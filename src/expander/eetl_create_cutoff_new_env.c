@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   eetl_create_cutoff_new_env.c                       :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/25 18:50:41 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/25 18:55:43 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/27 14:10:33 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,12 +33,15 @@ void	cutoff_and_move_new_env(t_parameter_pts_holder *p,
 
 	i = 0;
 	cutoff_new_env = -1;
+	printf("pre_cutoff: %s \n", latest_part->part);
 	while (latest_part->part[i] != '\0')
 	{
 		if (latest_part->part[i] == '$'
 			&& (latest_part->part[i + 1] != ' '
-				|| latest_part->part[i + 1] != '\t'))
+				&& latest_part->part[i + 1] != '\t')) // && latest_part->part[i + 1] != '\0'
 		{
+			printf("check_cutoff: %s \n", latest_part->part);
+
 			cutoff_new_env = i;
 			break ;
 		}

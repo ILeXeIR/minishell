@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   expander.h                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/18 20:49:56 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/25 19:25:32 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/27 16:08:25 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -62,6 +62,11 @@ void	expand_home(t_parameter_pts_holder *p,
 			t_quotes_part *latest_part);
 int		build_expanded_part(t_parameter_pts_holder *p,
 			t_quotes_part *latest_part);
+void	building_errno_case(t_parameter_pts_holder *p,
+			t_quotes_part *latest_part);
+void	handle_remaining_str_last(t_insert_expand_tools	*tools,
+			t_parameter_pts_holder *p,
+			t_quotes_part **str_part_lst, t_buffer *buffer);
 int		check_char_after_dollar(char chr);
 void	insert_expanded_str_into_latest_part(char *expanded_str,
 			t_quotes_part *latest_part,
@@ -112,6 +117,7 @@ void	build_new_lex(t_parameter_pts_holder *p,
 			int *wild_card_quotes_check, char *totalstr);
 int		join_previous_parts_to_str(t_parameter_pts_holder *p,
 			char	**totalstr, int *wild_card_quotes_check);
+			
 //
 void	reset_eetl_conditions(t_insert_expand_tools *eetl_tools);
 int		parse_between_and_after_spaces(char	*expanded_str,

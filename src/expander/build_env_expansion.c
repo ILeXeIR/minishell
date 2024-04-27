@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   build_env_expansion.c                              :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/18 20:59:20 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/25 18:53:22 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/27 16:05:18 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -161,10 +161,7 @@ int	build_expanded_part(t_parameter_pts_holder *p,
 	p->tools->start = p->tools->i;
 	if (latest_part->part[p->tools->i] == '?')
 	{
-		p->tools->len = 1;
-		expand_errno_case(&expanded_str, p->tools, p->buffer);
-		insert_expanded_str_into_latest_part(expanded_str,
-			latest_part, p->tools, p->buffer);
+		building_errno_case(p, latest_part);
 		return (EXPANDED);
 	}
 	else
@@ -176,6 +173,7 @@ int	build_expanded_part(t_parameter_pts_holder *p,
 	}
 	return (building(p, latest_part, expanded_str));
 }
+// printf("new %s\n", p->remaining_new_env);
 //printf("compare str %s, i %d, len %d, start %d\n"
 // , compare_key, *i, len, start);
 //printf("start %s\n", &latest_part->part[tools->i]);

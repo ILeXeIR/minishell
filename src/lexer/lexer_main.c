@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   lexer_main.c                                       :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2024/04/18 13:15:47 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/18 13:19:03 by rverhoev         ###   ########.fr       */
+/*                                                        ::::::::            */
+/*   lexer_main.c                                       :+:    :+:            */
+/*                                                     +:+                    */
+/*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
+/*                                                   +#+                      */
+/*   Created: 2024/04/18 13:15:47 by rverhoev      #+#    #+#                 */
+/*   Updated: 2024/04/26 18:53:28 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -26,8 +26,11 @@ int	lexer(char *line, t_buffer *buffer)
 	int		start;
 
 	if (check_non_printable(line) == TRUE)
-		return (free(line), ERROR);
-	buffer->lexer_list = NULL;
+	{
+		free(line);
+		buffer->input_line = NULL;
+		return (ERROR);
+	}
 	i = 0;
 	len = ft_strlen(line);
 	while (i <= len)

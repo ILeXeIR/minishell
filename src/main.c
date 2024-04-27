@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   main.c                                             :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2024/02/01 19:15:59 by alpetukh          #+#    #+#             */
-/*   Updated: 2024/04/25 11:32:32 by rverhoev         ###   ########.fr       */
+/*                                                        ::::::::            */
+/*   main.c                                             :+:    :+:            */
+/*                                                     +:+                    */
+/*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
+/*                                                   +#+                      */
+/*   Created: 2024/02/01 19:15:59 by alpetukh      #+#    #+#                 */
+/*   Updated: 2024/04/26 19:38:20 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -30,51 +30,46 @@ static void	init_buffer(t_buffer *buffer)
 	buffer->envp = NULL;
 	buffer->group_start_cmd = NULL;
 	buffer->is_child = FALSE;
+	buffer->input_line = NULL;
 	if (buffer->std_in == -1 || buffer->std_out == -1)
 		clean_and_exit(FUNC_ERROR, buffer);
 	ft_bzero(&buffer->ctrl_c, sizeof(buffer->ctrl_c));
 	ft_bzero(&buffer->ctrl_back_slash, sizeof(buffer->ctrl_back_slash));
 }
 
-static char	*read_input(t_buffer *buffer)
+void	read_input(t_buffer *buffer)
 {
-	char	*line;
-
-	line = readline("minishell> ");
+	buffer->input_line = readline("minishell> ");
 	if (g_signal == 130)
 		buffer->exit_status_saved = g_signal;
-	if (line == NULL)
+	if (buffer->input_line == NULL)
 		b_exit(buffer, NULL);
-	else if (*line == '\0')
+	else if (buffer->input_line[0] == '\0')
 	{
-		free(line);
-		return ("\0");
+		free(buffer->input_line);
+		buffer->input_line = NULL;
 	}
-	return (line);
 }
 
 static void	loop(t_buffer *buffer)
 {
-	char	*line;
-
 	while (1)
 	{
 		g_signal = 0;
 		buffer->is_pipe = FALSE;
 		define_signals(buffer, INTERACTIVE);
-		line = read_input(buffer);
-		if (*line == '\0')
+		read_input(buffer);
+		if (buffer->input_line == NULL)
 			continue ;
-		add_history(line);
+		add_history(buffer->input_line);
 		buffer->exit_status = 0;
-		if (lexer(line, buffer) == ERROR)
+		if (lexer(buffer->input_line, buffer) == ERROR)
 			continue ;
 		parser(&buffer->cmd_list, buffer->lexer_list, buffer);
 		if (buffer->exit_status != SYNTAX_ERROR)
 			executor(buffer);
 		buffer->exit_status_saved = buffer->exit_status;
 		clean_and_exit(NOT_EXIT, buffer);
-		free(line);
 	}
 }
 // print_lex(buffer->lexer_list);

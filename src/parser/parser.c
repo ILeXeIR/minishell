@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   parser.c                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/10 16:01:42 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/25 19:27:11 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/27 16:49:00 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -69,6 +69,30 @@ static int	try_word_token(t_cmd	**cmd_cur,
 	}
 	return (SUCCESS);
 }
+/*
+	// if (check_parenthesis_after_word(&(*lex_cur)->next)
+	// 	== SYNTAX_ERROR)
+	// 	return (set_err_and_msg((*lex_cur)->token_type,
+	// 			*lex_cur, buffer), SYNTAX_ERROR);
+	printf("cur %s\n", (*lex_cur)->word);
+	tmp = *lex_cur;
+	tmp->next = NULL;
+	lex_lstadd_back(&(*cmd_cur)->arg_lst, tmp);
+	*lex_cur = (*lex_cur)->next;
+	if ((*lex_cur) == NULL)
+		break ;
+	else if ((*lex_cur)->token_type == WORD)
+	{
+		i++;
+		continue;
+	}
+	// try_ending_group(lex_cur, buffer);
+	// printf("cur %s\n", (*lex_cur)->word);
+	// if (check_if_operator(lex_cur) == FALSE && *lex_cur != NULL)
+	// 	return (set_err_and_msg((*lex_cur)->token_type,
+	// 			*lex_cur, buffer), SYNTAX_ERROR);
+*/
+
 // printf("hello2\n");
 // if ((*cmd_cur)->arguments == NULL)
 // 	init_cmd(cmd_cur, lex_cur, &i);
