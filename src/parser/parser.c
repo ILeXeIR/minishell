@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   parser.c                                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/10 16:01:42 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/27 17:16:17 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/28 10:09:19 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -123,10 +123,8 @@ int	try_parenthesis(t_lexer **lex_cur, t_buffer *buffer)
 	}
 	else if ((*lex_cur)->token_type == PARENTHESIS_END)
 	{
-		if (buffer->group_cmds_i == -1)
-			return (set_err_and_msg((*lex_cur)->token_type,
-					*lex_cur, buffer), SYNTAX_ERROR);
-		if (decrement_all_cmd_cnts(buffer) == NONE_DECREMENTED)
+		if (buffer->group_cmds_i == -1
+			|| decrement_all_cmd_cnts(buffer) == NONE_DECREMENTED)
 			return (set_err_and_msg((*lex_cur)->token_type,
 					*lex_cur, buffer), SYNTAX_ERROR);
 		if ((*lex_cur)->next != NULL)

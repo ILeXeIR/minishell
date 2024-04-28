@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   expander.h                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/18 20:49:56 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/27 17:14:07 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/28 09:59:11 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -61,7 +61,7 @@ typedef struct s_parameter_pts_holder
 void	expand_home(t_parameter_pts_holder *p,
 			t_quotes_part *latest_part);
 int		build_expanded_part(t_parameter_pts_holder *p,
-			t_quotes_part *latest_part);
+			t_quotes_part *latest_part, char *line_point);
 void	building_errno_case(t_parameter_pts_holder *p,
 			t_quotes_part *latest_part);
 void	handle_remaining_str_last(t_insert_expand_tools	*tools,
@@ -97,7 +97,8 @@ void	empty_and_reset_parts(t_quotes_part *cur_part);
 void	cutoff_and_move_new_env(t_parameter_pts_holder *p,
 			t_quotes_part *latest_part);
 void	build_empty_str(char **expanded_str, t_buffer *buffer);
-
+int		check_if_dollar_adjecent_to_new_quotes(char *checking_strpart_point,
+			char *line_point);
 // env expand to lexes -- eetl
 int		try_env_expand_to_lex_nodes(t_parameter_pts_holder *p,
 			t_quotes_part *latest_part);

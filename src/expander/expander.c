@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/21 13:26:29 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/25 19:25:21 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/28 10:06:48 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,15 +33,20 @@
 int	env_expand_check(t_insert_expand_tools	*tools,
 	t_quotes_part *latest_part, char *line_point)
 {
+	printf("hi %s and %s\n", &latest_part->part[tools->i], line_point);
 	if (latest_part->part[tools->i] == '$'
-		&& latest_part->part[tools->i + 1] == '\0')
+		&& latest_part->part[tools->i + 1] == '\0'
+		&& check_if_dollar_adjecent_to_new_quotes
+		(&latest_part->part[tools->i], line_point) != TRUE)
 		return (FALSE);
-	else if (latest_part->part[tools->i] == '$'
-		&& check_char_after_dollar
-		(latest_part->part[tools->i + 1]) == DO_EXPAND
-		&& latest_part->part[tools->i + 1] != ' '
-		&& if_dollar_is_last_and_no_following_strparts
-		(&latest_part->part[tools->i], line_point) == FALSE)
+	else if ((latest_part->part[tools->i] == '$'
+			&& check_char_after_dollar
+			(latest_part->part[tools->i + 1]) == DO_EXPAND
+			&& latest_part->part[tools->i + 1] != ' '
+			&& if_dollar_is_last_and_no_following_strparts
+			(&latest_part->part[tools->i], line_point) == FALSE)
+		|| check_if_dollar_adjecent_to_new_quotes
+		(&latest_part->part[tools->i], line_point))
 		return (TRUE);
 	else
 		return (FALSE);
@@ -84,7 +89,7 @@ void	try_expander(t_quotes_part **str_part_lst,
 			&& latest_part->type == NOQUOTES)
 			expand_home(&p, latest_part);
 		else if (env_expand_check(&tools, latest_part, line_point))
-			build_expanded_part(&p, latest_part);
+			build_expanded_part(&p, latest_part, line_point);
 		else
 			tools.i++;
 		latest_part = strpart_lstlast(*str_part_lst);

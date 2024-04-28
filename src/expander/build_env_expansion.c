@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   build_env_expansion.c                              :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/18 20:59:20 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/27 16:05:18 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/28 10:08:01 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -151,12 +151,14 @@ int	building(t_parameter_pts_holder *p,
  * 
  */
 int	build_expanded_part(t_parameter_pts_holder *p,
-	t_quotes_part *latest_part)
+	t_quotes_part *latest_part, char *line_point)
 {
 	char	*expanded_str;
 
 	expanded_str = NULL;
-	if (latest_part->part[++p->tools->i] == '\0')
+	if (latest_part->part[++p->tools->i] == '\0'
+		&& !check_if_dollar_adjecent_to_new_quotes
+		(&latest_part->part[p->tools->i - 1], line_point))
 		return (NOT_EXPANDED);
 	p->tools->start = p->tools->i;
 	if (latest_part->part[p->tools->i] == '?')

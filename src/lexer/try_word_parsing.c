@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   try_word_parsing.c                                 :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
+/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/18 13:24:48 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/27 17:07:01 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/28 10:10:37 by rverhoev         ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -120,25 +120,21 @@ void	try_word(int *start, char *line, int	*i, t_buffer *buffer)
 			print_strparts(str_part_lst);
 			join_latest_str_part_to_last_lex(str_part_lst, buffer);
 		}
-		printf("0\n_____________________\n");
-		print_lex(buffer->lexer_list);
 		try_expander(&str_part_lst, buffer, &line[*i]);
-		print_lex(buffer->lexer_list);
-		printf("_____________________\n");
 		if (check_dynamic_join_post_expansion(str_part_lst, buffer))
 		{
 			join_latest_str_part_to_last_lex(str_part_lst, buffer);
 		}
-		print_lex(buffer->lexer_list);
-		printf("_____________________\n");
 	}
 	post_joining_and_clearing_parts(start, i, str_part_lst, buffer);
 	while (line[*i] == ' ' || line[*i] == '\t')
 		(*i)++;
-	print_lex(buffer->lexer_list);
-	printf("_____________________\n");
 }
 // printf("pre expander %s\n", strpart_lstlast(str_part_lst)->part);
 // printf("post expander %s\n", strpart_lstlast(str_part_lst)->part);
 // print_lex(buffer->lexer_list);
 // print_lex(buffer->lexer_list);
+// printf("0\n_____________________\n");
+// print_lex(buffer->lexer_list);
+// printf("_____________________\n");
+// printf("_____________________\n");
