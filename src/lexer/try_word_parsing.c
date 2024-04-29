@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   try_word_parsing.c                                 :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/18 13:24:48 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/28 10:10:37 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/29 10:19:38 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -56,7 +56,7 @@ int	check_if_continue_noquotes(char *line, int *i)
 		return (FALSE);
 	else if (line[*i] == '$' && line[*i + 1] == ' ')
 		return (TRUE);
-	else if (ft_strchr(" <>|&()\t", line[*i]) != NULL)
+	else if (ft_strchr(" <>|()\t", line[*i]) != NULL)
 		return (FALSE);
 	else if (line[*i] == SINGLE_QUOTE
 		|| line[*i] == DOUBLE_QUOTE)

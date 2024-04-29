@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   lexer_helper_functions_2.c                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/18 20:25:48 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/25 14:24:05 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/29 10:20:01 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -54,7 +54,7 @@ void	init_try_quotes_tools(t_try_quotes_tools *tools,
 
 int	check_to_continue(char *line, int	*i)
 {
-	if (ft_strchr(" <>|&()\t", line[*i]) != NULL
+	if (ft_strchr(" <>|()\t", line[*i]) != NULL
 		|| ft_strncmp(&line[*i], "&&", 2) == 0)
 		return (FALSE);
 	return (TRUE);

@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   expander.c                                         :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/21 13:26:29 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/28 10:06:48 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/29 10:22:58 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,7 +33,6 @@
 int	env_expand_check(t_insert_expand_tools	*tools,
 	t_quotes_part *latest_part, char *line_point)
 {
-	printf("hi %s and %s\n", &latest_part->part[tools->i], line_point);
 	if (latest_part->part[tools->i] == '$'
 		&& latest_part->part[tools->i + 1] == '\0'
 		&& check_if_dollar_adjecent_to_new_quotes
@@ -51,6 +50,7 @@ int	env_expand_check(t_insert_expand_tools	*tools,
 	else
 		return (FALSE);
 }
+// printf("hi %s and %s\n", &latest_part->part[tools->i], line_point);
 
 /**
  * parses the last strpart and changes its

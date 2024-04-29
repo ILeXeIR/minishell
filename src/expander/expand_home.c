@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/18 20:48:46 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/20 20:14:41 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/29 10:15:16 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -73,7 +73,8 @@ void	expand_home(t_parameter_pts_holder *p,
 		if (check_char_after_dollar(latest_part->part[p->tools->i + 1])
 			== DONT_EXPAND_ALL)
 			return ;
-		if (build_expanded_part(p, latest_part)
+		if (build_expanded_part(p, latest_part,
+				&latest_part->part[p->tools->i])
 			== NOT_EXPANDED)
 			return ;
 	}
