@@ -99,7 +99,6 @@ echo $"PWD"
 should output:
 PWD
 
-
 !!!
 minishell> echo $HOME$NOTHING$USER$
 minishell: echo/home/rikverhoevenrikverhoeven$: No such file or directory

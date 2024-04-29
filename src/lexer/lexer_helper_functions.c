@@ -3,10 +3,10 @@
 /*                                                        :::      ::::::::   */
 /*   lexer_helper_functions.c                           :+:      :+:    :+:   */
 /*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
+/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/04/18 20:14:14 by rikverhoeve       #+#    #+#             */
-/*   Updated: 2024/04/25 19:29:22 by rverhoev         ###   ########.fr       */
+/*   Updated: 2024/04/29 18:27:15 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -70,6 +70,8 @@ void	expand_str(char	**target_to_expand_ptr, char *str2, t_buffer *buffer)
 int	check_dynamic_join_last_part(t_quotes_part	*str_part_lst,
 	char *line, int	*i, t_buffer *buffer)
 {
+	if (str_part_lst == NULL)
+		return (FALSE);
 	if (check_last_lex_node_if_came_from_env(buffer) == TRUE
 		&& check_if_strpart_will_expand(str_part_lst,
 			&line[*i]) == FALSE
@@ -84,6 +86,8 @@ int	check_dynamic_join_last_part(t_quotes_part	*str_part_lst,
 int	check_dynamic_join_post_expansion(t_quotes_part	*str_part_lst,
 	t_buffer *buffer)
 {
+	if (str_part_lst == NULL)
+		return (FALSE);
 	if (last_strpart_shifted_for_env_expanded(str_part_lst) == TRUE
 		|| ((strpart_lstlast(str_part_lst)
 				->built_expanded_into_latest_strpart == TRUE
