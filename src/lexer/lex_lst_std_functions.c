@@ -6,7 +6,7 @@
 /*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
 /*                                                +#+#+#+#+#+   +#+           */
 /*   Created: 2024/02/10 12:15:34 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/24 13:31:36 by rikverhoeve      ###   ########.fr       */
+/*   Updated: 2024/04/29 18:42:50 by rikverhoeve      ###   ########.fr       */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -62,7 +62,7 @@ t_lexer	**save_lex_ptrs(t_lexer *lexer, t_buffer *buffer)
 		clean_and_exit(MALLOC_ERROR, buffer);
 	cur_lex = lexer;
 	i = 0;
-	while (i <= size)
+	while (i < size)
 	{
 		lex_ptrs[i] = cur_lex;
 		cur_lex = cur_lex->next;
