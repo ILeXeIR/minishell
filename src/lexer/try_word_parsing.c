@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   try_word_parsing.c                                 :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: rikverhoeven <rikverhoeven@student.42.f    +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2024/04/18 13:24:48 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/29 10:19:38 by rikverhoeve      ###   ########.fr       */
+/*                                                        ::::::::            */
+/*   try_word_parsing.c                                 :+:    :+:            */
+/*                                                     +:+                    */
+/*   By: rikverhoeven <rikverhoeven@student.42.f      +#+                     */
+/*                                                   +#+                      */
+/*   Created: 2024/04/18 13:24:48 by rverhoev      #+#    #+#                 */
+/*   Updated: 2024/04/29 16:52:32 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -116,20 +116,16 @@ void	try_word(int *start, char *line, int	*i, t_buffer *buffer)
 		else
 			try_noquotes_str(line, i, &str_part_lst, buffer);
 		if (check_dynamic_join_last_part(str_part_lst, line, i, buffer))
-		{
-			print_strparts(str_part_lst);
 			join_latest_str_part_to_last_lex(str_part_lst, buffer);
-		}
 		try_expander(&str_part_lst, buffer, &line[*i]);
 		if (check_dynamic_join_post_expansion(str_part_lst, buffer))
-		{
 			join_latest_str_part_to_last_lex(str_part_lst, buffer);
-		}
 	}
 	post_joining_and_clearing_parts(start, i, str_part_lst, buffer);
 	while (line[*i] == ' ' || line[*i] == '\t')
 		(*i)++;
 }
+// print_strparts(str_part_lst);
 // printf("pre expander %s\n", strpart_lstlast(str_part_lst)->part);
 // printf("post expander %s\n", strpart_lstlast(str_part_lst)->part);
 // print_lex(buffer->lexer_list);

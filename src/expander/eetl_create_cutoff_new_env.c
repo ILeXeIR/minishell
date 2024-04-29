@@ -1,12 +1,12 @@
 /* ************************************************************************** */
 /*                                                                            */
-/*                                                        :::      ::::::::   */
-/*   eetl_create_cutoff_new_env.c                       :+:      :+:    :+:   */
-/*                                                    +:+ +:+         +:+     */
-/*   By: rverhoev <rverhoev@student.42.fr>          +#+  +:+       +#+        */
-/*                                                +#+#+#+#+#+   +#+           */
-/*   Created: 2024/04/25 18:50:41 by rverhoev          #+#    #+#             */
-/*   Updated: 2024/04/28 10:07:33 by rverhoev         ###   ########.fr       */
+/*                                                        ::::::::            */
+/*   eetl_create_cutoff_new_env.c                       :+:    :+:            */
+/*                                                     +:+                    */
+/*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
+/*                                                   +#+                      */
+/*   Created: 2024/04/25 18:50:41 by rverhoev      #+#    #+#                 */
+/*   Updated: 2024/04/29 17:25:55 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -33,14 +33,12 @@ void	cutoff_and_move_new_env(t_parameter_pts_holder *p,
 
 	i = 0;
 	cutoff_new_env = -1;
-	printf("pre_cutoff: %s \n", latest_part->part);
 	while (latest_part->part[i] != '\0')
 	{
 		if (latest_part->part[i] == '$'
 			&& (latest_part->part[i + 1] != ' '
 				&& latest_part->part[i + 1] != '\t'))
 		{
-			printf("check_cutoff: %s \n", latest_part->part);
 			cutoff_new_env = i;
 			break ;
 		}
@@ -49,4 +47,5 @@ void	cutoff_and_move_new_env(t_parameter_pts_holder *p,
 	if (cutoff_new_env != -1)
 		create_cutoff_and_move(p, latest_part, cutoff_new_env);
 }
+// printf("pre_cutoff: %s \n", latest_part->part);
 //&& latest_part->part[i + 1] != '\0'

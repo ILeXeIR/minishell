@@ -6,7 +6,7 @@
 /*   By: rverhoev <rverhoev@student.42.fr>            +#+                     */
 /*                                                   +#+                      */
 /*   Created: 2024/02/01 19:36:19 by alpetukh      #+#    #+#                 */
-/*   Updated: 2024/04/26 18:45:06 by alpetukh      ########   odam.nl         */
+/*   Updated: 2024/04/29 16:58:52 by alpetukh      ########   odam.nl         */
 /*                                                                            */
 /* ************************************************************************** */
 
@@ -36,8 +36,8 @@
 # include "wildcard/wildcard.h"
 # include "helper_functions/helper_functions.h"
 
-# define END -10 // What is it?
-# define ALLOCFAIL -11 // What is it?
+# define END -10
+# define ALLOCFAIL -11
 # define SYNTAX_ERROR 2
 # define EXIT -10
 

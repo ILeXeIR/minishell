@@ -6,3 +6,4 @@ temp/
 obj/
 minishell
 valgrind*
+suppressions.supp
