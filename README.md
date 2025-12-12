@@ -26,7 +26,7 @@ These features together create a minimal but coherent shell experience.
 
 ## 👥 Team
 
-Project built by a team of two students at Codam (42 Network): me and [@Rikkopanda](https://github.com/Rikkopanda).
+Project built by a team of two students at Codam (42 Network): [me](https://github.com/ILeXeIR) and [@Rikkopanda](https://github.com/Rikkopanda)
 
 We divided it into two parts:
 - **Parser** ([@Rikkopanda](https://github.com/Rikkopanda)): Tokenization, syntax rules, wildcards, expansion
